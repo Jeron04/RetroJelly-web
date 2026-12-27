@@ -324,7 +324,8 @@ function recover() {
     return;
   }
   lastRestart = now;
-  start();
+  pause("Camera interrupted. Tap to resume.");
+  resumeGranted();
 }
 setInterval(() => {
   if (!stream || document.hidden || opening) return;
@@ -408,6 +409,7 @@ async function start() {
     }
     if (stream !== s) return;
     monitor(s);
+    localStorage.cameraOpened = "yes";
     let track = s.getVideoTracks()[0],
       side = track.getSettings().facingMode;
     if (side && front !== (side === "user"))
@@ -434,10 +436,54 @@ async function start() {
   }
 }
 $("#start").onclick = start;
+// Never trigger a permission prompt on load or automatic recovery.
+async function resumeGranted() {
+  if (
+    stream ||
+    opening ||
+    rec ||
+    document.hidden ||
+    gl.isContextLost() ||
+    localStorage.cameraOpened !== "yes"
+  )
+    return;
+  let permission;
+  try {
+    permission = await navigator.permissions.query({ name: "camera" });
+  } catch {
+    return;
+  }
+  if (
+    permission.state === "granted" &&
+    !stream &&
+    !document.hidden &&
+    !modal.open
+  )
+    start();
+}
+let releaseTimer;
 document.onvisibilitychange = () => {
-  if (document.hidden && stream) pause("Tap to resume camera");
+  clearTimeout(releaseTimer);
+  if (document.hidden) {
+    if (rec?.state === "recording") rec.stop();
+    if (!stream) return;
+    const s = stream;
+    s.getVideoTracks().forEach((track) => (track.enabled = false));
+    releaseTimer = setTimeout(() => {
+      if (document.hidden && stream === s) pause("Tap to resume camera");
+    }, 60000);
+  } else if (stream) {
+    stream.getVideoTracks().forEach((track) => (track.enabled = true));
+    lastFrame = performance.now();
+    cam.play().catch(() => {});
+    dirty = true;
+  } else resumeGranted();
 };
-window.onpagehide = () => pause("Tap to resume camera");
+window.onpagehide = () => {
+  clearTimeout(releaseTimer);
+  pause("Tap to resume camera");
+};
+window.onpageshow = resumeGranted;
 $("#flash").onclick = async (e) => {
   let b = e.currentTarget;
   try {

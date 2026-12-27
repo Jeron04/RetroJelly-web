@@ -2,7 +2,7 @@
 
 Open the hosted HTTPS link directly in Safari. Sign in if prompted. Tap Open camera and allow access. The beach is a sample photo until the camera starts. To install, use Safari’s Share → Add to Home Screen. A temporary preview can expire. For long-term use, host this entire directory at a stable HTTPS origin. No build or server-side media service is required. For desktop development run `python3 -m http.server 3000` in this directory and open http://localhost:3000.
 
-Tap the label to advance, swipe right to go back, or swipe the two rows to browse categories and cameras. Tap the star beside the label to toggle a favorite. Zoom cycles through 1×, 1.2× and 1.5×. Enable Mic before recording if desired. The square stops recording. Turning the phone while recording keeps the original output frame dimensions. Backgrounding releases the camera and stops recording.
+Tap the label to advance, swipe right to go back, or swipe the two rows to browse categories and cameras. Tap the star beside the label to toggle a favorite. Zoom cycles through 1×, 1.2× and 1.5×. Enable Mic before recording if desired. The square stops recording. Turning the phone while recording keeps the original output frame dimensions. Backgrounding disables the video track and stops recording. RetroJelly reuses the session for up to a minute and checks for existing permission before automatic startup.
 
 Keep saves locally in IndexedDB. Wait for the saved message before closing. Tap Save to Photos, then choose Save Image or Save Video in the iOS share sheet. Clearing site data, browser storage eviction or losing access to the preview origin can make the roll unavailable. Home Screen storage may be separate from Safari. The app sends no media to a server.
 

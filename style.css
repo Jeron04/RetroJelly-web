@@ -41,7 +41,6 @@ button:active {
   filter: brightness(0.75);
   transform: translateY(1px);
 }
-header,
 .strip,
 nav,
 .keys,
@@ -51,19 +50,28 @@ nav,
   justify-content: space-between;
   gap: 8px;
 }
-header {
+#flash {
   position: absolute;
-  inset: env(safe-area-inset-top) env(safe-area-inset-right) auto
-    env(safe-area-inset-left);
-  padding: 6px;
+  top: 22px;
+  left: 22px;
   z-index: 1;
-  pointer-events: none;
-}
-header button {
-  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
   border-radius: 50%;
-  width: 44px;
-  background-color: #091811a8;
+  background: #091811cf;
+  border: 1px solid #fff5;
+  appearance: none;
+}
+#flash svg {
+  margin: 0;
+  width: 26px;
+  height: 26px;
+}
+#flash.on svg {
+  fill: currentColor;
 }
 main {
   position: relative;
