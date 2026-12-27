@@ -590,3 +590,4 @@ nav {
     padding: 0 6px;
   }
 }
+.render-note { display:block; text-align:center; color:#fff3cf; font-size:12px; line-height:18px; }
