@@ -13,7 +13,7 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=4"
+    href="style.css?v=5"
   />
   <body>
     <main>
@@ -28,9 +28,16 @@
         </div>
       </section>
       <footer>
+        <div
+          class="rail"
+          id="groups"
+          role="group"
+          aria-label="Categories"
+        ></div>
+        <div class="rail" id="cameras" role="group" aria-label="Cameras"></div>
         <div class="strip">
           <button id="label"><small></small><b></b><em></em></button
-          ><button id="picker">Presets</button>
+          ><button id="star" aria-label="Favorite camera">☆</button>
         </div>
         <nav>
           <button id="photo">Photo</button><button id="video">Video</button
@@ -45,8 +52,8 @@
     </main>
     <dialog></dialog>
     <output hidden></output
-    ><video id="cam" muted playsinline aria-hidden="true"></video>
+    ><video id="cam" autoplay muted playsinline aria-hidden="true"></video>
     <script src="looks.js"></script>
-    <script src="app.js?v=4"></script>
+    <script src="app.js?v=5"></script>
   </body>
 </html>

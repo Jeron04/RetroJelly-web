@@ -5,7 +5,6 @@ const $ = (s) => document.querySelector(s),
   sample = new Image();
 const paths = {
   start: "M3 6h4l2-3h6l2 3h4v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
-  picker: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   roll: "M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5 M16 8h.1",
   flip: "M3 10a9 9 0 0 1 16-4l2 3 M21 4v5h-5 M21 14a9 9 0 0 1-16 4l-2-3 M3 20v-5h5",
   flash: "M14 2L4 14h7l-1 8 10-13h-7z",
@@ -52,7 +51,72 @@ function presets(
         (stars ? favorite(i) : category(i) === group),
     );
 }
+function renderChoices() {
+  const m = state.mode,
+    stars = state.favoritesOnly[m],
+    active = current();
+  function rail(selector, ids, selected, title, choose) {
+    const box = $(selector);
+    box.replaceChildren(
+      ...ids.map((id) => {
+        const button = document.createElement("button");
+        button.textContent = title(id);
+        button.className = id === selected ? "on" : "";
+        button.setAttribute("aria-pressed", String(id === selected));
+        button.onclick = () => {
+          if (!rec && !opening) {
+            choose(id);
+            sync();
+          }
+        };
+        return button;
+      }),
+    );
+    const b = box.querySelector(".on");
+    if (b)
+      box.scrollLeft +=
+        b.getBoundingClientRect().left -
+        box.getBoundingClientRect().left -
+        (box.clientWidth - b.offsetWidth) / 2;
+  }
+  rail(
+    "#groups",
+    [...(m ? [5, 6] : [0, 1, 2, 3, 4]), -1],
+    stars ? -1 : category(active),
+    (id) => (id === -1 ? "★ Favorites" : STYLES[id]),
+    (id) => {
+      const options = presets(id, id === -1);
+      if (!options.length) return notice("Tap ☆ to favorite a camera first");
+      state.favoritesOnly[m] = id === -1;
+      if (!options.includes(active)) state.ids[m] = options[0];
+    },
+  );
+  rail(
+    "#cameras",
+    presets(),
+    active,
+    (id) => looks[id][0],
+    (id) => (state.ids[m] = id),
+  );
+  const star = $("#star");
+  star.textContent = favorite(active) ? "★" : "☆";
+  star.className = favorite(active) ? "on" : "";
+  star.setAttribute("aria-pressed", String(favorite(active)));
+  star.onclick = () => {
+    if (rec || opening) return;
+    state.stars = favorite(active)
+      ? state.stars.filter((i) => i !== active)
+      : [...state.stars, active];
+    if (stars) {
+      const remaining = presets();
+      if (remaining.length) state.ids[m] = remaining[0];
+      else state.favoritesOnly[m] = false;
+    }
+    sync();
+  };
+}
 function sync() {
+  renderChoices();
   let i = current(),
     m = state.mode,
     [name, model] = looks[i];
@@ -228,11 +292,71 @@ function draw(now = performance.now()) {
   dirty = false;
   return true;
 }
-let last = 0;
+// Track decoded frames independently of the render loop. A static subject
+// still supplies frames, so monitoring pixel differences would be unreliable.
+let last = 0,
+  lastFrame = 0,
+  lastMedia = -1,
+  frameToken,
+  pendingFrame = false,
+  lastRestart = -Infinity;
+function monitor(s) {
+  lastFrame = performance.now();
+  lastMedia = -1;
+  pendingFrame = true;
+  if (!cam.requestVideoFrameCallback) return;
+  const next = (_, info) => {
+    if (stream !== s) return;
+    if (info.mediaTime !== lastMedia) {
+      lastFrame = performance.now();
+      lastMedia = info.mediaTime;
+      pendingFrame = true;
+    }
+    frameToken = cam.requestVideoFrameCallback(next);
+  };
+  frameToken = cam.requestVideoFrameCallback(next);
+}
+function recover() {
+  if (!stream || document.hidden || opening) return;
+  const now = performance.now();
+  if (rec || now - lastRestart < 12000) {
+    pause("Camera interrupted. Tap to resume.");
+    return;
+  }
+  lastRestart = now;
+  start();
+}
+setInterval(() => {
+  if (!stream || document.hidden || opening) return;
+  const track = stream.getVideoTracks()[0];
+  if (track.readyState === "ended" || performance.now() - lastFrame > 3200)
+    return recover();
+  if (cam.paused && !track.muted) cam.play().catch(() => {});
+}, 500);
 function frame(t) {
   requestAnimationFrame(frame);
-  if (!modal.open && (dirty || ((stream || state.mode) && t - last >= 32))) {
-    draw(t);
+  if (document.hidden) return;
+  if (
+    stream &&
+    !cam.requestVideoFrameCallback &&
+    cam.readyState >= 2 &&
+    cam.currentTime !== lastMedia
+  ) {
+    lastFrame = t;
+    lastMedia = cam.currentTime;
+    pendingFrame = true;
+  }
+  if (
+    !modal.open &&
+    (dirty ||
+      ((stream ? pendingFrame : state.mode) &&
+        t - last >= (state.mode ? 30 : 40)))
+  ) {
+    try {
+      if (draw(t)) pendingFrame = false;
+    } catch {
+      if (stream) recover();
+    }
     last = t;
   }
 }
@@ -242,6 +366,8 @@ requestAnimationFrame(frame);
 const stopTracks = (s) => s?.getTracks().forEach((t) => t.stop());
 function pause(msg) {
   if (rec?.state === "recording") rec.stop();
+  if (frameToken != null) cam.cancelVideoFrameCallback?.(frameToken);
+  frameToken = null;
   stopTracks(stream);
   stream = null;
   cam.srcObject = null;
@@ -269,19 +395,30 @@ async function start() {
     }
     stream = s;
     cam.srcObject = s;
-    await cam.play();
+    let timeout;
+    try {
+      await Promise.race([
+        cam.play(),
+        new Promise((_, reject) => {
+          timeout = setTimeout(() => reject(Error("Playback timeout")), 5000);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timeout);
+    }
+    if (stream !== s) return;
+    monitor(s);
     let track = s.getVideoTracks()[0],
       side = track.getSettings().facingMode;
     if (side && front !== (side === "user"))
       notice("Requested camera unavailable");
     if (side) front = side === "user";
     track.onended = () => {
-      if (stream === s) pause("Camera interrupted. Tap to resume.");
+      if (stream === s) recover();
     };
-    track.onmute = () =>
-      setTimeout(() => {
-        if (stream === s && track.muted) pause("Tap to resume camera");
-      }, 1200);
+    track.onunmute = () => {
+      if (stream === s) cam.play().catch(() => {});
+    };
     $("#flash").hidden = !track.getCapabilities?.().torch;
     $("#flash").className = "";
     $("#gate").hidden = true;
@@ -388,7 +525,7 @@ function url(blob) {
 }
 function show(title, html, exit = () => modal.close()) {
   urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
-  modal.classList.remove("presets");
+
   modal.innerHTML =
     '<div class="bar"><h2>' +
     title +
@@ -405,83 +542,6 @@ function show(title, html, exit = () => modal.close()) {
 modal.onclose = () => {
   urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
   dirty = true;
-};
-$("#picker").onclick = () => {
-  if (rec) return;
-  let m = state.mode,
-    group = category(current()),
-    stars = state.favoritesOnly[m];
-  show(
-    m ? "Video presets" : "Photo presets",
-    '<div class="bar" style="position:static"><select aria-label="Category">' +
-      STYLES.map((s, k) =>
-        k >= 5 == m ? '<option value="' + k + '">' + s + "</option>" : "",
-      ).join("") +
-      '</select><button id="stars">★ Favorites</button></div><div class="grid"></div>',
-  );
-  modal.classList.add("presets");
-  let select = $("select"),
-    grid = $(".grid");
-  function applyFilter() {
-    const ids = presets(group, stars);
-    state.favoritesOnly[m] = stars && ids.length > 0;
-    if (ids.length && !ids.includes(current())) state.ids[m] = ids[0];
-    sync();
-  }
-  function list(keepPosition = false) {
-    const top = keepPosition ? grid.scrollTop : 0;
-    grid.replaceChildren();
-    $("#stars").className = stars ? "on" : "";
-    select.value = stars ? "" : group;
-    presets(group, stars).forEach((i) => {
-      const [name, model, note] = looks[i];
-      let row = document.createElement("div");
-      row.className = "row";
-      row.innerHTML =
-        '<button class="' +
-        (current() === i ? "on" : "") +
-        '">' +
-        model +
-        "<small>" +
-        note +
-        '</small></button><button aria-label="Favorite ' +
-        name +
-        '" aria-pressed="' +
-        favorite(i) +
-        '">' +
-        (favorite(i) ? "★" : "☆") +
-        "</button>";
-      row.firstChild.onclick = () => {
-        state.ids[m] = i;
-        sync();
-        modal.close();
-      };
-      row.lastChild.onclick = () => {
-        state.stars = favorite(i)
-          ? state.stars.filter((k) => k !== i)
-          : [...state.stars, i];
-        applyFilter();
-        list(true);
-      };
-      grid.append(row);
-    });
-    grid.scrollTop = top;
-    if (!grid.childNodes.length)
-      grid.textContent = "Tap a star beside a preset to save it here.";
-  }
-  select.onchange = () => {
-    group = +select.value;
-    stars = false;
-    applyFilter();
-    list();
-  };
-  $("#stars").onclick = () => {
-    stars = !stars;
-    applyFilter();
-    list();
-  };
-  list();
-  grid.querySelector(".on")?.scrollIntoView({ block: "nearest" });
 };
 function store(action, value) {
   return new Promise((resolve, reject) => {
@@ -623,6 +683,10 @@ $("#shoot").onclick = async () => {
     return;
   }
   if (!stream) return start();
+  if (cam.paused || performance.now() - lastFrame > 1800) {
+    recover();
+    return notice("Reconnecting camera…");
+  }
   if (!draw()) return notice("Camera starting…");
   const preset = current(),
     id = Date.now();
