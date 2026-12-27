@@ -563,3 +563,12 @@ nav {
   margin: 0;
   font-size: 18px;
 }
+.install img {float:left;margin:0 14px 6px 0;border-radius:14px}
+.install p {padding-top:5px;min-height:58px}
+.install ol {clear:both;padding-left:22px}
+.install li {margin:12px 0}
+.install li::marker {color:#ffd044;font-weight:bold}
+.install svg {display:inline;width:19px;height:19px;margin:0;vertical-align:text-bottom;color:#ffd044}
+.install button {width:100%}
+dialog:has(.install) {max-width:390px;padding:18px}
+dialog:has(.install) h2 {font-size:20px}

@@ -115,15 +115,18 @@ function renderChoices() {
     sync();
   };
 }
+// Keep the original IDs so saved favorites and video presets remain valid.
+function photoRatio(i) {
+  const ratio = i === 32 ? 2.87 : i >= 33 && i <= 36 ? 1.5 : 4 / 3;
+  return matchMedia("(orientation: landscape)").matches ? ratio : 1 / ratio;
+}
 function layoutFinder() {
   const finder = $("#finder"),
     w = $("section").clientWidth,
     h = $("section").clientHeight;
   const a = state.mode
     ? w / h
-    : matchMedia("(orientation: landscape)").matches
-      ? 4 / 3
-      : 3 / 4;
+    : photoRatio(current());
   finder.style.width = Math.min(w, h * a) + "px";
   finder.style.height = Math.min(h, w / a) + "px";
   cam.style.transform = "scale(" + (front ? -zoom : zoom) + "," + zoom + ")";
@@ -204,10 +207,11 @@ const meter = document
   .getContext("2d", { willReadFrequently: true });
 meter.canvas.width = meter.canvas.height = 16;
 const stocks = {
-  32: [0.55, 0.083, 1.8, 0.002],
-  33: [0.4, 0.05, 2.14, 0.021],
-  34: [0.64, 0.09, 1.66, -0.014],
-  35: [0.16, 0.098, 1.45, 0.004],
+  32: [0.39, 0.064, 2.37, 0.002],
+  33: [0.51, 0.105, 1.94, 0.025],
+  34: [0.62, 0.092, 1.64, -0.006],
+  35: [0.46, 0.038, 2.24, 0.001],
+  36: [0.25, 0.053, 1.78, 0.018],
 
   0: [0.42, 0.068, 1.85, 0.012],
   1: [0.51, 0.052, 2.12, 0.023],
@@ -234,13 +238,12 @@ function draw(now = performance.now(), full = false) {
       ? canvas.width / canvas.height
       : m
         ? $("section").clientWidth / $("section").clientHeight
-        : matchMedia("(orientation: landscape)").matches
-          ? 4 / 3
-          : 3 / 4,
+        : photoRatio(i),
     ratio = (a * H) / W,
-    x = Math.min(1, ratio) / zoom,
-    y = Math.min(1, 1 / ratio) / zoom;
-  const unit = m ? 2 : a > 1 ? 6 : 8;
+    lens = zoom * (i === 36 ? 3 : 1),
+    x = Math.min(1, ratio) / lens,
+    y = Math.min(1, 1 / ratio) / lens;
+  const unit = m || i === 32 ? 2 : i >= 33 ? (a > 1 ? 4 : 6) : a > 1 ? 6 : 8;
   const h =
       unit *
       Math.max(
@@ -306,8 +309,8 @@ function draw(now = performance.now(), full = false) {
     set("style", ...r.slice(6));
     set(
       "grainSize",
-      Math.round(pitch * Math.max(1, a)),
-      Math.round(pitch * Math.max(1, 1 / a)),
+      Math.round((i === 36 ? 540 : pitch) * Math.max(1, a)),
+      Math.round((i === 36 ? 540 : pitch) * Math.max(1, 1 / a)),
     );
     set("digital", +(pitch < 540));
     set("sensorNoise", noise);
@@ -746,3 +749,28 @@ if ("serviceWorker" in navigator)
   navigator.serviceWorker
     .register("./sw.js", { updateViaCache: "none" })
     .catch(() => notice("Offline mode unavailable"));
+
+// The iOS browser and an installed web app may use separate storage.
+function offerHomeScreen() {
+  if (!/iPhone|iPod/i.test(navigator.userAgent) || navigator.standalone ||
+      !matchMedia("(display-mode: browser)").matches ||
+      localStorage.homeScreenTip === "seen" || window.top !== window) return;
+  const dismiss = () => {
+    localStorage.homeScreenTip = "seen";
+    modal.close();
+    resumeGranted();
+  };
+  show("Add to Home Screen", `
+    <div class="install">
+      <img src="icon.png" alt="" width="58" height="58">
+      <p>Open RetroJelly from your iPhone Home Screen.</p>
+      <ol>
+        <li>In Safari, tap <strong>Share</strong> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H3v12h18V10h-4"/></svg>. If needed, tap <strong>…</strong> first.</li>
+        <li>Choose <strong>Add to Home Screen</strong>. Check <strong>More</strong> if it’s missing.</li>
+        <li>Turn on <strong>Open as Web App</strong> if shown, then tap <strong>Add</strong>.</li>
+      </ol>
+      <button class="primary" id="continueCamera">Continue in browser</button>
+    </div>`, dismiss);
+  $("#continueCamera").onclick = dismiss;
+}
+offerHomeScreen();
