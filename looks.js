@@ -405,6 +405,8 @@ const looks = [
   ["AG-456", "Panasonic AG-456", "S-VHS · broadcast blues", 0.44],
   ["Optura", "Canon Optura", "Sunset DV · amber glow", 0.12],
 ];
+// Preserve the original video IDs 24–31.
+looks.push(...[["Sunburn", "Jelly Sunburn", "Golden reds and dense shadows", 540, 1.13, 1.01, 0.86, -4, 1, 9, 1.15, 18, 0.086, 0.74], ["Poolside", "Jelly Poolside", "Turquoise daylight", 540, 0.9, 1.06, 1.12, 7, 4, -3, 1.12, 16, 0.055, 0.51], ["Afterparty", "Jelly Afterparty", "Cool shadows and punchy pinks", 540, 1.11, 0.951, 1.08, 5, 9, 13, 1.19, 22, 0.12, 0.82], ["Attic 95", "Jelly Attic 95", "Faded sepia and coarse grain", 540, 0.99, 0.94, 0.81, 25, 21, 19, 0.68, 24, 0.096, 1.12]]);
 const film = `precision highp float; varying highp vec2 uv; uniform sampler2D src;
 uniform vec3 gain,bias; uniform vec4 style,stock; uniform vec2 grainSize,fit,viewPixels; uniform float grainNoise,digital,rawDetail,sensorNoise; uniform mat4 st;
 float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}

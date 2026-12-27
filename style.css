@@ -279,7 +279,6 @@ h2 {
   margin: 0;
 }
 select,
-.row,
 .bar button {
   background: #ffffff12;
   border-radius: 10px;
@@ -288,42 +287,6 @@ select,
 }
 option {
   color: black;
-}
-.grid {
-  display: grid;
-  gap: 8px;
-  margin: 12px 0;
-}
-.row {
-  display: flex;
-  align-items: center;
-}
-.row button:first-child {
-  text-align: left;
-  flex: 1;
-  padding: 10px 0;
-}
-.row button:last-child {
-  font-size: 24px;
-  width: 44px;
-}
-.row small {
-  display: block;
-  font-weight: 400;
-  margin-top: 4px;
-}
-.gallery {
-  grid-template-columns: repeat(3, 1fr);
-}
-.gallery button {
-  padding: 0;
-}
-.gallery img,
-.gallery video {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: 6px;
 }
 .print {
   width: 100%;
@@ -398,9 +361,7 @@ output {
   nav button {
     padding: 0 9px;
   }
-  .grid:not(.gallery) {
-    grid-template-columns: 1fr 1fr;
-  }
+
   dialog {
     width: min(94%, 850px);
   }
@@ -590,4 +551,15 @@ nav {
     padding: 0 6px;
   }
 }
-.render-note { display:block; text-align:center; color:#fff3cf; font-size:12px; line-height:18px; }
+.render-note {
+  display: block;
+  text-align: center;
+  color: #fff3cf;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.keys #zoom {
+  margin: 0;
+  font-size: 18px;
+}

@@ -5,7 +5,6 @@ const $ = (s) => document.querySelector(s),
   sample = new Image();
 const paths = {
   start: "M3 6h4l2-3h6l2 3h4v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
-  roll: "M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5 M16 8h.1",
   flip: "M3 10a9 9 0 0 1 16-4l2 3 M21 4v5h-5 M21 14a9 9 0 0 1-16 4l-2-3 M3 20v-5h5",
   flash: "M14 2L4 14h7l-1 8 10-13h-7z",
 };
@@ -35,8 +34,9 @@ let state = JSON.parse(
   dirty = true,
   noise = 0,
   prev = 0;
+const isVideo = (i) => i >= 24 && i < 32;
 const current = () => state.ids[state.mode],
-  category = (i) => (i < 24 ? FILM_STYLE[i] : TAPE_STYLE[i - 24]),
+  category = (i) => (isVideo(i) ? TAPE_STYLE[i - 24] : (FILM_STYLE[i] ?? 0)),
   favorite = (i) => state.stars.includes(i);
 state.favoritesOnly ??= [false, false];
 function presets(
@@ -47,7 +47,7 @@ function presets(
     .map((_, i) => i)
     .filter(
       (i) =>
-        i >= 24 === Boolean(state.mode) &&
+        isVideo(i) === Boolean(state.mode) &&
         (stars ? favorite(i) : category(i) === group),
     );
 }
@@ -204,6 +204,11 @@ const meter = document
   .getContext("2d", { willReadFrequently: true });
 meter.canvas.width = meter.canvas.height = 16;
 const stocks = {
+  32: [0.55, 0.083, 1.8, 0.002],
+  33: [0.4, 0.05, 2.14, 0.021],
+  34: [0.64, 0.09, 1.66, -0.014],
+  35: [0.16, 0.098, 1.45, 0.004],
+
   0: [0.42, 0.068, 1.85, 0.012],
   1: [0.51, 0.052, 2.12, 0.023],
   3: [0.31, 0.079, 1.96, 0],
@@ -613,123 +618,25 @@ modal.onclose = () => {
   urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
   dirty = true;
 };
-function store(action, value) {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open("retrojelly", 1);
-    req.onupgradeneeded = () =>
-      req.result.createObjectStore("roll", { keyPath: "id" });
-    req.onerror = () => reject(req.error);
-    req.onsuccess = () => {
-      const db = req.result,
-        tx = db.transaction(
-          "roll",
-          action === "getAll" ? "readonly" : "readwrite",
-        ),
-        table = tx.objectStore("roll"),
-        q = action === "getAll" ? table.getAll() : table[action](value);
-      tx.oncomplete = () => {
-        db.close();
-        resolve(q.result);
-      };
-      tx.onabort = () => {
-        db.close();
-        reject(tx.error);
-      };
-    };
-  });
-}
-let filter = "";
-async function gallery() {
-  let items;
-  try {
-    items = (await store("getAll")).reverse();
-  } catch {
-    return notice("Local storage unavailable");
-  }
-  if (!items.some((s) => String(s.preset) === filter)) filter = "";
-  show(
-    "Local roll",
-    '<select aria-label="Filter by preset"><option value="">Every preset</option>' +
-      [...new Set(items.map((s) => s.preset))]
-        .map((i) => '<option value="' + i + '">' + looks[i][0] + "</option>")
-        .join("") +
-      '</select><div class="gallery grid"></div><small>Clearing site data can erase this roll. Save copies to Photos to keep them permanently.</small>',
-  );
-  if (items.length) {
-    const batch = document.createElement("button");
-    batch.textContent = "Save Roll";
-    batch.className = "primary";
-    $("#close").before(batch);
-    batch.onclick = async () => {
-      try {
-        const files = items.map(({ blob, id, preset }) => {
-          const ext =
-            preset < 24 ? "jpg" : blob.type.includes("mp4") ? "mp4" : "webm";
-          return new File([blob], "RetroJelly-" + id + "." + ext, {
-            type: blob.type.split(";")[0],
-          });
-        });
-        if (navigator.canShare && !navigator.canShare({ files })) throw Error();
-        await navigator.share({ files });
-      } catch (e) {
-        if (e.name !== "AbortError")
-          alert(
-            "This device cannot share the whole roll at once. Open each item to save it separately.",
-          );
-      }
-    };
-  }
-  $("select").value = filter;
-  $("select").onchange = (e) => {
-    filter = e.target.value;
-    gallery();
-  };
-  if (!items.length)
-    $(".gallery").textContent = "Your kept photos and videos will appear here.";
-  for (let s of items) {
-    if (filter && +filter !== s.preset) continue;
-    let b = document.createElement("button"),
-      v = s.preset >= 24;
-    b.innerHTML =
-      (v
-        ? '<video muted playsinline preload="metadata"></video>'
-        : '<img loading="lazy">') +
-      (v ? "▶ " : "") +
-      looks[s.preset][0];
-    b.firstChild.src = url(s.blob) + (v ? "#t=0.1" : "");
-    b.onclick = () => review(s, true);
-    $(".gallery").append(b);
-  }
-}
-$("#roll").onclick = () => {
-  if (!rec) gallery();
-};
-function review(s, saved = false) {
+function review(s) {
   const { blob, preset, id } = s,
-    v = preset >= 24,
+    v = isVideo(preset),
     ext = v ? (blob.type.includes("mp4") ? "mp4" : "webm") : "jpg";
   const file = new File([blob], "RetroJelly-" + id + "." + ext, {
     type: blob.type.split(";")[0],
   });
   function remove() {
-    if (confirm("Delete this " + (v ? "video" : "photo") + "?")) {
-      if (saved)
-        store("delete", id)
-          .then(gallery)
-          .catch(() => alert("Could not delete file"));
-      else modal.close();
+    if (confirm("Discard this unsaved " + (v ? "video" : "photo") + "?")) {
+      modal.close();
     }
   }
   show(
     looks[preset][0],
     (v
       ? '<video playsinline controls class="print"></video>'
-      : '<img class="print ' + (saved ? "" : "reveal") + '">') +
-      '<div class="bar"><button id="del">Delete</button><button class="primary" id="save">Save to Photos</button>' +
-      (saved ? "" : '<button id="keep">Keep</button>') +
-      '</div><small id="saveHint"></small>' +
-      (saved ? "" : "<br><small>Keep saves a copy in RetroJelly only.</small>"),
-    saved ? gallery : remove,
+      : '<img class="print reveal">') +
+      '<div class="bar"><button id="del">Discard</button><button class="primary" id="save">Save to Photos</button></div><small id="saveHint"></small>',
+    remove,
   );
   let u = url(blob);
   $(".print").src = u;
@@ -750,7 +657,7 @@ function review(s, saved = false) {
     save.onclick = async () => {
       try {
         await navigator.share(payload);
-        if (!saved && save.isConnected) {
+        if (save.isConnected) {
           $("#close").textContent = "Done";
           $("#close").onclick = () => modal.close();
         }
@@ -759,16 +666,6 @@ function review(s, saved = false) {
       }
     };
   } else fallback();
-  if (!saved)
-    $("#keep").onclick = async () => {
-      try {
-        await store("put", s);
-        modal.close();
-        notice("Saved to local roll");
-      } catch {
-        alert("Unable to save locally. Try saving to Photos.");
-      }
-    };
 }
 $("#shoot").onclick = async () => {
   if (opening) return;

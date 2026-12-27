@@ -4,7 +4,7 @@ Open the hosted HTTPS link directly in Safari. Sign in if prompted. Tap Open cam
 
 Tap the label to advance, swipe right to go back, or swipe the two rows to browse categories and cameras. Tap the star beside the label to toggle a favorite. Zoom cycles through 1×, 1.2× and 1.5×. Enable Mic before recording if desired. The square stops recording. Turning the phone while recording keeps the original output frame dimensions. Backgrounding disables the video track and stops recording. RetroJelly reuses the session for up to a minute and checks for existing permission before automatic startup.
 
-Keep saves locally in IndexedDB. Wait for the saved message before closing. Tap Save to Photos, then choose Save Image or Save Video in the iOS share sheet. Clearing site data, browser storage eviction or losing access to the preview origin can make the roll unavailable. Home Screen storage may be separate from Safari. The app sends no media to a server.
+On iPhone, tap Save to Photos and choose Save Image or Save Video. New shots are held only during review. Android keeps its native gallery. For local transfers, use LocalSend on both phones and select files in DCIM/RetroJelly on Android.
 
 ## Implementation
 
