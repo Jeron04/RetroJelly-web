@@ -4,7 +4,7 @@ Open the hosted HTTPS link directly in Safari. Sign in if prompted. Tap Open cam
 
 Tap the label to advance, swipe right to go back, or open Presets to select a category or star favorites. Zoom cycles through 1×, 1.2× and 1.5×. Enable Mic before recording if desired. The square stops recording. Turning the phone while recording keeps the original output frame dimensions. Backgrounding releases the camera and stops recording.
 
-Keep saves locally in IndexedDB. Wait for the saved message before closing. Share or download important files. Clearing site data, browser storage eviction or losing access to the preview origin can make the roll unavailable. Home Screen storage may be separate from Safari. The app sends no media to a server.
+Keep saves locally in IndexedDB. Wait for the saved message before closing. Tap Save to Photos, then choose Save Image or Save Video in the iOS share sheet. Clearing site data, browser storage eviction or losing access to the preview origin can make the roll unavailable. Home Screen storage may be separate from Safari. The app sends no media to a server.
 
 ## Implementation
 
@@ -14,7 +14,7 @@ The Android 3.3.12 recipe data and GLSL are adapted in looks.js. app.js sets sto
 
 Headless Chromium with touch emulation, software WebGL and simulated inputs rendered 32 distinct preset outputs. Solid dark and light frames and a contrasting bright strip exercised metering. A uniform gray JPEG retained grain. Checks included the permission denial message, favorites, zoom, portrait and landscape layouts, capture, recorded video and audio decoding, reload and confirmed deletion. The end-to-end test used a 640 × 480 simulated feed. These checks do not measure iPhone speed or camera quality.
 
-On a physical iPhone, check front and rear lens selection, selfie mirroring, torch availability, bright windows and dim rooms, safe areas and rotation during capture. Verify Safari recording smoothness, audio sync, interruption recovery, downloads, sharing and Home Screen launch. Try short clips first. Recording buffers the clip in memory.
+On a physical iPhone, check front and rear lens selection, selfie mirroring, torch availability, bright windows and dim rooms, safe areas and rotation during capture. Verify Safari recording smoothness, audio sync, interruption recovery, saving to Photos, sharing and Home Screen launch. Try short clips first. Recording buffers the clip in memory.
 
 ## GitHub Pages
 

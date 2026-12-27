@@ -523,7 +523,7 @@ async function gallery() {
       [...new Set(items.map((s) => s.preset))]
         .map((i) => '<option value="' + i + '">' + looks[i][0] + "</option>")
         .join("") +
-      '</select><div class="gallery grid"></div><small>Clearing site data can erase this roll. Share or download copies to keep them permanently.</small>',
+      '</select><div class="gallery grid"></div><small>Clearing site data can erase this roll. Save copies to Photos to keep them permanently.</small>',
   );
   $("select").value = filter;
   $("select").onchange = (e) => {
@@ -571,25 +571,40 @@ function review(s, saved = false) {
     (v
       ? '<video playsinline controls class="print"></video>'
       : '<img class="print ' + (saved ? "" : "reveal") + '">') +
-      '<div class="bar"><button id="del">Delete</button><button id="share">Share</button><button id="save">Download</button>' +
-      (saved ? "" : '<button class="primary" id="keep">Keep</button>') +
-      "</div><small>Local roll only. Clearing site data can erase it.</small>",
+      '<div class="bar"><button id="del">Delete</button><button class="primary" id="save">Save to Photos</button>' +
+      (saved ? "" : '<button id="keep">Keep</button>') +
+      '</div><small id="saveHint"></small>' +
+      (saved ? "" : "<br><small>Keep saves a copy in RetroJelly only.</small>"),
     saved ? gallery : remove,
   );
   let u = url(blob);
   $(".print").src = u;
   $("#del").onclick = remove;
-  $("#share").hidden = !navigator.canShare?.({ files: [file] });
-  $("#share").onclick = () =>
-    navigator.share({ files: [file] }).catch((e) => {
-      if (e.name !== "AbortError") alert("Try Download instead.");
-    });
-  $("#save").onclick = () => {
-    let a = document.createElement("a");
-    a.href = u;
-    a.download = file.name;
-    a.click();
-  };
+  const save = $("#save"),
+    hint = $("#saveHint");
+  const payload = { files: [file] };
+  function fallback() {
+    save.textContent = v ? "Open video" : "Open photo";
+    hint.textContent = v
+      ? "Open the video in Safari and use Share → Save Video if available."
+      : "Touch and hold the photo and choose Save to Photos.";
+    save.onclick = () => window.open(u, "_blank", "noopener");
+  }
+  if (navigator.share && (!navigator.canShare || navigator.canShare(payload))) {
+    hint.textContent =
+      "In the share sheet, choose " + (v ? "Save Video." : "Save Image.");
+    save.onclick = async () => {
+      try {
+        await navigator.share(payload);
+        if (!saved && save.isConnected) {
+          $("#close").textContent = "Done";
+          $("#close").onclick = () => modal.close();
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") fallback();
+      }
+    };
+  } else fallback();
   if (!saved)
     $("#keep").onclick = async () => {
       try {
@@ -597,7 +612,7 @@ function review(s, saved = false) {
         modal.close();
         notice("Saved to local roll");
       } catch {
-        alert("Unable to save locally. Try Download.");
+        alert("Unable to save locally. Try saving to Photos.");
       }
     };
 }
