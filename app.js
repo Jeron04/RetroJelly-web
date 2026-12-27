@@ -799,5 +799,5 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 if ("serviceWorker" in navigator)
   navigator.serviceWorker
-    .register("./sw.js")
+    .register("./sw.js", { updateViaCache: "none" })
     .catch(() => notice("Offline mode unavailable"));

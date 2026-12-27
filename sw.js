@@ -1,10 +1,10 @@
 const prefix = "RetroJelly-" + self.registration.scope;
-const version = prefix + "6";
+const version = prefix + "7";
 const assets = [
   "./",
   "index.html",
-  "app.js?v=6",
-  "style.css?v=6",
+  "app.js?v=7",
+  "style.css?v=7",
   "looks.js",
   "coast.jpg",
   "icon.png",
@@ -14,7 +14,16 @@ self.oninstall = (e) =>
   e.waitUntil(
     caches
       .open(version)
-      .then((c) => c.addAll(assets))
+      .then((c) =>
+        c.addAll(
+          assets.map(
+            (path) =>
+              new Request(new URL(path, self.registration.scope), {
+                cache: "reload",
+              }),
+          ),
+        ),
+      )
       .then(() => self.skipWaiting()),
   );
 self.onactivate = (e) =>
@@ -31,6 +40,27 @@ self.onactivate = (e) =>
       .then(() => clients.claim()),
   );
 self.onfetch = (e) => {
+  const url = new URL(e.request.url);
+  url.search = "";
+  if (
+    e.request.mode === "navigate" &&
+    ["./", "index.html"].some(
+      (path) => new URL(path, self.registration.scope).href === url.href,
+    )
+  ) {
+    e.respondWith(
+      (async () => {
+        try {
+          const response = await fetch(e.request, { cache: "no-store" });
+          if (response.ok) return response;
+          throw Error("Site unavailable");
+        } catch {
+          return (await caches.open(version)).match("./");
+        }
+      })(),
+    );
+    return;
+  }
   if (
     e.request.method !== "GET" ||
     !assets.some(
