@@ -115,7 +115,6 @@ function renderChoices() {
     sync();
   };
 }
-let live = true;
 function layoutFinder() {
   const finder = $("#finder"),
     w = $("section").clientWidth,
@@ -128,30 +127,7 @@ function layoutFinder() {
   finder.style.width = Math.min(w, h * a) + "px";
   finder.style.height = Math.min(h, w / a) + "px";
   cam.style.transform = "scale(" + (front ? -zoom : zoom) + "," + zoom + ")";
-  $("section").classList.toggle("live", !!stream && live);
-  canvas.tabIndex = stream && live ? 0 : -1;
-  canvas.setAttribute("role", stream && live ? "button" : "img");
-  canvas.setAttribute(
-    "aria-label",
-    stream && live ? "Expand film preview" : "Film preview",
-  );
-  $("#preview").hidden = !stream;
-  $("#preview").textContent = live ? "Live" : "Film";
 }
-$("#preview").onclick = () => {
-  live = !live;
-  dirty = true;
-  layoutFinder();
-};
-canvas.onclick = () => {
-  if (stream && live) $("#preview").click();
-};
-canvas.onkeydown = (e) => {
-  if (e.key === "Enter" || e.key === " ") {
-    e.preventDefault();
-    canvas.click();
-  }
-};
 function sync() {
   layoutFinder();
   renderChoices();
@@ -245,7 +221,6 @@ function draw(now = performance.now(), full = false) {
     W = stream ? cam.videoWidth : sample.naturalWidth,
     H = stream ? cam.videoHeight : sample.naturalHeight;
   if (!W || !H || (stream && cam.readyState < 2)) return false;
-  const small = stream && live && !full && !rec && !opening;
   const m = state.mode,
     i = current(),
     [, , , pitch, ...r] = looks[i],
@@ -269,8 +244,7 @@ function draw(now = performance.now(), full = false) {
           Math.min(
             H,
             W / a,
-            (small ? 320 : m ? 1280 : full || !stream ? 2560 : 960) /
-              Math.max(1, a),
+            (m ? 1280 : full || !stream ? 2560 : 960) / Math.max(1, a),
           ) / unit,
         ),
       ),
@@ -335,10 +309,7 @@ function draw(now = performance.now(), full = false) {
     set("grainNoise", noise);
   }
   if (stream) {
-    const scale = Math.min(
-      1,
-      (small ? 400 : full ? 2560 : m ? 1280 : 960) / Math.max(W, H),
-    );
+    const scale = Math.min(1, (full ? 2560 : m ? 1280 : 960) / Math.max(W, H));
     const cw = Math.round(W * scale),
       ch = Math.round(H * scale);
     if (copy.canvas.width !== cw || copy.canvas.height !== ch) {
@@ -397,16 +368,13 @@ function frame(t) {
     lastFrame = t;
   }
   if (modal.open || (stream && opening && !rec)) return;
-  if (stream && live && !rec && !dirty && t - last < 160) return;
   if (dirty || ((stream || state.mode) && t - last >= (state.mode ? 30 : 48))) {
     last = t;
     try {
       draw(t);
     } catch {
       if (stream) {
-        live = true;
-        layoutFinder();
-        if (rec) rec.stop();
+        recover();
       }
     }
   }
@@ -687,6 +655,30 @@ async function gallery() {
         .join("") +
       '</select><div class="gallery grid"></div><small>Clearing site data can erase this roll. Save copies to Photos to keep them permanently.</small>',
   );
+  if (items.length) {
+    const batch = document.createElement("button");
+    batch.textContent = "Save Roll";
+    batch.className = "primary";
+    $("#close").before(batch);
+    batch.onclick = async () => {
+      try {
+        const files = items.map(({ blob, id, preset }) => {
+          const ext =
+            preset < 24 ? "jpg" : blob.type.includes("mp4") ? "mp4" : "webm";
+          return new File([blob], "RetroJelly-" + id + "." + ext, {
+            type: blob.type.split(";")[0],
+          });
+        });
+        if (navigator.canShare && !navigator.canShare({ files })) throw Error();
+        await navigator.share({ files });
+      } catch (e) {
+        if (e.name !== "AbortError")
+          alert(
+            "This device cannot share the whole roll at once. Open each item to save it separately.",
+          );
+      }
+    };
+  }
   $("select").value = filter;
   $("select").onchange = (e) => {
     filter = e.target.value;

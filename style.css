@@ -467,28 +467,6 @@ canvas {
   position: relative;
   background: #101613;
 }
-section.live canvas {
-  position: absolute;
-  right: 15px;
-  bottom: 15px;
-  width: clamp(78px, 26vmin, 115px);
-  height: clamp(78px, 26vmin, 115px);
-  object-fit: contain;
-  border: 2px solid #fff1cd;
-  border-radius: 12px;
-  box-shadow: 0 3px 14px #0008;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-#preview {
-  position: absolute;
-  top: 22px;
-  right: 18px;
-  border-radius: 24px;
-  background: #091811bc;
-  padding: 0 15px;
-  color: #fff3cf;
-}
 @media (orientation: landscape) and (min-width: 1000px) {
   main {
     max-height: 760px;
