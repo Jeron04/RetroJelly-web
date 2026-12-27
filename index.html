@@ -1,5 +1,9 @@
 <!doctype html>
 <html lang="en">
+  <script>
+    const androidDevice = navigator.userAgentData?.platform === "Android" || /Android/i.test(navigator.userAgent);
+    if (androidDevice) { document.documentElement.hidden = true; location.replace("./android.html"); }
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes" /><meta
     name="apple-mobile-web-app-title"
     content="RetroJelly"
@@ -54,7 +58,15 @@
     </main>
     <dialog></dialog>
     <output hidden></output>
-    <script src="looks.js"></script>
-    <script src="app.js?v=10"></script>
+    <script>
+      if (!androidDevice) {
+        for (const src of ["looks.js", "app.js?v=10"]) {
+          const script = document.createElement("script");
+          script.async = false;
+          script.src = src;
+          document.body.append(script);
+        }
+      }
+    </script>
   </body>
 </html>
