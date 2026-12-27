@@ -22,7 +22,7 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=15"
+    href="style.css?v=16"
   />
   <body>
     <main>
@@ -32,6 +32,8 @@
           <video id="cam" autoplay muted playsinline aria-hidden="true"></video>
         </div>
         <canvas></canvas>
+        <div id="guides" aria-hidden="true"><i id="horizon" hidden></i></div>
+        <button id="settings" aria-label="Camera settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button>
         <div id="gate">
           <button id="start">Open camera</button
           ><small id="hint">Allow camera access to start</small>
@@ -67,7 +69,7 @@
     <output hidden></output>
     <script>
       if (!androidDevice) {
-        for (const src of ["looks.js?v=15", "app.js?v=15"]) {
+        for (const src of ["looks.js?v=16", "app.js?v=16"]) {
           const script = document.createElement("script");
           script.async = false;
           script.src = src;

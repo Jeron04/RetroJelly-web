@@ -120,6 +120,89 @@ function photoRatio() {
   const ratio = 4 / 3;
   return matchMedia("(orientation: landscape)").matches ? ratio : 1 / ratio;
 }
+const themes = [
+  ["Classic green","#00643b","#003c29","#ed4324","#ff8520","#ffd044"],
+  ["Midnight blue","#18345e","#0b1b34","#468fff","#56d8ea","#ffe59b"],
+  ["Cherry red","#8c2035","#501220","#ff5650","#ffa471","#ffe3b4"],
+  ["Plum","#552d68","#30173d","#ae86ff","#ff90c6","#ffca91"],
+  ["Graphite","#34363c","#16171b","#939aa4","#d4d7db","#fff6d9"],
+];
+function applyTheme(index) {
+  const [,shell,rail,a,b,c] = themes[index];
+  const style = document.documentElement.style;
+  style.setProperty("--shell",shell);
+  style.setProperty("--rail",rail);
+  style.setProperty("--bands",a+" 33%, "+b+" 33% 66%, "+c+" 66%");
+  $('meta[name="theme-color"]').content = shell;
+}
+applyTheme(state.theme ?? 0);
+const horizon = $("#horizon");
+let motionTimer;
+function readTilt(event) {
+  const {x,y} = event.accelerationIncludingGravity || {};
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+  clearTimeout(motionTimer);
+  horizon.hidden = Math.hypot(x,y)<3;
+  const tilt = (Math.atan2(-x,y)*180/Math.PI + 225)%90 - 45;
+  horizon.style.setProperty("--tilt",tilt+"deg");
+  horizon.classList.toggle("flat",Math.abs(tilt)<=1);
+}
+function watchLevel() {
+  window.removeEventListener("devicemotion",readTilt);
+  clearTimeout(motionTimer);
+  horizon.hidden = true;
+  if (!state.level || state.mode || document.hidden) return;
+  window.addEventListener("devicemotion",readTilt);
+  motionTimer = setTimeout(()=>{
+    state.level=false;
+    window.removeEventListener("devicemotion",readTilt);
+    saveOptions();
+    notice("No motion data. Enable Level to try again.");
+  },4000);
+}
+document.addEventListener("visibilitychange",watchLevel);
+function saveOptions() {
+  localStorage.retro = JSON.stringify(state);
+  dirty=true;
+  $("#guides").classList.toggle("thirds",!!state.grid);
+  for (const key of ["grid","level"]) {
+    const button=$("#opt-"+key);
+    if (!button) continue;
+    button.setAttribute("aria-pressed",!!state[key]);
+    button.querySelector("b").textContent=state[key]?"On":"Off";
+  }
+  document.querySelectorAll(".swatch").forEach((el,i)=>el.setAttribute("aria-pressed",i===(state.theme??0)));
+}
+$("#settings").onclick=()=>{
+  if (rec) return;
+  show("Camera settings", `<div class="options">
+    <label>Night<select id="night"><option>A · Auto</option><option>On</option><option>Off</option></select></label>
+    <button id="opt-grid">Grid<b></b></button><button id="opt-level">Level<b></b></button>
+    <small>Night, grid and level apply to photos. Guides stay out of saved images.</small>
+    <h3>Camera theme</h3>`+themes.map(([name,shell,,a,b,c])=>
+    '<button class="swatch"><i style="background:linear-gradient('+a+' 10%,'+b+' 10% 20%,'+c+' 20% 30%,'+shell+' 30%)"></i>'+name+'</button>').join("")+'</div>');
+  $("#night").selectedIndex=state.night??0;
+  $("#night").onchange=e=>{state.night=e.target.selectedIndex;saveOptions()};
+  $("#opt-grid").onclick=()=>{state.grid=!state.grid;saveOptions()};
+  $("#opt-level").onclick=async()=>{
+    if (!state.level) {
+      try {
+        if (!window.DeviceMotionEvent || (DeviceMotionEvent.requestPermission &&
+          await DeviceMotionEvent.requestPermission()!=="granted")) throw Error();
+      } catch {
+        $("#opt-level b").textContent="Motion unavailable";
+        return;
+      }
+    }
+    state.level=!state.level;
+    watchLevel();saveOptions();
+  };
+  document.querySelectorAll(".swatch").forEach((el,i)=>el.onclick=()=>{
+    state.theme=i;applyTheme(i);saveOptions();
+  });
+  saveOptions();
+};
+
 function layoutFinder() {
   const finder = $("#finder"),
     w = $("section").clientWidth,
@@ -129,9 +212,16 @@ function layoutFinder() {
     : photoRatio();
   finder.style.width = Math.min(w, h * a) + "px";
   finder.style.height = Math.min(h, w / a) + "px";
+  const overlay = $("#guides");
+  overlay.style.width = finder.style.width;
+  overlay.style.height = finder.style.height;
+  overlay.hidden = !!state.mode;
+  overlay.classList.toggle("thirds",!!state.grid);
   cam.style.transform = "scale(" + (front ? -zoom : zoom) + "," + zoom + ")";
 }
 function sync() {
+  watchLevel();
+  $("#settings").hidden=!!rec;
   layoutFinder();
   renderChoices();
   let i = current(),
@@ -312,6 +402,7 @@ function draw(now = performance.now(), full = false) {
       Math.round(pitch * Math.max(1, 1 / a)),
     );
     set("digital", +(pitch < 540));
+    set("nightLift",state.night===2 ? 0 : state.night===1 ? .72 : .38 + .24*noise);
     set("sensorNoise", noise);
     set("grainNoise", noise);
   }

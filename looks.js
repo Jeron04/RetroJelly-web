@@ -414,7 +414,7 @@ looks.push(
   ["Tele 100", "Fujifilm Quick Snap Tele 100", "Soft detail · muted greens", 540, 0.965, 1.028, 0.948, 16, 13, 18, 0.81, 19, 0.061, 1.07],
 );
 const film = `precision highp float; varying highp vec2 uv; uniform sampler2D src;
-uniform vec3 gain,bias; uniform vec4 style,stock; uniform vec2 grainSize,fit,viewPixels; uniform float grainNoise,digital,rawDetail,sensorNoise; uniform mat4 st;
+uniform vec3 gain,bias; uniform vec4 style,stock; uniform vec2 grainSize,fit,viewPixels; uniform float grainNoise,digital,rawDetail,sensorNoise,nightLift; uniform mat4 st;
 float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 float fleck(vec2 site){vec2 k=floor(site);return .89*(hash(k)-.5)+.86*(hash(floor(k*.5))-.5);}
 vec3 sampleAt(vec2 p){return texture2D(src,(p-.5)*fit+.5).rgb;}
@@ -433,7 +433,7 @@ c=mix(c,center,.85*rawDetail)+vec3(clamp(edge,-.065,.065)*.29*rawDetail*gate);}
 if(stock.x>0.){vec3 delta=surround-center;float dl=dot(delta,vec3(.213,.715,.072));
 c+=(delta-vec3(dl))*(.48*sensorNoise*smoothArea);}
 float glow=max(0.,max(across.r,along.r)-.62)*(1.-luma)*style.w;
-if(rawDetail==0.){float dark=1.-dot(c,vec3(.25,.5,.25));c*=1.+.38*dark*dark*dark;}
+if(rawDetail==0.){float dark=1.-dot(c,vec3(.25,.5,.25));c*=1.+nightLift*dark*dark*dark;}
 c=mix(vec3(dot(c,vec3(.213,.715,.072))),c,style.x)*gain+bias/255.;
 float skin=smoothstep(.01,.10,center.r-center.g)*smoothstep(.0,.09,center.g-center.b)*(1.-smoothstep(.33,.72,center.r-center.b));
 c=mix(c,center,.14*skin*min(style.x,1.));c+=vec3(.115,.046,.014)*glow;
