@@ -68,17 +68,6 @@ header button {
 main {
   position: relative;
 }
-#help {
-  font-size: 17px;
-  width: 44px;
-  margin-left: auto;
-  background-image: radial-gradient(
-    circle,
-    transparent 10px,
-    #fff3cf 11px 12px,
-    transparent 13px
-  );
-}
 section {
   position: relative;
   min-height: 0;

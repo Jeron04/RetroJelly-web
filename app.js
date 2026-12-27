@@ -39,14 +39,28 @@ let state = JSON.parse(
 const current = () => state.ids[state.mode],
   category = (i) => (i < 24 ? FILM_STYLE[i] : TAPE_STYLE[i - 24]),
   favorite = (i) => state.stars.includes(i);
+state.favoritesOnly ??= [false, false];
+function presets(
+  group = category(current()),
+  stars = state.favoritesOnly[state.mode],
+) {
+  return looks
+    .map((_, i) => i)
+    .filter(
+      (i) =>
+        i >= 24 === Boolean(state.mode) &&
+        (stars ? favorite(i) : category(i) === group),
+    );
+}
 function sync() {
   let i = current(),
     m = state.mode,
     [name, model] = looks[i];
   $("#label small").textContent = model.split(" ")[0];
   $("#label b").textContent = name;
-  $("#label em").textContent =
-    String((i % 24) + 1).padStart(2, "0") + " / " + (m ? "08" : "24");
+  $("#label em").textContent = [presets().indexOf(i) + 1, presets().length]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(" / ");
   $("#photo").className = m ? "" : "on";
   $("#video").className = m ? "on" : "";
   $("#mic").hidden = !m;
@@ -361,7 +375,7 @@ label.addEventListener(
 function cycle(d) {
   if (rec) return;
   let m = state.mode,
-    list = looks.map((_, i) => i).filter((i) => i >= 24 === Boolean(m));
+    list = presets();
   state.ids[m] =
     list[(list.indexOf(current()) + d + list.length) % list.length];
   sync();
@@ -392,18 +406,11 @@ modal.onclose = () => {
   urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
   dirty = true;
 };
-$("#help").onclick = () => {
-  if (!rec)
-    show(
-      "RetroJelly",
-      "<p>In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown. Open once online to prepare offline use.</p><p>Tap the film label for the next camera or swipe in either direction. Use Presets to star favorites. Tap the zoom number to change framing.</p><p>Open camera to replace the sample photo. Flip switches lenses. The torch appears at top left only on supported cameras. Photos use the video feed resolution.</p><p>In Video, enable Mic before recording for sound. Tap the shutter again to stop. Leaving the app interrupts capture.</p><p>Kept media stays in this browser. Clearing site data can erase your roll. Share or download permanent copies.</p>",
-    );
-};
 $("#picker").onclick = () => {
   if (rec) return;
   let m = state.mode,
     group = category(current()),
-    stars = false;
+    stars = state.favoritesOnly[m];
   show(
     m ? "Video presets" : "Photo presets",
     '<div class="bar" style="position:static"><select aria-label="Category">' +
@@ -415,14 +422,19 @@ $("#picker").onclick = () => {
   modal.classList.add("presets");
   let select = $("select"),
     grid = $(".grid");
+  function applyFilter() {
+    const ids = presets(group, stars);
+    state.favoritesOnly[m] = stars && ids.length > 0;
+    if (ids.length && !ids.includes(current())) state.ids[m] = ids[0];
+    sync();
+  }
   function list(keepPosition = false) {
     const top = keepPosition ? grid.scrollTop : 0;
     grid.replaceChildren();
     $("#stars").className = stars ? "on" : "";
     select.value = stars ? "" : group;
-    looks.forEach(([name, model, note], i) => {
-      if (i >= 24 != m || !(stars ? favorite(i) : category(i) === group))
-        return;
+    presets(group, stars).forEach((i) => {
+      const [name, model, note] = looks[i];
       let row = document.createElement("div");
       row.className = "row";
       row.innerHTML =
@@ -448,7 +460,7 @@ $("#picker").onclick = () => {
         state.stars = favorite(i)
           ? state.stars.filter((k) => k !== i)
           : [...state.stars, i];
-        sync();
+        applyFilter();
         list(true);
       };
       grid.append(row);
@@ -460,10 +472,12 @@ $("#picker").onclick = () => {
   select.onchange = () => {
     group = +select.value;
     stars = false;
+    applyFilter();
     list();
   };
   $("#stars").onclick = () => {
     stars = !stars;
+    applyFilter();
     list();
   };
   list();
