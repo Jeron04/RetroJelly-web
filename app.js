@@ -118,8 +118,8 @@ function renderChoices() {
 let live = true;
 function layoutFinder() {
   const finder = $("#finder"),
-    w = canvas.clientWidth,
-    h = canvas.clientHeight;
+    w = $("section").clientWidth,
+    h = $("section").clientHeight;
   const a = state.mode
     ? w / h
     : matchMedia("(orientation: landscape)").matches
@@ -129,6 +129,12 @@ function layoutFinder() {
   finder.style.height = Math.min(h, w / a) + "px";
   cam.style.transform = "scale(" + (front ? -zoom : zoom) + "," + zoom + ")";
   $("section").classList.toggle("live", !!stream && live);
+  canvas.tabIndex = stream && live ? 0 : -1;
+  canvas.setAttribute("role", stream && live ? "button" : "img");
+  canvas.setAttribute(
+    "aria-label",
+    stream && live ? "Expand film preview" : "Film preview",
+  );
   $("#preview").hidden = !stream;
   $("#preview").textContent = live ? "Live" : "Film";
 }
@@ -136,6 +142,15 @@ $("#preview").onclick = () => {
   live = !live;
   dirty = true;
   layoutFinder();
+};
+canvas.onclick = () => {
+  if (stream && live) $("#preview").click();
+};
+canvas.onkeydown = (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    canvas.click();
+  }
 };
 function sync() {
   layoutFinder();
@@ -230,6 +245,7 @@ function draw(now = performance.now(), full = false) {
     W = stream ? cam.videoWidth : sample.naturalWidth,
     H = stream ? cam.videoHeight : sample.naturalHeight;
   if (!W || !H || (stream && cam.readyState < 2)) return false;
+  const small = stream && live && !full && !rec && !opening;
   const m = state.mode,
     i = current(),
     [, , , pitch, ...r] = looks[i],
@@ -237,7 +253,7 @@ function draw(now = performance.now(), full = false) {
   const a = rec
       ? canvas.width / canvas.height
       : m
-        ? canvas.clientWidth / canvas.clientHeight
+        ? $("section").clientWidth / $("section").clientHeight
         : matchMedia("(orientation: landscape)").matches
           ? 4 / 3
           : 3 / 4,
@@ -253,7 +269,8 @@ function draw(now = performance.now(), full = false) {
           Math.min(
             H,
             W / a,
-            (m ? 1280 : full || !stream ? 2560 : 960) / Math.max(1, a),
+            (small ? 320 : m ? 1280 : full || !stream ? 2560 : 960) /
+              Math.max(1, a),
           ) / unit,
         ),
       ),
@@ -318,7 +335,10 @@ function draw(now = performance.now(), full = false) {
     set("grainNoise", noise);
   }
   if (stream) {
-    const scale = Math.min(1, (full ? 2560 : m ? 1280 : 960) / Math.max(W, H));
+    const scale = Math.min(
+      1,
+      (small ? 400 : full ? 2560 : m ? 1280 : 960) / Math.max(W, H),
+    );
     const cw = Math.round(W * scale),
       ch = Math.round(H * scale);
     if (copy.canvas.width !== cw || copy.canvas.height !== ch) {
@@ -376,7 +396,8 @@ function frame(t) {
     lastMedia = cam.currentTime;
     lastFrame = t;
   }
-  if (modal.open || (stream && live && !rec)) return;
+  if (modal.open || (stream && opening && !rec)) return;
+  if (stream && live && !rec && !dirty && t - last < 160) return;
   if (dirty || ((stream || state.mode) && t - last >= (state.mode ? 30 : 48))) {
     last = t;
     try {
@@ -394,7 +415,7 @@ sample.src = "coast.jpg";
 new ResizeObserver(() => {
   dirty = true;
   layoutFinder();
-}).observe(canvas);
+}).observe($("section"));
 requestAnimationFrame(frame);
 const stopTracks = (s) => s?.getTracks().forEach((t) => t.stop());
 function pause(msg) {
