@@ -115,7 +115,30 @@ function renderChoices() {
     sync();
   };
 }
+let live = true;
+function layoutFinder() {
+  const finder = $("#finder"),
+    w = canvas.clientWidth,
+    h = canvas.clientHeight;
+  const a = state.mode
+    ? w / h
+    : matchMedia("(orientation: landscape)").matches
+      ? 4 / 3
+      : 3 / 4;
+  finder.style.width = Math.min(w, h * a) + "px";
+  finder.style.height = Math.min(h, w / a) + "px";
+  cam.style.transform = "scale(" + (front ? -zoom : zoom) + "," + zoom + ")";
+  $("section").classList.toggle("live", !!stream && live);
+  $("#preview").hidden = !stream;
+  $("#preview").textContent = live ? "Live" : "Film";
+}
+$("#preview").onclick = () => {
+  live = !live;
+  dirty = true;
+  layoutFinder();
+};
 function sync() {
+  layoutFinder();
   renderChoices();
   let i = current(),
     m = state.mode,
@@ -199,7 +222,10 @@ const stocks = {
   20: [0.39, 0.048, 2.18, -0.005],
 };
 stocks[17] = stocks[3];
-function draw(now = performance.now()) {
+const copy = document
+  .createElement("canvas")
+  .getContext("2d", { alpha: false });
+function draw(now = performance.now(), full = false) {
   const src = stream ? cam : sample,
     W = stream ? cam.videoWidth : sample.naturalWidth,
     H = stream ? cam.videoHeight : sample.naturalHeight;
@@ -224,7 +250,11 @@ function draw(now = performance.now()) {
       Math.max(
         1,
         Math.floor(
-          Math.min(H, W / a, (m ? 1280 : 2560) / Math.max(1, a)) / unit,
+          Math.min(
+            H,
+            W / a,
+            (m ? 1280 : full || !stream ? 2560 : 960) / Math.max(1, a),
+          ) / unit,
         ),
       ),
     w = 2 * Math.round((h * a) / 2);
@@ -287,34 +317,35 @@ function draw(now = performance.now()) {
     set("sensorNoise", noise);
     set("grainNoise", noise);
   }
-  gl.texImage2D(tex, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+  if (stream) {
+    const scale = Math.min(1, (full ? 2560 : m ? 1280 : 960) / Math.max(W, H));
+    const cw = Math.round(W * scale),
+      ch = Math.round(H * scale);
+    if (copy.canvas.width !== cw || copy.canvas.height !== ch) {
+      copy.canvas.width = cw;
+      copy.canvas.height = ch;
+    }
+    copy.drawImage(cam, 0, 0, cw, ch);
+  }
+  gl.texImage2D(
+    tex,
+    0,
+    gl.RGBA,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    stream ? copy.canvas : src,
+  );
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   dirty = false;
   return true;
 }
-// Track decoded frames independently of the render loop. A static subject
-// still supplies frames, so monitoring pixel differences would be unreliable.
 let last = 0,
   lastFrame = 0,
   lastMedia = -1,
-  frameToken,
-  pendingFrame = false,
   lastRestart = -Infinity;
-function monitor(s) {
+function monitor() {
   lastFrame = performance.now();
   lastMedia = -1;
-  pendingFrame = true;
-  if (!cam.requestVideoFrameCallback) return;
-  const next = (_, info) => {
-    if (stream !== s) return;
-    if (info.mediaTime !== lastMedia) {
-      lastFrame = performance.now();
-      lastMedia = info.mediaTime;
-      pendingFrame = true;
-    }
-    frameToken = cam.requestVideoFrameCallback(next);
-  };
-  frameToken = cam.requestVideoFrameCallback(next);
 }
 function recover() {
   if (!stream || document.hidden || opening) return;
@@ -330,47 +361,47 @@ function recover() {
 setInterval(() => {
   if (!stream || document.hidden || opening) return;
   const track = stream.getVideoTracks()[0];
-  if (track.readyState === "ended" || performance.now() - lastFrame > 3200)
+  if (
+    track.readyState === "ended" ||
+    ((track.muted || cam.readyState < 2 || cam.paused) &&
+      performance.now() - lastFrame > 3500)
+  )
     return recover();
   if (cam.paused && !track.muted) cam.play().catch(() => {});
 }, 500);
 function frame(t) {
   requestAnimationFrame(frame);
   if (document.hidden) return;
-  if (
-    stream &&
-    !cam.requestVideoFrameCallback &&
-    cam.readyState >= 2 &&
-    cam.currentTime !== lastMedia
-  ) {
-    lastFrame = t;
+  if (stream && cam.readyState >= 2 && cam.currentTime !== lastMedia) {
     lastMedia = cam.currentTime;
-    pendingFrame = true;
+    lastFrame = t;
   }
-  if (
-    !modal.open &&
-    (dirty ||
-      ((stream ? pendingFrame : state.mode) &&
-        t - last >= (state.mode ? 30 : 40)))
-  ) {
-    try {
-      if (draw(t)) pendingFrame = false;
-    } catch {
-      if (stream) recover();
-    }
+  if (modal.open || (stream && live && !rec)) return;
+  if (dirty || ((stream || state.mode) && t - last >= (state.mode ? 30 : 48))) {
     last = t;
+    try {
+      draw(t);
+    } catch {
+      if (stream) {
+        live = true;
+        layoutFinder();
+        if (rec) rec.stop();
+      }
+    }
   }
 }
 sample.src = "coast.jpg";
-new ResizeObserver(() => (dirty = true)).observe(canvas);
+new ResizeObserver(() => {
+  dirty = true;
+  layoutFinder();
+}).observe(canvas);
 requestAnimationFrame(frame);
 const stopTracks = (s) => s?.getTracks().forEach((t) => t.stop());
 function pause(msg) {
   if (rec?.state === "recording") rec.stop();
-  if (frameToken != null) cam.cancelVideoFrameCallback?.(frameToken);
-  frameToken = null;
   stopTracks(stream);
   stream = null;
+  layoutFinder();
   cam.srcObject = null;
   $("#gate").hidden = false;
   $("#flash").hidden = true;
@@ -395,6 +426,8 @@ async function start() {
       return;
     }
     stream = s;
+    cam.muted = true;
+    cam.playsInline = true;
     cam.srcObject = s;
     let timeout;
     try {
@@ -423,6 +456,7 @@ async function start() {
     };
     $("#flash").hidden = !track.getCapabilities?.().torch;
     $("#flash").className = "";
+    layoutFinder();
     $("#gate").hidden = true;
     dirty = true;
   } catch (e) {
@@ -502,6 +536,7 @@ $("#flip").onclick = () => {
 };
 $("#zoom").onclick = (e) => {
   zoom = [1, 1.2, 1.5][(z = (z + 1) % 3)];
+  layoutFinder();
   e.target.textContent = zoom + "×";
   dirty = true;
 };
@@ -729,11 +764,11 @@ $("#shoot").onclick = async () => {
     return;
   }
   if (!stream) return start();
-  if (cam.paused || performance.now() - lastFrame > 1800) {
+  if (cam.paused || cam.readyState < 2) {
     recover();
     return notice("Reconnecting camera…");
   }
-  if (!draw()) return notice("Camera starting…");
+  if (!draw(performance.now(), true)) return notice("Camera starting…");
   const preset = current(),
     id = Date.now();
   if (!state.mode) {

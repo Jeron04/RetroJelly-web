@@ -8,7 +8,7 @@ Keep saves locally in IndexedDB. Wait for the saved message before closing. Tap 
 
 ## Implementation
 
-The Android 3.3.12 recipe data and GLSL are adapted in looks.js. app.js sets stock parameters and crops a regular video texture to 3:4 portrait or 4:3 landscape for photos and to the finder for video. A small luminance sample estimates low-light noise. The same WebGL canvas supplies the preview, JPEG at quality 0.97 and MediaRecorder stream. Output uses available video pixels with a long edge limit of 2560 for photos or 1280 for clips. No RAW capture or manual sensor settings. Torch, share, recording format and microphone depend on browser support. Sample image from [Unsplash](https://images.unsplash.com/photo-1473116763249-2faaef81ccda?w=1200&q=90).
+The Android 3.3.12 recipe data and GLSL are adapted in looks.js. app.js sets stock parameters and crops a regular video texture to 3:4 portrait or 4:3 landscape for photos and to the finder for video. A small luminance sample estimates low-light noise. Live uses the direct video feed. Tap Live to switch to Film for a processed preview. The WebGL canvas supplies the Film preview, JPEG at quality 0.97 and MediaRecorder stream. Output uses available video pixels with a long edge limit of 2560 for photos or 1280 for clips. No RAW capture or manual sensor settings. Torch, share, recording format and microphone depend on browser support. Sample image from [Unsplash](https://images.unsplash.com/photo-1473116763249-2faaef81ccda?w=1200&q=90).
 
 ## Verification
 

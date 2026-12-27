@@ -13,13 +13,17 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=7"
+    href="style.css?v=8"
   />
   <body>
     <main>
       <section>
         <button id="flash" aria-label="Torch" hidden></button>
+        <div id="finder">
+          <video id="cam" autoplay muted playsinline aria-hidden="true"></video>
+        </div>
         <canvas></canvas>
+        <button id="preview" hidden>Live</button>
         <div id="gate">
           <button id="start">Open camera</button
           ><small id="hint">Allow camera access to start</small>
@@ -49,9 +53,8 @@
       </footer>
     </main>
     <dialog></dialog>
-    <output hidden></output
-    ><video id="cam" autoplay muted playsinline aria-hidden="true"></video>
+    <output hidden></output>
     <script src="looks.js"></script>
-    <script src="app.js?v=7"></script>
+    <script src="app.js?v=8"></script>
   </body>
 </html>
