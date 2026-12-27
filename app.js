@@ -137,10 +137,27 @@ function applyTheme(index) {
 }
 applyTheme(state.theme ?? 0);
 const horizon = $("#horizon");
-let motionTimer;
+state.grid ??= true;
+state.level ??= true;
+let motionTimer, needsMotion = !!window.DeviceMotionEvent?.requestPermission;
+async function enableLevel() {
+  try {
+    if (!window.DeviceMotionEvent || (needsMotion &&
+        await DeviceMotionEvent.requestPermission()!=="granted")) throw Error();
+    needsMotion=false;
+    state.level=true;
+    watchLevel();
+    saveOptions();
+  } catch {
+    needsMotion=true;
+    notice("Allow motion access to use Level.");
+    refreshToolbar();
+  }
+}
 function readTilt(event) {
   const {x,y} = event.accelerationIncludingGravity || {};
   if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+  if (needsMotion) {needsMotion=false;refreshToolbar()}
   clearTimeout(motionTimer);
   horizon.hidden = Math.hypot(x,y)<3;
   const tilt = (Math.atan2(-x,y)*180/Math.PI + 225)%90 - 45;
@@ -154,10 +171,9 @@ function watchLevel() {
   if (!state.level || state.mode || document.hidden) return;
   window.addEventListener("devicemotion",readTilt);
   motionTimer = setTimeout(()=>{
-    state.level=false;
+    needsMotion=true;
     window.removeEventListener("devicemotion",readTilt);
-    saveOptions();
-    notice("No motion data. Enable Level to try again.");
+    refreshToolbar();
   },4000);
 }
 document.addEventListener("visibilitychange",watchLevel);
@@ -165,38 +181,28 @@ function saveOptions() {
   localStorage.retro = JSON.stringify(state);
   dirty=true;
   $("#guides").classList.toggle("thirds",!!state.grid);
-  for (const key of ["grid","level"]) {
-    const button=$("#opt-"+key);
-    if (!button) continue;
-    button.setAttribute("aria-pressed",!!state[key]);
-    button.querySelector("b").textContent=state[key]?"On":"Off";
-  }
+  refreshToolbar();
   document.querySelectorAll(".swatch").forEach((el,i)=>el.setAttribute("aria-pressed",i===(state.theme??0)));
 }
+function refreshToolbar() {
+  for(const id of ["night","opt-grid","opt-level"]) $("#"+id).hidden=!!state.mode;
+  $("#night b").textContent=["Night A","Night On","Night Off"][state.night??0];
+  $("#night").ariaLabel="Night "+["automatic","on","off"][state.night??0];
+  $("#night").classList.toggle("on",state.night!==2);
+  $("#opt-grid").setAttribute("aria-pressed",state.grid);
+  $("#opt-level").setAttribute("aria-pressed",state.level&&!needsMotion);
+}
+$("#night").onclick=()=>{state.night=((state.night??0)+1)%3;saveOptions()};
+$("#opt-grid").onclick=()=>{state.grid=!state.grid;saveOptions()};
+$("#opt-level").onclick=()=>{
+  if (!state.level || needsMotion) return enableLevel();
+  state.level=false;
+  watchLevel();saveOptions();
+};
 $("#settings").onclick=()=>{
   if (rec) return;
-  show("Camera settings", `<div class="options">
-    <label>Night<select id="night"><option>A · Auto</option><option>On</option><option>Off</option></select></label>
-    <button id="opt-grid">Grid<b></b></button><button id="opt-level">Level<b></b></button>
-    <small>Night, grid and level apply to photos. Guides stay out of saved images.</small>
-    <h3>Camera theme</h3>`+themes.map(([name,shell,,a,b,c])=>
+  show("Camera theme", '<div class="options">'+themes.map(([name,shell,,a,b,c])=>
     '<button class="swatch"><i style="background:linear-gradient('+a+' 10%,'+b+' 10% 20%,'+c+' 20% 30%,'+shell+' 30%)"></i>'+name+'</button>').join("")+'</div>');
-  $("#night").selectedIndex=state.night??0;
-  $("#night").onchange=e=>{state.night=e.target.selectedIndex;saveOptions()};
-  $("#opt-grid").onclick=()=>{state.grid=!state.grid;saveOptions()};
-  $("#opt-level").onclick=async()=>{
-    if (!state.level) {
-      try {
-        if (!window.DeviceMotionEvent || (DeviceMotionEvent.requestPermission &&
-          await DeviceMotionEvent.requestPermission()!=="granted")) throw Error();
-      } catch {
-        $("#opt-level b").textContent="Motion unavailable";
-        return;
-      }
-    }
-    state.level=!state.level;
-    watchLevel();saveOptions();
-  };
   document.querySelectorAll(".swatch").forEach((el,i)=>el.onclick=()=>{
     state.theme=i;applyTheme(i);saveOptions();
   });
@@ -220,6 +226,7 @@ function layoutFinder() {
   cam.style.transform = "scale(" + (front ? -zoom : zoom) + "," + zoom + ")";
 }
 function sync() {
+  refreshToolbar();
   watchLevel();
   $("#settings").hidden=!!rec;
   layoutFinder();
@@ -556,7 +563,10 @@ async function start() {
     opening = false;
   }
 }
-$("#start").onclick = start;
+$("#start").onclick = () => {
+  if (state.level && !state.mode && needsMotion && window.DeviceMotionEvent?.requestPermission) enableLevel();
+  start();
+};
 // Never trigger a permission prompt on load or automatic recovery.
 async function resumeGranted() {
   if (
