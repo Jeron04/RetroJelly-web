@@ -116,8 +116,8 @@ function renderChoices() {
   };
 }
 // Keep the original IDs so saved favorites and video presets remain valid.
-function photoRatio(i) {
-  const ratio = i === 32 ? 2.87 : i >= 33 && i <= 36 ? 1.5 : 4 / 3;
+function photoRatio() {
+  const ratio = 4 / 3;
   return matchMedia("(orientation: landscape)").matches ? ratio : 1 / ratio;
 }
 function layoutFinder() {
@@ -126,7 +126,7 @@ function layoutFinder() {
     h = $("section").clientHeight;
   const a = state.mode
     ? w / h
-    : photoRatio(current());
+    : photoRatio();
   finder.style.width = Math.min(w, h * a) + "px";
   finder.style.height = Math.min(h, w / a) + "px";
   cam.style.transform = "scale(" + (front ? -zoom : zoom) + "," + zoom + ")";
@@ -238,12 +238,11 @@ function draw(now = performance.now(), full = false) {
       ? canvas.width / canvas.height
       : m
         ? $("section").clientWidth / $("section").clientHeight
-        : photoRatio(i),
+        : photoRatio(),
     ratio = (a * H) / W,
-    lens = zoom * (i === 36 ? 3 : 1),
-    x = Math.min(1, ratio) / lens,
-    y = Math.min(1, 1 / ratio) / lens;
-  const unit = m || i === 32 ? 2 : i >= 33 ? (a > 1 ? 4 : 6) : a > 1 ? 6 : 8;
+    x = Math.min(1, ratio) / zoom,
+    y = Math.min(1, 1 / ratio) / zoom;
+  const unit = m ? 2 : a > 1 ? 6 : 8;
   const h =
       unit *
       Math.max(
@@ -309,8 +308,8 @@ function draw(now = performance.now(), full = false) {
     set("style", ...r.slice(6));
     set(
       "grainSize",
-      Math.round((i === 36 ? 540 : pitch) * Math.max(1, a)),
-      Math.round((i === 36 ? 540 : pitch) * Math.max(1, 1 / a)),
+      Math.round(pitch * Math.max(1, a)),
+      Math.round(pitch * Math.max(1, 1 / a)),
     );
     set("digital", +(pitch < 540));
     set("sensorNoise", noise);

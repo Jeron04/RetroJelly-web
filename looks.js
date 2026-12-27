@@ -407,11 +407,11 @@ const looks = [
 ];
 // Preserve the original video IDs 24–31.
 looks.push(
-  ["Panoramic", "Kodak FunSaver Panoramic", "Wide 2.87:1 print · warm highlights", 540, 1.082, 1.045, 0.986, 5, 7, 10, 1.095, 15, 0.046, 0.52],
+  ["Panoramic", "Kodak FunSaver Panoramic", "Warm daylight highlights", 540, 1.082, 1.045, 0.986, 5, 7, 10, 1.095, 15, 0.046, 0.52],
   ["Marine", "Fujifilm QuickSnap Marine", "Deep teal shadows · soft glare", 540, 0.9, 1.029, 1.086, 5, 9, 12, 0.93, 17, 0.102, 0.91],
   ["Flash 800", "Fuji QuickSnap Flash 800", "Bright center · dark corners", 540, 1.065, 1.012, 1.036, 6, 10, 10, 0.9, 22, 0.145, 0.64],
   ["Le Box", "Agfa Le Box", "Rich blue skies · warm neutrals", 540, 1.026, 0.99, 1.065, 10, 10, 2, 1.185, 16, 0.072, 0.58],
-  ["Tele 100", "Fujifilm Quick Snap Tele 100", "Tight 3× crop · muted greens", 1440, 0.965, 1.028, 0.948, 16, 13, 18, 0.81, 19, 0.061, 1.07],
+  ["Tele 100", "Fujifilm Quick Snap Tele 100", "Soft detail · muted greens", 540, 0.965, 1.028, 0.948, 16, 13, 18, 0.81, 19, 0.061, 1.07],
 );
 const film = `precision highp float; varying highp vec2 uv; uniform sampler2D src;
 uniform vec3 gain,bias; uniform vec4 style,stock; uniform vec2 grainSize,fit,viewPixels; uniform float grainNoise,digital,rawDetail,sensorNoise; uniform mat4 st;
