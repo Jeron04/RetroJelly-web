@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <meta name="apple-mobile-web-app-capable" content="yes" /><meta
+    name="apple-mobile-web-app-title"
+    content="RetroJelly"
+  /><meta name="mobile-web-app-capable" content="yes" />
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  /><link rel="icon" href="icon.png" /><title>RetroJelly</title
+  ><meta name="theme-color" content="#00643b" /><link
+    rel="apple-touch-icon"
+    href="icon.png"
+  /><link rel="manifest" href="manifest.webmanifest" /><link
+    rel="stylesheet"
+    href="style.css?v=2"
+  />
+  <body>
+    <main>
+      <header>
+        <button id="flash" aria-label="Torch" hidden></button
+        ><button id="help" aria-label="Camera guide">?</button>
+      </header>
+      <section>
+        <canvas></canvas>
+        <div id="gate">
+          <button id="start">Open camera</button
+          ><small id="hint">Allow camera access to start</small>
+        </div>
+      </section>
+      <footer>
+        <div class="strip">
+          <button id="label"><small></small><b></b><em></em></button
+          ><button id="picker">Presets</button>
+        </div>
+        <nav>
+          <button id="photo">Photo</button><button id="video">Video</button
+          ><button id="zoom">1×</button><button id="mic" hidden>Mic off</button>
+        </nav>
+        <div class="keys">
+          <button id="roll">Roll</button
+          ><button id="shoot" aria-label="Take photo"></button
+          ><button id="flip">Flip</button>
+        </div>
+      </footer>
+    </main>
+    <dialog></dialog>
+    <output hidden></output
+    ><video id="cam" muted playsinline aria-hidden="true"></video>
+    <script src="looks.js"></script>
+    <script src="app.js?v=2"></script>
+  </body>
+</html>
