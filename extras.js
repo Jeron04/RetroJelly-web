@@ -10,7 +10,7 @@ function photoOptions(){
   const finder=$("#guides");
   finder.dataset.frame=state.marks ? ["simple","focus","print","range","ccd"][category(id)]||"" : "";
   finder.style.setProperty("--inset",(4+(id%3)*.65)+"%");
-  finder.classList.toggle("dated",!!state.date);
+  refreshDate();
 }
 function feedback(id){
   if(state.touch) try{navigator.vibrate?.(13)}catch{}
@@ -21,7 +21,24 @@ function feedback(id){
   click.volume=.55;
   click.play().catch(()=>{});
 }
+let nextDate;
+function refreshDate(){
+  clearTimeout(nextDate);
+  const overlay=$("#stamp");
+  overlay.hidden=!state.date || !!state.mode;
+  if(overlay.hidden)return;
+  const now=new Date(),digital=category(current())===4;
+  const layer=document.createElement("canvas");
+  layer.width=224;layer.height=56;
+  const ctx=layer.getContext("2d");
+  paintDigits(ctx,digital,now,4,16,8);
+  overlay.src=layer.toDataURL();
+  overlay.style.width=(224/4/272*100/Math.max(1,photoRatio()))+"%";
+  nextDate=setTimeout(refreshDate,60020-Date.now()%60000);
+}
 function initPhotoOptions(){
+  window.addEventListener("resize",refreshDate);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshDate()});
   state.marks??=true;
   state.touch??=true;
   for(const name of ["date","sound","marks","touch"]){
@@ -37,12 +54,15 @@ function datePrint(source,id,when){
   const ctx=copy,w=source.width,h=source.height;
   ctx.canvas.width=w;ctx.canvas.height=h;
   ctx.drawImage(source,0,0);
-  const digital=category(id)===4;
+  const scale=Math.min(w,h)/272;
+  paintDigits(ctx,category(id)===4,when,scale,w*.955-52*scale,h*.948-9*scale);
+  return ctx.canvas;
+}
+function paintDigits(ctx,digital,when,scale,x,y){
   const two=n=>String(n).padStart(2,"0");
   const yy=two(when.getFullYear()%100),mm=two(when.getMonth()+1),dd=two(when.getDate());
   const label=digital?mm+" "+dd+" "+yy:yy+" "+mm+" "+dd;
-  const scale=Math.min(w,h)/272;
-  ctx.save();ctx.translate(w*.955-52*scale,h*.948-9*scale);ctx.scale(scale,scale);
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
   ctx.fillStyle=digital?"#ffe470":"#ff8136";
   ctx.shadowColor=digital?"#352500":"#dc2800";ctx.shadowBlur=1.7*scale;
   ctx.shadowOffsetY=scale*.55;
@@ -55,5 +75,5 @@ function datePrint(source,id,when){
     }
     ctx.translate(6.5,0);
   }
-  ctx.restore();return ctx.canvas;
+  ctx.restore();
 }

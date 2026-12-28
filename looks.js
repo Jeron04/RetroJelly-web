@@ -515,8 +515,8 @@ vec3 hi=max(c-.83,0.);c=min(c,.83)+hi*inversesqrt(1.+34.602*hi*hi);float l=dot(c
 vec2 siteGrain=p*grainSize*grainPitch;float n;float coarse=1.-smoothstep(.09,.57,l);
 if(stock.x>0.){
 if(viewPixels.x>0.){
-vec2 stepG=.235*grainSize*grainPitch/viewPixels;vec2 other=vec2(stepG.x,-stepG.y);
-n=.25*(fleck(siteGrain-stepG,coarse)+fleck(siteGrain+stepG,coarse)+fleck(siteGrain-other,coarse)+fleck(siteGrain+other,coarse));
+// Stable single grain sample for the preview. Match the lower display bandwidth.
+n=.58*fleck(siteGrain,coarse);
 }else n=fleck(siteGrain,coarse);
 }else{vec2 cell=floor(siteGrain);n=hash(cell)-.5+.36*(hash(floor(cell*.5))-.5);}
 n*=.27+2.45*l*(1.-l);

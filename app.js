@@ -187,10 +187,12 @@ function bodyFinish(){
   const rail=crystal?viewfinder:$("#deck");
   if($("#toolbar").parentNode!==rail)rail.append($("#toolbar"));
   root.dataset.family=crystal?"crystal":["print","alloy","instant","leather","lcd","tape","dv"][category(id)];
-  root.dataset.cameraId=id;
-  root.dataset.make=looks[id][1].split(" ")[0].toLowerCase();
+  // Keep camera-specific badge rules out of the crystal shell.
+  if(crystal)delete root.dataset.cameraId;
+  else root.dataset.cameraId=id;
+  root.dataset.make=crystal?"handheld":looks[id][1].split(" ")[0].toLowerCase();
   for(const [name,value] of Object.entries({shell,ink,accent,cap}))root.style.setProperty("--"+name,"#"+value);
-  $("#label").dataset.mark=mark;
+  $("#label").dataset.mark=crystal?"":mark;
   $("#flip").ariaLabel="Flip camera";
   $('meta[name="theme-color"]').content=crystal?"#53d995":"#"+shell;
 }
@@ -401,6 +403,7 @@ function sync() {
   $("#label em").classList.toggle("next",canCycle);
   $("#label").setAttribute("aria-label",model+(canCycle?". Tap for next camera or swipe left or right.":""));
   $("section").dataset.camera = model;
+  $("#label").dataset.model = model;
   $("#label").dataset.group = state.favoritesOnly[m] ? "Favorites" : STYLES[category(i)];
   $("#label em").textContent = [presets().indexOf(i) + 1, presets().length]
     .map((n) => String(n).padStart(2, "0"))
@@ -451,6 +454,8 @@ if (!gl) {
   throw Error("WebGL unavailable");
 }
 const programs = [program(film), program(tape)];
+const locations=new WeakMap();
+let previewEdge=720;
 gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
 gl.bufferData(
   gl.ARRAY_BUFFER,
@@ -514,7 +519,7 @@ function draw(now = performance.now(), full = false) {
           Math.min(
             H,
             W / a,
-            (m ? 1280 : full || !stream ? 2560 : 960) / Math.max(1, a),
+            (m ? 1280 : full || !stream ? 2560 : previewEdge) / Math.max(1, a),
           ) / unit,
         ),
       ),
@@ -523,10 +528,24 @@ function draw(now = performance.now(), full = false) {
     canvas.width = w;
     canvas.height = h;
   }
+  if (stream) {
+    const scale = Math.min(1, (m ? 1280 : full ? 2560 : previewEdge) / Math.max(W, H));
+    const cw = Math.round(W * scale),
+      ch = Math.round(H * scale);
+    if (copy.canvas.width !== cw || copy.canvas.height !== ch) {
+      copy.canvas.width = cw;
+      copy.canvas.height = ch;
+    }
+    copy.drawImage(cam, 0, 0, cw, ch);
+  }
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.useProgram(p);
-  const set = (name, ...v) =>
-    gl["uniform" + v.length + "fv"](gl.getUniformLocation(p, name), v);
+  let uniforms=locations.get(p);
+  if(!uniforms){uniforms=Object.create(null);locations.set(p,uniforms)}
+  const set = (name, ...v) => {
+    if(!(name in uniforms))uniforms[name]=gl.getUniformLocation(p,name);
+    gl["uniform" + v.length + "fv"](uniforms[name],v);
+  };
   set("fit", front && stream ? -x : x, y);
   if (m) {
     set("size", 640 * Math.min(1, a), 640 * Math.min(1, 1 / a));
@@ -534,13 +553,13 @@ function draw(now = performance.now(), full = false) {
     set("wear", pitch);
     set("t", Math.floor(now / 33) % 4096);
   } else {
-    if (now - prev > 250 || !prev || full || dirty) {
+    if (now - prev > 400 || !prev || full || dirty) {
       meter.drawImage(
-        src,
-        (W * (1 - x)) / 2,
-        (H * (1 - y)) / 2,
-        W * x,
-        H * y,
+        stream ? copy.canvas : src,
+        ((stream ? copy.canvas.width : W) * (1 - x)) / 2,
+        ((stream ? copy.canvas.height : H) * (1 - y)) / 2,
+        (stream ? copy.canvas.width : W) * x,
+        (stream ? copy.canvas.height : H) * y,
         0,
         0,
         16,
@@ -591,16 +610,6 @@ function draw(now = performance.now(), full = false) {
     set("sensorNoise", noise);
     set("grainNoise", noise);
   }
-  if (stream) {
-    const scale = Math.min(1, (full ? 2560 : m ? 1280 : 960) / Math.max(W, H));
-    const cw = Math.round(W * scale),
-      ch = Math.round(H * scale);
-    if (copy.canvas.width !== cw || copy.canvas.height !== ch) {
-      copy.canvas.width = cw;
-      copy.canvas.height = ch;
-    }
-    copy.drawImage(cam, 0, 0, cw, ch);
-  }
   gl.texImage2D(
     tex,
     0,
@@ -618,7 +627,11 @@ let last = 0,
   lastFrame = 0,
   lastMedia = -1,
   lastRestart = -Infinity;
+let slowFrames=0;
 function monitor() {
+  slowFrames=0;
+  previewEdge=720;
+  lastPainted=-1;
   lastFrame = performance.now();
   lastMedia = -1;
 }
@@ -647,6 +660,8 @@ setInterval(() => {
 function frame(t) {
   requestAnimationFrame(frame);
   if (document.hidden) return;
+  // Avoid repeated decoder queries on high-refresh screens.
+  if (!dirty && t-last<30) return;
   // Prefer the decoded frame counter. A stalled media element can still advance its clock.
   const decoded = stream && cam.getVideoPlaybackQuality?.().totalVideoFrames;
   const media = decoded > 0 ? decoded : cam.currentTime;
@@ -657,7 +672,13 @@ function frame(t) {
   if (modal.open || selector.open || (stream && opening && !rec)) return;
   // Skip repeat still previews when the camera delivers fewer frames in low light.
   if (stream && !state.mode && !dirty && lastPainted===media) return;
-  if (dirty || ((stream || state.mode) && t - last >= (state.mode ? 30 : 48))) {
+  if (dirty || ((stream || state.mode) && t - last >= 30)) {
+    // Downshift only the live view if sustained frame delivery falls below 18 fps.
+    if(stream&&!state.mode&&!dirty&&previewEdge>540){
+      const interval=t-last;
+      slowFrames=interval>56 && interval<250?slowFrames+1:Math.max(0,slowFrames-1);
+      if(slowFrames>=9)previewEdge=540;
+    }
     last = t;
     try {
       if (draw(t)) lastPainted=media;
@@ -697,9 +718,9 @@ async function start() {
     const s = await navigator.mediaDevices.getUserMedia({
       video: {
         facingMode: { ideal: front ? "user" : "environment" },
-        width: { ideal: 2560 },
-        height: { ideal: 1920 },
-        frameRate: { ideal: 30 },
+        width: { ideal: 1920 },
+        height: { ideal: 1440 },
+        frameRate: { ideal: 30, max: 30 },
       },
     });
     if (document.hidden) {
