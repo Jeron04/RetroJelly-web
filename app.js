@@ -321,7 +321,11 @@ async function enableLevel() {
     refreshToolbar();
   }
 }
+let lastTilt=-Infinity;
 function readTilt(event) {
+  const now=performance.now();
+  if(now-lastTilt<32)return;
+  lastTilt=now;
   trackStability(event);
   const {x,y} = event.accelerationIncludingGravity || {};
   if (!Number.isFinite(x) || !Number.isFinite(y)) return;
@@ -329,7 +333,7 @@ function readTilt(event) {
   clearTimeout(motionTimer);
   horizon.hidden = Math.hypot(x,y)<3;
   const tilt = (Math.atan2(-x,y)*180/Math.PI + 225)%90 - 45;
-  horizon.style.setProperty("--tilt",tilt+"deg");
+  horizon.style.setProperty("--tilt",(Math.abs(tilt)<=1?0:Math.round(tilt*2)/2)+"deg");
   horizon.classList.toggle("flat",Math.abs(tilt)<=1);
 }
 function watchLevel() {
@@ -377,6 +381,16 @@ function layoutFinder() {
   overlay.style.height = finder.style.height;
   overlay.hidden = !!state.mode;
   overlay.classList.toggle("thirds",!!state.grid);
+  // Let Safari composite the video directly. No frame copies until the shutter.
+  const live = !!stream && !state.mode;
+  finder.classList.toggle("live",live);
+  finder.classList.toggle("mono",live && category(current())===3);
+  if(live){
+    const look=looks[current()];
+    const rgb=look.slice(4,7).map((gain,k)=>Math.round(Math.min(255,Math.max(0,110+(gain-1)*950+look[k+7]*3))));
+    finder.style.setProperty("--tint","rgba("+rgb.join(",")+",0.085)");
+    finder.style.setProperty("--falloff",Math.min(.35,look[12]*3));
+  }
   cam.style.transform = "scale(" + (front ? -zoom : zoom) + "," + zoom + ")";
 }
 function sync() {
@@ -455,7 +469,7 @@ if (!gl) {
 }
 const programs = [program(film), program(tape)];
 const locations=new WeakMap();
-let previewEdge=720;
+
 gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
 gl.bufferData(
   gl.ARRAY_BUFFER,
@@ -494,6 +508,7 @@ const copy = document
   .createElement("canvas")
   .getContext("2d", { alpha: false });
 function draw(now = performance.now(), full = false) {
+  if (stream && !state.mode && !full) return false;
   const src = stream ? cam : sample,
     W = stream ? cam.videoWidth : sample.naturalWidth,
     H = stream ? cam.videoHeight : sample.naturalHeight;
@@ -519,7 +534,7 @@ function draw(now = performance.now(), full = false) {
           Math.min(
             H,
             W / a,
-            (m ? 1280 : full || !stream ? 2560 : previewEdge) / Math.max(1, a),
+            (m ? 1280 : 2560) / Math.max(1, a),
           ) / unit,
         ),
       ),
@@ -529,7 +544,7 @@ function draw(now = performance.now(), full = false) {
     canvas.height = h;
   }
   if (stream) {
-    const scale = Math.min(1, (m ? 1280 : full ? 2560 : previewEdge) / Math.max(W, H));
+    const scale = Math.min(1, (m ? 1280 : 2560) / Math.max(W, H));
     const cw = Math.round(W * scale),
       ch = Math.round(H * scale);
     if (copy.canvas.width !== cw || copy.canvas.height !== ch) {
@@ -623,15 +638,10 @@ function draw(now = performance.now(), full = false) {
   return true;
 }
 let last = 0,
-  lastPainted = -1,
   lastFrame = 0,
   lastMedia = -1,
   lastRestart = -Infinity;
-let slowFrames=0;
 function monitor() {
-  slowFrames=0;
-  previewEdge=720;
-  lastPainted=-1;
   lastFrame = performance.now();
   lastMedia = -1;
 }
@@ -648,6 +658,13 @@ function recover() {
 }
 setInterval(() => {
   if (!stream || document.hidden || opening) return;
+  // Poll liveness twice a second, independently of the rendering loop.
+  const decoded = cam.getVideoPlaybackQuality?.().totalVideoFrames;
+  const media = decoded > 0 ? decoded : cam.currentTime;
+  if (cam.readyState >= 2 && media !== lastMedia) {
+    lastMedia = media;
+    lastFrame = performance.now();
+  }
   const track = stream.getVideoTracks()[0];
   if (
     track.readyState === "ended" ||
@@ -660,34 +677,11 @@ setInterval(() => {
 function frame(t) {
   requestAnimationFrame(frame);
   if (document.hidden) return;
-  // Avoid repeated decoder queries on high-refresh screens.
-  if (!dirty && t-last<30) return;
-  // Prefer the decoded frame counter. A stalled media element can still advance its clock.
-  const decoded = stream && cam.getVideoPlaybackQuality?.().totalVideoFrames;
-  const media = decoded > 0 ? decoded : cam.currentTime;
-  if (stream && cam.readyState >= 2 && media !== lastMedia) {
-    lastMedia = media;
-    lastFrame = t;
-  }
+  if (stream && !state.mode) return;
   if (modal.open || selector.open || (stream && opening && !rec)) return;
-  // Skip repeat still previews when the camera delivers fewer frames in low light.
-  if (stream && !state.mode && !dirty && lastPainted===media) return;
-  if (dirty || ((stream || state.mode) && t - last >= 30)) {
-    // Downshift only the live view if sustained frame delivery falls below 18 fps.
-    if(stream&&!state.mode&&!dirty&&previewEdge>540){
-      const interval=t-last;
-      slowFrames=interval>56 && interval<250?slowFrames+1:Math.max(0,slowFrames-1);
-      if(slowFrames>=9)previewEdge=540;
-    }
-    last = t;
-    try {
-      if (draw(t)) lastPainted=media;
-    } catch {
-      if (stream) {
-        recover();
-      }
-    }
-  }
+  if (!dirty && (!state.mode || t-last<30)) return;
+  last=t;
+  try { draw(t); } catch { if (stream) recover(); }
 }
 sample.src = "coast.jpg";
 new ResizeObserver(() => {

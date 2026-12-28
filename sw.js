@@ -1,15 +1,15 @@
 const prefix = "RetroJelly-" + self.registration.scope;
-const version = prefix + "421";
+const version = prefix + "422";
 const assets = [
   "./",
   "index.html",
-  "extras.js?v=421",
+  "extras.js?v=422",
   ...Array.from({length:29},(_,i)=>"sounds/snap"+i+".wav"),
-  "app.js?v=421",
-  "style.css?v=421",
-  "looks.js?v=421",
-  "bodies.js?v=421",
-  "marks.js?v=421",
+  "app.js?v=422",
+  "style.css?v=422",
+  "looks.js?v=422",
+  "bodies.js?v=422",
+  "marks.js?v=422",
   "coast.jpg",
   "board.svg",
   "icon.png",

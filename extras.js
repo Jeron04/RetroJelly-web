@@ -1,15 +1,11 @@
 // Optional still-camera controls. No audio session until the user enables it.
 function photoOptions(){
   $("#photo-options").hidden=!!state.mode;
-  for(const name of ["date","sound","marks","touch"]){
+  for(const name of ["date","sound","touch"]){
     const key=$("#set-"+name);
     key.hidden=name==="touch" && !navigator.vibrate;
     key.setAttribute("aria-pressed",!!state[name]);
   }
-  const id=current();
-  const finder=$("#guides");
-  finder.dataset.frame=state.marks ? ["simple","focus","print","range","ccd"][category(id)]||"" : "";
-  finder.style.setProperty("--inset",(4+(id%3)*.65)+"%");
   refreshDate();
 }
 function feedback(id){
@@ -39,9 +35,9 @@ function refreshDate(){
 function initPhotoOptions(){
   window.addEventListener("resize",refreshDate);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshDate()});
-  state.marks??=true;
+  delete state.marks;
   state.touch??=true;
-  for(const name of ["date","sound","marks","touch"]){
+  for(const name of ["date","sound","touch"]){
     $("#set-"+name).onclick=()=>{
       state[name]=!state[name];
       saveOptions();photoOptions();positionSelector();

@@ -21,11 +21,11 @@ Shoot photos and video with the look of classic film cameras, early digital comp
 
 - **Choose a category** to narrow the selection. Swipe across the viewfinder or tap the camera name to cycle through that group.
 - **Tap the star** to save a favorite. Use the grid and level to line up your frame.
-- **Try the same scene twice.** Each camera has its own color, contrast and texture. The live preview approximates the saved image, so fine grain and bright highlights can differ.
+- **Try the same scene twice.** Each camera has its own color, contrast and texture. The iPhone preview uses a light tint for smoother framing. The full film effects are applied when you shoot.
 
 ## Photo controls
 
-On iPhone, open the category menu in Photo mode. On Android, hold the shutter or a top control. You can enable a date stamp or shutter sound and toggle the viewfinder marks. Only the date stamp appears on the saved photo.
+On iPhone, open the category menu in Photo mode. On Android, hold the shutter or a top control. Both offer a date stamp and shutter sound. Android also has optional finder marks. Only the date stamp appears on the saved photo.
 
 ## Behind the look
 
