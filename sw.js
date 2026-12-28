@@ -1,13 +1,15 @@
 const prefix = "RetroJelly-" + self.registration.scope;
-const version = prefix + "412";
+const version = prefix + "420";
 const assets = [
   "./",
   "index.html",
-  "app.js?v=412",
-  "style.css?v=412",
-  "looks.js?v=412",
-  "bodies.js?v=412",
-  "marks.js?v=412",
+  "extras.js?v=420",
+  ...Array.from({length:29},(_,i)=>"sounds/snap"+i+".wav"),
+  "app.js?v=420",
+  "style.css?v=420",
+  "looks.js?v=420",
+  "bodies.js?v=420",
+  "marks.js?v=420",
   "coast.jpg",
   "board.svg",
   "icon.png",
@@ -36,7 +38,7 @@ self.onactivate = (e) =>
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => k.startsWith(prefix) && k !== version)
+            .filter((k) => k.startsWith(prefix) && !k.slice(prefix.length).includes("/") && k !== version)
             .map((k) => caches.delete(k)),
         ),
       )

@@ -417,16 +417,18 @@ const film = `precision highp float; varying highp vec2 uv; uniform sampler2D sr
 uniform vec3 gain,bias; uniform vec4 style,stock,lens; uniform vec2 grainSize,fit,viewPixels; uniform float grainNoise,digital,rawDetail,sensorNoise,nightLift; uniform mat4 st;
 float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 vec3 sampleAt(vec2 p){return texture2D(src,(p-.5)*fit+.5).rgb;}
+uniform float flashFalloff;
 uniform vec3 printTrim;
 uniform vec4 densityCurve;
 uniform vec2 colorResponse;
 uniform vec3 grainFrame;
 // Two independent orientations avoid a visible square checker at high magnification.
 // Translation stays constant during preview and encoding, then changes per exposure.
-float fleck(vec2 site){
+float fleck(vec2 site,float coarse){
     vec2 a=mat2(.8,.6,-.6,.8)*site+grainFrame.xy;
     vec2 b=mat2(.96,-.28,.28,.96)*site*.54+grainFrame.yx;
-    return .93*(hash(floor(a))-.5)+.73*(hash(floor(b))-.5);
+    // Rebalance the two scales without moving grains as exposure changes.
+    return (.93-.15*coarse)*(hash(floor(a))-.5)+(.73+.16*coarse)*(hash(floor(b))-.5);
 }
 float luminance(vec3 rgb){return dot(rgb,vec3(.213,.715,.072));}
 float brightSource(vec3 rgb){return smoothstep(.71,.99,luminance(rgb));}
@@ -444,6 +446,10 @@ vec3 develop(vec2 site,float d,vec3 center,out float smoothArea){
     smoothArea=1.-smoothstep(.02,.14,diff);
     float blur=min(.52,radius*.19+.09*field*lens.y);
     vec3 c=mix(center,surround,blur*(1.-.70*rawDetail));
+    // First-order radial channel displacement, using the existing lens taps.
+    vec2 radial=site*2.-1.;
+    vec3 slope=(right-left)*radial.x+(up-down)*radial.y;
+    c+=slope*vec3(.064,0.,-.048)*field*lens.y;
     // Suppress sensor color noise independently from brightness detail.
     vec3 delta=surround-center;
     float dl=luminance(delta);
@@ -465,10 +471,20 @@ vec3 develop(vec2 site,float d,vec3 center,out float smoothArea){
     c+=weight*printTrim/255.;
     float skin=smoothstep(.01,.10,center.r-center.g)*smoothstep(.0,.09,center.g-center.b)*(1.-smoothstep(.33,.72,center.r-center.b));
     c=mix(c,center,(.14+colorResponse.y)*skin*min(style.x,1.));
-    if(stock.x>0.){
+    if(stock.x==0.){
+        // Older small sensors resolve less color detail than luminance.
+        float coarseSensor=smoothstep(.42,.78,lens.x);
+        c+=(delta-vec3(dl))*(.09+.18*coarseSensor)*lowContrast;
+        // A steeper response near sensor saturation, before the common display shoulder.
+        c+=max(c-.73,0.)*(.10+.18*coarseSensor);
+    }else{
+        // Limit added orange in midtone skin under warm indoor light.
+        float protection=skin*weight*min(style.x,1.)*(.18+colorResponse.y);
+        vec3 colorShift=c-center;
+        c-=(colorShift-vec3(luminance(colorShift)))*protection;
         float mid=clamp(luminance(c),0.,1.);
         c+=vec3(stock.x*mid*(1.-mid)*(mid-.44))+vec3(-.35,1.,-.5)*stock.w*(1.-smoothstep(.03,.50,mid));
-        // Smooth print toe and shoulder. The stock cast fades at the endpoints.
+        // Smooth print toe and shoulder. The stock colorShift fades at the endpoints.
         float toe=1.-smoothstep(.07,.45,mid);
         float shoulder=smoothstep(.55,.94,mid);
         float tint=(toe*densityCurve.z+shoulder*densityCurve.w)*4.*mid*(1.-mid);
@@ -477,8 +493,16 @@ vec3 develop(vec2 site,float d,vec3 center,out float smoothArea){
         vec2 a=vec2(.894,.447)*lens.w/grainSize,b=vec2(-.447,.894)*lens.w/grainSize;
         float nearLight=brightSource(left)+brightSource(right)+brightSource(up)+brightSource(down);
         float farLight=brightSource(sampleAt(site+a))+brightSource(sampleAt(site-a))+brightSource(sampleAt(site+b))+brightSource(sampleAt(site-b));
-        float scatter=(.36*nearLight+.19*farLight)*max(0.,.82-y);
-        c+=vec3(1.,.54,.29)*stock.y*scatter;
+        // A neutral inner bloom and a red-biased outer halo. Only light
+        // spilling into darker neighbors contributes, never a uniform white field.
+        float spill=max(0.,.88-y)*stock.y;
+        vec3 glow=vec3(.35,.255,.19)*nearLight+vec3(.24,.074,.035)*farLight;
+        c+=glow*spill;
+        // Restrained direct-flash approximation using field position and light level.
+        if(flashFalloff>0.){
+            float edgeLoss=smoothstep(.15,1.65,d);
+            c*=1.+.065*(1.-edgeLoss)*(1.-mid)-edgeLoss*(.075+.09*toe);
+        }
     }
     return c;
 }
@@ -488,18 +512,18 @@ float grainPitch=stock.x>0.?.60+.23*stock.z:stock.z;
 vec2 site=mix(uv,(floor(uv*grainSize)+.5)/grainSize,digital);vec3 center=sampleAt(site);if(digital>.5)center=mix(center,sampleAt(uv),.55);
 float smoothArea;vec3 c=develop(site,d,center,smoothArea);
 vec3 hi=max(c-.83,0.);c=min(c,.83)+hi*inversesqrt(1.+34.602*hi*hi);float l=dot(c,vec3(.25,.5,.25));
-vec2 siteGrain=p*grainSize*grainPitch;float n;
+vec2 siteGrain=p*grainSize*grainPitch;float n;float coarse=1.-smoothstep(.09,.57,l);
 if(stock.x>0.){
 if(viewPixels.x>0.){
 vec2 stepG=.235*grainSize*grainPitch/viewPixels;vec2 other=vec2(stepG.x,-stepG.y);
-n=.25*(fleck(siteGrain-stepG)+fleck(siteGrain+stepG)+fleck(siteGrain-other)+fleck(siteGrain+other));
-}else n=fleck(siteGrain);
+n=.25*(fleck(siteGrain-stepG,coarse)+fleck(siteGrain+stepG,coarse)+fleck(siteGrain-other,coarse)+fleck(siteGrain+other,coarse));
+}else n=fleck(siteGrain,coarse);
 }else{vec2 cell=floor(siteGrain);n=hash(cell)-.5+.36*(hash(floor(cell*.5))-.5);}
 n*=.27+2.45*l*(1.-l);
 float amount=style.y*(.55-(stock.x>0.?.23:.45)*gn);
 float visible=mix(.18,1.,smoothstep(.075,.34,l));
 amount=mix(amount,clamp(style.y*.88,11.,17.5),textureWeight*visible);
-if(stock.x>0.)amount*=grainFrame.z*(.42+.58*smoothArea);
+if(stock.x>0.)amount*=(1.+.13*coarse-.32*smoothstep(.60,.96,l))*grainFrame.z*(.42+.58*smoothArea);
 c*=1.-style.z*d*d;float shift=n*amount/255.;
 if(stock.x>0.){float room=max(0.,min(min(c.r,min(c.g,c.b)),1.-max(c.r,max(c.g,c.b))));
 shift=clamp(shift*(.68+.32*smoothstep(.045,.245,l)),-room,room);}

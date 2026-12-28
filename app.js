@@ -70,6 +70,7 @@ function presets(
     );
 }
 const selector=$("#selector");
+initPhotoOptions();
 $("#category").onclick=()=>{
   if(rec||opening)return;
   selector.showModal();
@@ -377,6 +378,7 @@ function layoutFinder() {
   cam.style.transform = "scale(" + (front ? -zoom : zoom) + "," + zoom + ")";
 }
 function sync() {
+  photoOptions();
   refreshToolbar();
   watchLevel();
   bodyFinish();
@@ -574,6 +576,7 @@ function draw(now = performance.now(), full = false) {
     set("grainFrame",phase&255,phase>>8,em[5]);
     set("printTrim",...colorTrim[i].map((value,k)=>value+em[k]));
     set("lens",...optics[i]);
+    set("flashFalloff",stream && category(i)===0 && $("#flash").classList.contains("on") ? 1 : 0);
     set("viewPixels",...(full||!stream?[0,0]:[w,h]));
     set("gain", ...r.slice(0, 3));
     set("bias", ...r.slice(3, 6));
@@ -611,6 +614,7 @@ function draw(now = performance.now(), full = false) {
   return true;
 }
 let last = 0,
+  lastPainted = -1,
   lastFrame = 0,
   lastMedia = -1,
   lastRestart = -Infinity;
@@ -634,8 +638,8 @@ setInterval(() => {
   const track = stream.getVideoTracks()[0];
   if (
     track.readyState === "ended" ||
-    ((track.muted || cam.readyState < 2 || cam.paused) &&
-      performance.now() - lastFrame > 3500)
+    (!modal.open && !selector.open && performance.now()-lastFrame >
+      (track.muted || cam.readyState < 2 || cam.paused ? 3500 : 5500))
   )
     return recover();
   if (cam.paused && !track.muted) cam.play().catch(() => {});
@@ -643,15 +647,20 @@ setInterval(() => {
 function frame(t) {
   requestAnimationFrame(frame);
   if (document.hidden) return;
-  if (stream && cam.readyState >= 2 && cam.currentTime !== lastMedia) {
-    lastMedia = cam.currentTime;
+  // Prefer the decoded frame counter. A stalled media element can still advance its clock.
+  const decoded = stream && cam.getVideoPlaybackQuality?.().totalVideoFrames;
+  const media = decoded > 0 ? decoded : cam.currentTime;
+  if (stream && cam.readyState >= 2 && media !== lastMedia) {
+    lastMedia = media;
     lastFrame = t;
   }
   if (modal.open || selector.open || (stream && opening && !rec)) return;
+  // Skip repeat still previews when the camera delivers fewer frames in low light.
+  if (stream && !state.mode && !dirty && lastPainted===media) return;
   if (dirty || ((stream || state.mode) && t - last >= (state.mode ? 30 : 48))) {
     last = t;
     try {
-      draw(t);
+      if (draw(t)) lastPainted=media;
     } catch {
       if (stream) {
         recover();
@@ -688,8 +697,9 @@ async function start() {
     const s = await navigator.mediaDevices.getUserMedia({
       video: {
         facingMode: { ideal: front ? "user" : "environment" },
-        width: { ideal: 1920 },
-        height: { ideal: 1440 },
+        width: { ideal: 2560 },
+        height: { ideal: 1920 },
+        frameRate: { ideal: 30 },
       },
     });
     if (document.hidden) {
@@ -802,6 +812,7 @@ $("#flash").onclick = async (e) => {
       .applyConstraints({ advanced: [{ torch: !b.className }] });
     b.className = b.className ? "" : "on";
     b.setAttribute("aria-pressed",!!b.className);
+    dirty=true;
   } catch {
     notice("Torch unavailable");
   }
@@ -891,6 +902,7 @@ function show(title, html, exit = () => modal.close()) {
 }
 modal.onclose = () => {
   urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
+  modal.replaceChildren();
   dirty = true;
 };
 function review(s) {
@@ -958,15 +970,28 @@ $("#shoot").onclick = async () => {
     id = Date.now();
   if (!state.mode) {
     opening = true;
-    canvas.toBlob(
+    const finder=$("#guides");
+    finder.classList.add("expose");
+    setTimeout(()=>finder.classList.remove("expose"),180);
+    try{
+      feedback(preset);
+      const output=state.date?datePrint(canvas,preset,new Date(id)):canvas;
+      output.toBlob(
       (blob) => {
         opening = false;
-        if (blob) {advanceFrame(preset);review({ id, preset, blob });}
+        if (blob) {
+          // The review now owns the JPEG. Release the large staging canvas.
+          copy.canvas.width=1;
+          copy.canvas.height=1;
+          advanceFrame(preset);
+          review({ id, preset, blob });
+        }
         else notice("Photo capture failed");
       },
       "image/jpeg",
       0.97,
     );
+    }catch{opening=false;notice("Could not finish photo. Please retry.")}
     return;
   }
   let mimeType = format(),

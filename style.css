@@ -1103,3 +1103,33 @@ section {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media (orientation:portrait){
  :root:not(.pocket) main {background:linear-gradient(to top,#1b1c1d env(safe-area-inset-bottom),transparent env(safe-area-inset-bottom)),var(--housing)}
 }
+/* Engraved options, recessed finder and lightly knurled shutter ring. */
+#photo-options{border-top:2px solid color-mix(in srgb,currentColor 32%,transparent)}
+#selector #photo-options button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;border:0;padding:0 3px;color:inherit;background:none;font:600 14px system-ui}
+#photo-options button:after{content:"OFF";font:700 11px monospace;letter-spacing:1px;border:1px solid currentColor;border-radius:3px;padding:2px 4px;opacity:.75}
+#photo-options button[aria-pressed=true]:after{content:"ON";background:var(--ink);color:var(--shell);opacity:1}
+#photo-options[hidden],#selector #photo-options button[hidden]{display:none}
+#guides .frame{position:absolute;inset:var(--inset);color:#fffB;filter:drop-shadow(0 1px 1px #0007);pointer-events:none}
+#guides[data-frame="simple"] .frame,#guides[data-frame="print"] .frame,#guides[data-frame="ccd"] .frame{
+ --bar:linear-gradient(currentColor,currentColor);
+ background:var(--bar) left top,var(--bar) left top,var(--bar) right top,var(--bar) right top,var(--bar) left bottom,var(--bar) left bottom,var(--bar) right bottom,var(--bar) right bottom;
+ background-repeat:no-repeat;background-size:14px 1px,1px 14px,14px 1px,1px 14px,14px 1px,1px 14px,14px 1px,1px 14px}
+#guides[data-frame="print"] .frame{inset:7%;border:1px solid #fff4}
+#guides[data-frame="focus"] .frame,#guides[data-frame="range"] .frame{inset:42% 36%;border-inline:1px solid currentColor;border-radius:5px}
+#guides[data-frame="range"] .frame{inset:45% 39%;border:1px solid #ffedaa99;border-radius:0}
+#guides[data-frame="ccd"] .frame:after{content:"AF";position:absolute;left:6px;top:3px;font:bold 11px monospace}
+#guides.dated:after{content:"DATE";position:absolute;right:9%;bottom:8%;color:#ffb15d;font:bold 11px monospace;text-shadow:0 1px 2px #000}
+#guides{box-shadow:inset 0 0 0 1px #0005,inset 0 2px 5px #0004}
+@media(prefers-reduced-motion:no-preference){
+ #shoot{transition:transform .09s ease-out,filter .09s}
+ #shoot:active{filter:brightness(.8)}
+ #guides.expose{animation:curtain .16s ease-out}
+ @keyframes curtain{from{background-color:#1119}to{background-color:transparent}}
+}
+#selector{overflow-y:auto;overscroll-behavior:contain}
+:root:not(.pocket) #photo-options{border-top:1px solid #0009;margin-top:6px;padding:4px 5px 0;color:var(--print);box-shadow:inset 0 1px #ffffff20}
+:root:not(.pocket) #selector #photo-options button{font:700 11px Arial;letter-spacing:.5px;text-transform:uppercase;padding:0 4px;box-shadow:none}
+:root:not(.pocket) #selector #photo-options button:after{color:#c1c4bc;background:#141515;border:1px solid #080909;box-shadow:0 1px 0 #ffffff29,inset 0 1px 3px #0008;text-align:center;width:28px}
+:root:not(.pocket) #selector #photo-options button[aria-pressed=true]:after{color:var(--lamp);text-shadow:0 0 4px #ffab3038}
+:root:not(.pocket) #shoot:not(.busy){outline:2px solid #070708;outline-offset:3px}
+:root:not(.pocket) #shoot:not(.busy):focus-visible{outline-color:var(--lamp)}

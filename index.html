@@ -28,7 +28,7 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=412"
+    href="style.css?v=420"
   />
   <body>
     <main>
@@ -42,7 +42,7 @@
           <video id="cam" autoplay muted playsinline aria-hidden="true"></video>
         </div>
         <canvas></canvas>
-        <div id="guides" aria-hidden="true"><i id="horizon" hidden></i><i id="crosshair" aria-hidden="true"></i></div>
+        <div id="guides" aria-hidden="true"><span class="frame"></span><i id="horizon" hidden></i><i id="crosshair" aria-hidden="true"></i></div>
         <div id="gate">
           <button id="start">Open camera</button
           ><small id="hint">Allow camera access to start</small>
@@ -81,11 +81,17 @@
     <dialog></dialog>
     <dialog id="selector" aria-label="Camera category">
       <div id="groups" role="group" aria-label="Categories"></div>
+      <div id="photo-options">
+        <button id="set-date">Date stamp</button>
+        <button id="set-sound">Shutter sound</button>
+        <button id="set-marks">Finder marks</button>
+        <button id="set-touch">Haptics</button>
+      </div>
     </dialog>
     <output hidden></output>
     <script>
       if (!androidDevice) {
-        for (const src of ["looks.js?v=412","marks.js?v=412","bodies.js?v=412", "app.js?v=412"]) {
+        for (const src of ["looks.js?v=420","marks.js?v=420","bodies.js?v=420", "extras.js?v=420","app.js?v=420"]) {
           const script = document.createElement("script");
           script.async = false;
           script.src = src;

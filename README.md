@@ -23,8 +23,12 @@ Shoot photos and video with the look of classic film cameras, early digital comp
 - **Tap the star** to save a favorite. Use the grid and level to line up your frame.
 - **Try the same scene twice.** Each camera has its own color, contrast and texture. The live preview approximates the saved image, so fine grain and bright highlights can differ.
 
+## Photo controls
+
+On iPhone, open the category menu in Photo mode. On Android, hold the shutter or a top control. You can enable a date stamp or shutter sound and toggle the viewfinder marks. Only the date stamp appears on the saved photo.
+
 ## Behind the look
 
 The film simulations draw on manufacturer data sheets and a study of 221 photographs. [Explore the film study](Film-study.md) to see how RetroJelly compares grain and contrast across stocks.
 
-[Latest release](https://github.com/Jeron04/RetroJelly-web/releases/latest) · [Disposable cameras](Disposable.md) · [Original development notes](Development.md) · [Sample photograph](https://images.unsplash.com/photo-1473116763249-2faaef81ccda?w=1200&q=90)
+[Latest release](https://github.com/Jeron04/RetroJelly-web/releases/latest) · [Camera reference library](Camera-library.md) · [Disposable cameras](Disposable.md) · [Original development notes](Development.md) · [Sample photograph](https://images.unsplash.com/photo-1473116763249-2faaef81ccda?w=1200&q=90)
