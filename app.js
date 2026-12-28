@@ -268,7 +268,21 @@ viewfinder.addEventListener("pointerdown",e=>{
 });
 viewfinder.addEventListener("pointercancel",e=>{if(gesture?.id===e.pointerId)gesture=null});
 viewfinder.addEventListener("pointerup",e=>finishGesture(e,e.pointerId));
-const horizon = $("#horizon");
+const horizon = $("#horizon"), crosshair = $("#crosshair");
+let quietSince=0, staleMotion;
+function resetCue(){
+  quietSince=0;
+  crosshair.classList.remove("steady");
+}
+function trackStability(event){
+  const {alpha,beta,gamma}=event.rotationRate||{};
+  if(![alpha,beta,gamma].every(Number.isFinite))return;
+  clearTimeout(staleMotion);
+  staleMotion=setTimeout(resetCue,350);
+  if(Math.hypot(alpha,beta,gamma)>8.3)return resetCue();
+  quietSince ||= performance.now();
+  crosshair.classList.toggle("steady",performance.now()-quietSince>=120);
+}
 state.grid ??= true;
 state.level ??= true;
 let motionTimer, needsMotion = !!window.DeviceMotionEvent?.requestPermission;
@@ -287,6 +301,7 @@ async function enableLevel() {
   }
 }
 function readTilt(event) {
+  trackStability(event);
   const {x,y} = event.accelerationIncludingGravity || {};
   if (!Number.isFinite(x) || !Number.isFinite(y)) return;
   if (needsMotion) {needsMotion=false;refreshToolbar()}
@@ -297,6 +312,7 @@ function readTilt(event) {
   horizon.classList.toggle("flat",Math.abs(tilt)<=1);
 }
 function watchLevel() {
+  resetCue();
   window.removeEventListener("devicemotion",readTilt);
   clearTimeout(motionTimer);
   horizon.hidden = true;
@@ -361,6 +377,9 @@ function sync() {
     badge.replaceChildren(img);
   }else badge.textContent=make;
   $("#label b").textContent = name;
+  const canCycle=presets().length>1;
+  $("#label em").classList.toggle("next",canCycle);
+  $("#label").setAttribute("aria-label",model+(canCycle?". Tap for next camera or swipe left or right.":""));
   $("section").dataset.camera = model;
   $("#label").dataset.group = state.favoritesOnly[m] ? "Favorites" : STYLES[category(i)];
   $("#label em").textContent = [presets().indexOf(i) + 1, presets().length]
@@ -791,16 +810,21 @@ const label = $("#label");
 let down;
 label.onpointerdown = (e) => {
   if (!e.isPrimary || e.button !== 0) return;
-  down = e;
+  down = {pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY,tap:true};
   label.setPointerCapture(e.pointerId);
+};
+label.onpointermove = (e) => {
+  if(down?.pointerId===e.pointerId && Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)>10)down.tap=false;
 };
 label.onpointercancel = () => (down = null);
 label.onpointerup = (e) => {
   if (down?.pointerId !== e.pointerId) return;
   const dx = e.clientX - down.clientX,
     dy = e.clientY - down.clientY;
+  const tap=down.tap && Math.hypot(dx,dy)<=10;
   down = null;
-  if (Math.abs(dx) >= 24 && Math.abs(dx)>1.5*Math.abs(dy)) cycle(dx<0?1:-1);
+  if(tap)cycle(1);
+  else if (Math.abs(dx) >= 24 && Math.abs(dx)>1.5*Math.abs(dy)) cycle(dx<0?1:-1);
 };
 label.onclick = (e) => {
   if (!e.detail && !e.pointerType) cycle(1);

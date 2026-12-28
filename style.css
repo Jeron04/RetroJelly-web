@@ -1046,7 +1046,6 @@ section {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* Print the original wordmarks directly on each model's nameplate. */
 :root:not(.pocket) #label {isolation:isolate}
 :root:not(.pocket) #label small img {border-radius:0}
-:root[data-make=contax] #label small img {filter:grayscale(1) brightness(.76) contrast(4) invert(1);mix-blend-mode:multiply}
 :root:is([data-family=tape],[data-family=dv],[data-camera-id="4"],[data-camera-id="7"],[data-camera-id="8"],[data-camera-id="10"],[data-camera-id="14"],[data-camera-id="18"],[data-camera-id="20"],[data-camera-id="22"]) #label small img {filter:brightness(0) invert(.94)}
 :root[data-camera-id="19"] #label small img {filter:brightness(.66)}
 :root:is([data-family=tape],[data-family=dv]) #label small img {height:14px}
@@ -1055,4 +1054,28 @@ section {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media(max-width:360px),(orientation:landscape) and (max-width:820px){
  :root:not(.pocket) #label small img {max-width:100%;object-fit:contain}
 }
-:root[data-make=contax] #label small {mix-blend-mode:multiply}
+
+/* Twin light and dark edges keep keys distinct against either finish. */
+:root:not(.pocket) {--edge:inset 0 0 0 1px #969799,inset 0 -3px #171819,0 1px 1px #000a,0 2px #fff4}
+:root:not(.pocket) nav button.on,:root:not(.pocket) #selector #groups button.on {box-shadow:inset 0 0 0 1px #c99548,inset 0 2px 3px #0009,0 1px #fff3}
+:root:not(.pocket) #shoot:not(.busy) {outline:2px solid #aaa9a4;outline-offset:-1px}
+:root:not(.pocket) #shoot.movie:not(.busy) {outline-color:#ff6961}
+:root:not(.pocket) #label {box-shadow:inset 0 1px #ffffff73,inset 0 -2px #0004,0 0 0 1px #121212ce,0 1px 0 1px #ffffff70}
+:root:not(.pocket) #label img {pointer-events:none}
+:root:not(.pocket) #label em.next:after {content:"";display:inline-block;width:4px;height:4px;border:solid #22281c;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin:0 1px 1px 3px}
+:root:not(.pocket) #label em.next {letter-spacing:-.5px;white-space:nowrap}
+:root:not(.pocket)[data-make=contax] #label {display:flex;align-items:center;gap:10px;padding-left:12px;background:linear-gradient(106deg,#eee5d744,#fff1 55%,#372b2011);border:0}
+:root:not(.pocket)[data-make=contax] #label small {margin:0;max-width:65%}
+:root:not(.pocket)[data-make=contax] #label small img {width:97px;height:auto}
+:root:not(.pocket)[data-make=contax] #label b {font:500 20px Georgia,serif;letter-spacing:1px;flex:none}
+#crosshair {position:absolute;inset:0;margin:auto;width:26px;height:26px;color:#ffcf72;
+ background:linear-gradient(currentColor,currentColor) center top/2px 6px,
+ linear-gradient(currentColor,currentColor) center bottom/2px 6px,
+ linear-gradient(currentColor,currentColor) left center/6px 2px,
+ linear-gradient(currentColor,currentColor) right center/6px 2px;
+ background-repeat:no-repeat;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 1px #0009);pointer-events:none}
+#crosshair.steady {width:21px;height:21px;color:#70ffd0}
+#horizon:after {background:linear-gradient(to right,currentColor calc(50% - 15px),transparent calc(50% - 15px) calc(50% + 15px),currentColor calc(50% + 15px))}
+@media(orientation:landscape) and (max-width:760px){
+ :root:not(.pocket) .keys:before,:root:not(.pocket) .keys:after {display:none}
+}
