@@ -1,21 +1,30 @@
-# RetroJelly for iPhone
+# RetroJelly
 
-Open the hosted HTTPS link directly in Safari. Sign in if prompted. Tap Open camera and allow access. The beach is a sample photo until the camera starts. To install, use Safari’s Share → Add to Home Screen. A temporary preview can expire. For long-term use, host this entire directory at a stable HTTPS origin. No build or server-side media service is required. For desktop development run `python3 -m http.server 3000` in this directory and open http://localhost:3000.
+### [📷 Open Camera](https://jeron04.github.io/RetroJelly-web/)  ·  [Download for Android](https://jeron04.github.io/RetroJelly-web/android.html)  ·  [Quick guide](https://jeron04.github.io/RetroJelly-web/about.html)
 
-Tap the current category to open its menu. Browse cameras in the strip, tap the label to advance or swipe right to go back. The camera finish changes automatically. A line under a control means it is active. Tap the star beside the label to toggle a favorite. Zoom cycles through 1×, 1.2× and 1.5×. Enable Mic before recording if desired. The square stops recording. Turning the phone while recording keeps the original output frame dimensions. Backgrounding disables the video track and stops recording. RetroJelly reuses the session for up to a minute and checks for existing permission before automatic startup.
+Shoot photos and video with the look of classic film cameras, early digital compacts and tape camcorders. Swipe through **29 still cameras and 8 camcorders** to see each style in the live viewfinder.
 
-On iPhone, tap Save to Photos and choose Save Image or Save Video. New shots are held only during review. Android keeps its native gallery. For local transfers, use LocalSend on both phones and select files in DCIM/RetroJelly on Android.
+<p align="center">
+  <a href="https://jeron04.github.io/RetroJelly-web/"><img src="images/kodak.jpg" width="29%" alt="Open Camera · Kodak FunSaver"></a>
+  <a href="https://jeron04.github.io/RetroJelly-web/"><img src="images/contax.jpg" width="29%" alt="Open Camera · Contax T2"></a>
+  <a href="https://jeron04.github.io/RetroJelly-web/"><img src="images/fuji.jpg" width="29%" alt="Open Camera · Fuji QuickSnap"></a>
+</p>
+<p align="center"><em>One sunset through three viewfinders. FunSaver, Contax T2 and QuickSnap.</em></p>
 
-## Implementation
+## Start shooting
 
-The Android 3.3.12 recipe data and GLSL are adapted in looks.js. app.js sets stock parameters and crops a regular video texture to 3:4 portrait or 4:3 landscape for photos and to the finder for video. A small luminance sample estimates low-light noise. The selected effect fills the viewfinder. The WebGL canvas supplies the Film preview, JPEG at quality 0.97 and MediaRecorder stream. Output uses available video pixels with a long edge limit of 2560 for photos or 1280 for clips. No RAW capture or manual sensor settings. Torch, share, recording format and microphone depend on browser support. Sample image from [Unsplash](https://images.unsplash.com/photo-1473116763249-2faaef81ccda?w=1200&q=90).
+**iPhone** · [Open RetroJelly in Safari](https://jeron04.github.io/RetroJelly-web/). For a Home Screen icon, tap **Share → Add to Home Screen**. Tap **Open camera** and allow camera access. To keep a shot, tap **Save to Photos** and choose **Save Image** or **Save Video** before leaving the review.
 
-## Verification
+**Android 10 or later** · [Download the Android APK](https://jeron04.github.io/RetroJelly-web/android.html) and open it to install. The Android app has its own roll for reviewing shots. Android phones visiting the camera link go straight to the download page.
 
-Headless Chromium with touch emulation, software WebGL and simulated inputs rendered 32 distinct preset outputs. Solid dark and light frames and a contrasting bright strip exercised metering. A uniform gray JPEG retained grain. Checks included the permission denial message, favorites, zoom, portrait and landscape layouts, capture, recorded video and audio decoding, reload and confirmed deletion. The end-to-end test used a 640 × 480 simulated feed. These checks do not measure iPhone speed or camera quality.
+## Find your camera
 
-On a physical iPhone, check front and rear lens selection, selfie mirroring, torch availability, bright windows and dim rooms, safe areas and rotation during capture. Verify Safari recording smoothness, audio sync, interruption recovery, saving to Photos, sharing and Home Screen launch. Try short clips first. Recording buffers the clip in memory.
+- **Choose a category** to narrow the selection. Swipe across the viewfinder or tap the camera name to cycle through that group.
+- **Tap the star** to save a favorite. Use the grid and level to line up your frame.
+- **Try the same scene twice.** Each camera has its own color, contrast and texture. The live preview approximates the saved image, so fine grain and bright highlights can differ.
 
-## GitHub Pages
+## Behind the look
 
-Serve this directory from the repository root on gh-pages. Use Settings → Pages → Deploy from a branch. Open the published link online once after adding to the Home Screen. Increment the cache version in sw.js whenever deploying changed files.
+The film simulations draw on manufacturer data sheets and a study of 221 photographs. [Explore the film study](Film-study.md) to see how RetroJelly compares grain and contrast across stocks.
+
+[Latest release](https://github.com/Jeron04/RetroJelly-web/releases/latest) · [Disposable cameras](Disposable.md) · [Original development notes](Development.md) · [Sample photograph](https://images.unsplash.com/photo-1473116763249-2faaef81ccda?w=1200&q=90)
