@@ -352,7 +352,15 @@ function sync() {
   let i = current(),
     m = state.mode,
     [name, model] = looks[i];
-  $("#label small").textContent = model.split(" ")[0];
+  const make=model.split(" ")[0];
+  const logo=brandMarks[make==="Fuji"?"fujifilm":make.toLowerCase()];
+  const badge=$("#label small");
+  if(logo){
+    const img=new Image();
+    img.alt=make;
+    img.src=logo;
+    badge.replaceChildren(img);
+  }else badge.textContent=make;
   $("#label b").textContent = name;
   $("section").dataset.camera = model;
   $("#label").dataset.group = state.favoritesOnly[m] ? "Favorites" : STYLES[category(i)];
