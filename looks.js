@@ -416,9 +416,18 @@ looks.push(
 const film = `precision highp float; varying highp vec2 uv; uniform sampler2D src;
 uniform vec3 gain,bias; uniform vec4 style,stock,lens; uniform vec2 grainSize,fit,viewPixels; uniform float grainNoise,digital,rawDetail,sensorNoise,nightLift; uniform mat4 st;
 float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
-float fleck(vec2 site){vec2 k=floor(site);return .89*(hash(k)-.5)+.86*(hash(floor(k*.5))-.5);}
 vec3 sampleAt(vec2 p){return texture2D(src,(p-.5)*fit+.5).rgb;}
 uniform vec3 printTrim;
+uniform vec4 densityCurve;
+uniform vec2 colorResponse;
+uniform vec3 grainFrame;
+// Two independent orientations avoid a visible square checker at high magnification.
+// Translation stays constant during preview and encoding, then changes per exposure.
+float fleck(vec2 site){
+    vec2 a=mat2(.8,.6,-.6,.8)*site+grainFrame.xy;
+    vec2 b=mat2(.96,-.28,.28,.96)*site*.54+grainFrame.yx;
+    return .93*(hash(floor(a))-.5)+.73*(hash(floor(b))-.5);
+}
 float luminance(vec3 rgb){return dot(rgb,vec3(.213,.715,.072));}
 float brightSource(vec3 rgb){return smoothstep(.71,.99,luminance(rgb));}
 vec3 develop(vec2 site,float d,vec3 center,out float smoothArea){
@@ -449,15 +458,21 @@ vec3 develop(vec2 site,float d,vec3 center,out float smoothArea){
         float dark=1.-clamp(luminance(c),0.,1.);
         c*=1.+nightLift*dark*dark*dark;
     }
-    c=mix(vec3(luminance(c)),c,style.x)*gain+bias/255.;
+    float mono=luminance(c)+colorResponse.x*(c.r-c.b);
+    c=mix(vec3(mono),c,style.x)*gain+bias/255.;
     // Fade toward both ends so the tint cannot crush black or color specular whites.
     float weight=smoothstep(.18,.48,y)*(1.-smoothstep(.62,.94,y));
     c+=weight*printTrim/255.;
     float skin=smoothstep(.01,.10,center.r-center.g)*smoothstep(.0,.09,center.g-center.b)*(1.-smoothstep(.33,.72,center.r-center.b));
-    c=mix(c,center,.14*skin*min(style.x,1.));
+    c=mix(c,center,(.14+colorResponse.y)*skin*min(style.x,1.));
     if(stock.x>0.){
         float mid=clamp(luminance(c),0.,1.);
         c+=vec3(stock.x*mid*(1.-mid)*(mid-.44))+vec3(-.35,1.,-.5)*stock.w*(1.-smoothstep(.03,.50,mid));
+        // Smooth print toe and shoulder. The stock cast fades at the endpoints.
+        float toe=1.-smoothstep(.07,.45,mid);
+        float shoulder=smoothstep(.55,.94,mid);
+        float tint=(toe*densityCurve.z+shoulder*densityCurve.w)*4.*mid*(1.-mid);
+        c+=(vec3(toe*densityCurve.x-shoulder*densityCurve.y)+vec3(.93,-.07,-1.07)*tint)/255.;
         // Measure each light separately. A saturated red beside cyan is not a white light.
         vec2 a=vec2(.894,.447)*lens.w/grainSize,b=vec2(-.447,.894)*lens.w/grainSize;
         float nearLight=brightSource(left)+brightSource(right)+brightSource(up)+brightSource(down);
@@ -484,7 +499,7 @@ n*=.27+2.45*l*(1.-l);
 float amount=style.y*(.55-(stock.x>0.?.23:.45)*gn);
 float visible=mix(.18,1.,smoothstep(.075,.34,l));
 amount=mix(amount,clamp(style.y*.88,11.,17.5),textureWeight*visible);
-if(stock.x>0.)amount*=.42+.58*smoothArea;
+if(stock.x>0.)amount*=grainFrame.z*(.42+.58*smoothArea);
 c*=1.-style.z*d*d;float shift=n*amount/255.;
 if(stock.x>0.){float room=max(0.,min(min(c.r,min(c.g,c.b)),1.-max(c.r,max(c.g,c.b))));
 shift=clamp(shift*(.68+.32*smoothstep(.045,.245,l)),-room,room);}
@@ -509,4 +524,4 @@ gl_FragColor=vec4(v,1.);}`;
 // Lens calibration
 const colorTrim=[[-0.6854, -0.1671, 3.6871], [-1.1241, 0.2647, 0.6972], [3.3218, -0.5305, -4.5588], [-5.4051, 1.3636, 2.4484], [0.0, 0.0, 0.0], [-2.9403, 1.1571, -2.7927], [-2.9022, 0.914, -0.4905], [0.8083, -1.0968, 8.5009], [0.0, 0.0, 0.0], [4.7172, -2.1324, 7.2207], [6.1332, -0.436, -13.8137], [0.0, 0.0, 0.0], [-11.5981, 1.9334, 15.111], [-2.0307, 0.9192, -3.121], [-1.7614, 0.7089, -1.8288], [6.1252, -0.1551, -16.58], [7.3295, -2.0811, -1.017], [5.0904, -1.2825, -2.3235], [0.0, 0.0, 0.0], [-15.9314, 3.1279, 16.0686], [-1.1814, 0.8791, -5.2351], [0.0, 0.0, 0.0], [6.5539, -0.0616, -18.7767], [0.0, 0.0, 0.0], null, null, null, null, null, null, null, null, [2.6401, -0.8348, 0.4799], [10.819, -2.0862, -11.2891], [-3.6601, 1.6179, -5.2383], [-2.3871, 1.0301, -3.1671], [1.7592, -0.7972, 2.7123]];
 const optics=[[0.72, 1.05, 0.02, 3.2], [0.77, 1.15, 0.04, 2.7], [0.53, 0.54, 0.1, 2.3], [0.98, 0.76, 0.0, 3.7], [0.62, 0.18, 0.04, 0.0], [0.44, 0.42, 0.13, 2.1], [0.41, 0.36, 0.14, 1.9], [0.62, 0.68, 0.06, 2.6], [0.4, 0.52, 0.16, 2.0], [0.43, 0.45, 0.13, 1.9], [0.49, 0.27, 0.03, 0.0], [0.56, 0.39, 0.07, 2.5], [0.48, 0.26, 0.08, 0.0], [0.78, 0.82, 0.04, 3.1], [0.48, 0.55, 0.11, 2.6], [0.39, 0.43, 0.15, 1.9], [0.51, 0.55, 0.09, 2.3], [1.1, 0.92, 0.0, 4.1], [0.38, 0.34, 0.16, 1.8], [0.59, 0.65, 0.08, 2.4], [0.74, 0.91, 0.03, 3.2], [0.42, 0.23, 0.12, 0.0], [0.44, 0.21, 0.12, 0.0], [0.79, 0.48, 0.0, 0.0], null, null, null, null, null, null, null, null, [0.66, 1.25, 0.04, 3.4], [0.95, 1.28, 0.0, 4.2], [0.72, 1.08, 0.03, 3.1], [0.69, 1.02, 0.04, 2.8], [0.99, 0.89, 0.0, 3.3]];
-const emulsions=[[0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0], [3.64, 0.7, -3.36, 0.035, 1.0325, 0.975, 1.05], [1.96, 0.42, -0.7, -0.065, 0.9675, 0.925, 1.0875], [-2.52, 1.4, 1.68, 0.04375, 1.0234, 1.04375, 0.95], [1.12, -1.12, 1.82, 0.07, 1.052, 0.9, 1.1625], [2.94, -0.42, -2.24, 0.0225, 1.0299, 1.09375, 0.9], [0.0, 0.0, 0.0, -0.055, 1.0, 1.1, 0.875], [0.0, 0.0, 0.0, 0.08, 1.0, 1.05, 0.9375], [0.0, 0.0, 0.0, 0.015, 1.0, 0.9, 1.15], [2.94, 0.0, -1.68, -0.0325, 0.987, 1.05, 0.9375], [-2.24, 0.56, 2.38, 0.0275, 1.026, 0.9625, 1.075], [1.12, -0.42, 1.26, -0.07, 0.9662, 0.9375, 1.025], [2.52, 0.28, -1.54, 0.02875, 1.0156, 1.0625, 0.9375], [-1.12, 0.28, 1.12, -0.0375, 0.9792, 0.95, 1.0625], [1.54, -0.84, 0.42, -0.0125, 1.0299, 1.0125, 1.025], [-1.96, 0.98, 1.26, 0.03125, 1.0182, 1.05, 0.95], [1.68, 0.0, -0.84, -0.03875, 0.974, 0.95, 1.0625], [-0.56, -0.7, 1.54, 0.01, 1.026, 1.0125, 1.025]], pools=[[12, 13, 14], [15, 16, 17], [3, 2, 4, 5], [9, 10, 11], [0], [2, 1, 4, 3], [2, 1, 4, 3], [5, 1, 3, 2], [6, 7, 8], [2, 1, 4, 3], [0], [6, 7, 8], [0], [5, 1, 3, 2], [5, 1, 3, 2], [3, 2, 4, 5], [3, 2, 4, 5], [9, 10, 11], [6, 7, 8], [2, 1, 4, 3], [3, 2, 4, 5], [0], [0], [0], null, null, null, null, null, null, null, null, [12, 13, 14], [15, 16, 17], [15, 16, 17], [12, 13, 14], [15, 16, 17]];
+const emulsions=[[0.0, 0.0, 0.0, 0.0, 1.0, 1, 1.0, 0, 0, 0, 0, 0, 0], [3.64, 0.7, -3.36, 0.035, 1.0325, 1.03, 1.05, 0.2, 1.5, 2.2, 0.7, 0.0, 0.0], [1.96, 0.42, -0.7, -0.065, 0.9675, 0.91, 1.0875, 2.3, 4.0, -1.4, 0.8, 0.0, 0.15], [-2.52, 1.4, 1.68, 0.04375, 1.0234, 1.02, 0.95, -0.6, 1.2, -1.1, 0.4, 0.0, 0.03], [1.12, -1.12, 1.82, 0.07, 1.052, 0.76, 1.1625, -1.1, 0.8, 0.8, 0.1, 0.0, 0.03], [2.94, -0.42, -2.24, 0.0225, 1.0299, 1.09, 0.9, 0.0, 1.5, 0.5, 1.5, 0.0, 0.04], [0.0, 0.0, 0.0, -0.055, 1.0, 1.075, 0.875, 2.1, 2.9, 0, 0, 0.028, 0], [0.0, 0.0, 0.0, 0.08, 1.0, 1.055, 0.9375, -0.6, 1.1, 0, 0, 0.052, 0], [0.0, 0.0, 0.0, 0.015, 1.0, 0.8, 1.15, 0.0, 0, 0, 0, -0.015, 0], [2.94, 0.0, -1.68, -0.0325, 0.987, 1.015, 0.9375, 5, 7, 0.6, 1.4, 0, 0.025], [-2.24, 0.56, 2.38, 0.0275, 1.026, 0.985, 1.075, 4, 6, -0.8, -0.4, 0, 0.025], [1.12, -0.42, 1.26, -0.07, 0.9662, 0.96, 1.025, 6, 9, 0, 1.0, 0, 0.04], [2.52, 0.28, -1.54, 0.02875, 1.0156, 1.055, 0.9375, 0, 1, 1.5, 0.4, 0, 0.035], [-1.12, 0.28, 1.12, -0.0375, 0.9792, 0.935, 1.0625, 1.6, 3.5, 0.3, 1.1, 0, 0.055], [1.54, -0.84, 0.42, -0.0125, 1.0299, 1.01, 1.025, 0.6, 1, 1.1, -0.5, 0, 0.03], [-1.96, 0.98, 1.26, 0.03125, 1.0182, 1.045, 0.95, -0.4, 1.3, -1.5, 0.4, 0, 0.03], [1.68, 0.0, -0.84, -0.03875, 0.974, 0.94, 1.0625, 1.7, 3, -0.3, 1.1, 0, 0.05], [-0.56, -0.7, 1.54, 0.01, 1.026, 1.01, 1.025, 0.6, 1, -0.6, -0.8, 0, 0.025]], pools=[[12, 13, 14], [15, 16, 17], [3, 2, 4, 5], [9, 10, 11], [0], [2, 1, 4, 3], [2, 1, 4, 3], [5, 1, 3, 2], [6, 7, 8], [2, 1, 4, 3], [0], [6, 7, 8], [0], [5, 1, 3, 2], [5, 1, 3, 2], [3, 2, 4, 5], [3, 2, 4, 5], [9, 10, 11], [6, 7, 8], [2, 1, 4, 3], [3, 2, 4, 5], [0], [0], [0], null, null, null, null, null, null, null, null, [12, 13, 14], [15, 16, 17], [15, 16, 17], [12, 13, 14], [15, 16, 17]];

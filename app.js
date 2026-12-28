@@ -37,7 +37,10 @@ let state = JSON.parse(
 const isVideo = (i) => i >= 24 && i < 32;
 // Keep each camera loaded until its JPEG has been encoded.
 state.frameStock ??= {};
+state.framePhase ??= {};
 pools.forEach((pool,id)=>{
+  if(pool?.length>1 && !Number.isInteger(state.framePhase[id]))
+    state.framePhase[id]=Math.floor(Math.random()*65536);
   if(pool?.length>1 && !pool.includes(state.frameStock[id]))
     state.frameStock[id]=pool[Math.floor(Math.random()*pool.length)];
 });
@@ -45,6 +48,7 @@ function advanceFrame(id){
   const pool=pools[id];
   if(!pool||pool.length<2)return;
   const index=pool.indexOf(state.frameStock[id]);
+  state.framePhase[id]=(state.framePhase[id]+40503)&65535;
   state.frameStock[id]=pool[(index+1+Math.floor(Math.random()*(pool.length-1)))%pool.length];
   try{localStorage.retro=JSON.stringify(state)}catch{}
   dirty=true;
@@ -563,7 +567,11 @@ function draw(now = performance.now(), full = false) {
     const em=emulsions[state.frameStock?.[i]??0];
     const base=category(i)===4 ? [0,0,pitch<540?1:2.4,0] : stocks[i]||[.33,.042,2.36,0];
     set("stock",base[0]+em[3],base[1],base[2]*em[6],base[3]);
-    r[6]*=em[4];r[7]*=em[5];
+    r[6]*=em[4];
+    const phase=state.framePhase?.[i]??0;
+    set("densityCurve",...em.slice(7,11));
+    set("colorResponse",em[11],em[12]);
+    set("grainFrame",phase&255,phase>>8,em[5]);
     set("printTrim",...colorTrim[i].map((value,k)=>value+em[k]));
     set("lens",...optics[i]);
     set("viewPixels",...(full||!stream?[0,0]:[w,h]));
