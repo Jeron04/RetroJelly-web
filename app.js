@@ -119,13 +119,6 @@ function renderChoices() {
       if (!options.includes(active)) state.ids[m] = options[0];
     },
   );
-  rail(
-    "#cameras",
-    presets(),
-    active,
-    (id) => looks[id][0],
-    (id) => (state.ids[m] = id),
-  );
   const groupName=stars?"Favorites":STYLES[category(active)];
   $("#category span").textContent=groupName;
   $("#category span").dataset.short=stars?"Favorites":["Disposable","35mm","Instant","B&W","Digital","VHS / Hi8","DV"][category(active)];
@@ -210,7 +203,7 @@ function showProgress(n){
 }
 function beginGesture(e,id){
   gesture=null;
-  if(rec||crystal||modal.open||e.target.closest("button"))return;
+  if(rec||modal.open||e.target.closest("button"))return;
   gesture={x:e.clientX,y:e.clientY,id,dx:0,dy:0};
 }
 function trackGesture(e,id){
@@ -225,6 +218,11 @@ function finishGesture(e,id){
   trackGesture(e,id);
   const {dx,dy,x}=gesture;
   gesture=null;
+  const horizontal=Math.abs(dx)>=36 && Math.abs(dx)>1.5*Math.abs(dy);
+  if(crystal){
+    if(horizontal)cycle(dx<0?1:-1);
+    return;
+  }
   const now=performance.now();
   if(now-lastGesture>12000)sequence="";
   lastGesture=now;
@@ -235,6 +233,7 @@ function finishGesture(e,id){
     Math.abs(dx)>Math.abs(dy)?(dx<0?"L":"R"):(dy<0?"U":"D");
   sequence+=key;
   while(!combination.startsWith(sequence))sequence=sequence.slice(1);
+  if(horizontal && !sequence)cycle(dx<0?1:-1);
   if(sequence===combination){
     crystal=true;sequence="";
     sync();
@@ -789,8 +788,7 @@ for (let m of [0, 1])
     if (m && !format()) notice("Video recording unsupported in this browser");
   };
 const label = $("#label");
-let down,
-  wheelTime = -Infinity;
+let down;
 label.onpointerdown = (e) => {
   if (!e.isPrimary || e.button !== 0) return;
   down = e;
@@ -802,23 +800,11 @@ label.onpointerup = (e) => {
   const dx = e.clientX - down.clientX,
     dy = e.clientY - down.clientY;
   down = null;
-  if (Math.abs(dy) > Math.max(10, Math.abs(dx))) return;
-  if (Math.abs(dx) < 10 || Math.abs(dx) >= 22)
-    cycle(dx > 0 && dx >= 22 ? -1 : 1);
+  if (Math.abs(dx) >= 24 && Math.abs(dx)>1.5*Math.abs(dy)) cycle(dx<0?1:-1);
 };
 label.onclick = (e) => {
   if (!e.detail && !e.pointerType) cycle(1);
 };
-label.addEventListener(
-  "wheel",
-  (e) => {
-    e.preventDefault();
-    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (delta && e.timeStamp - wheelTime > 220) cycle(Math.sign(delta));
-    wheelTime = e.timeStamp;
-  },
-  { passive: false },
-);
 function cycle(d) {
   if (rec) return;
   let m = state.mode,
