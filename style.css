@@ -954,3 +954,92 @@ section {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
  :root:not(.pocket) #label b {font-size:16px}
  :root:not(.pocket):is([data-make=kodak],[data-make=nikon],[data-make=minolta],[data-make=leica]) #label small img {height:21px}
 }
+
+/* Shared injection-moulded control hardware. Keep model printing on the shell. */
+:root:not(.pocket) {
+ --panel:linear-gradient(#333436,#222325 46%,#1b1c1d);
+ --key:linear-gradient(#505153,#393a3c 26%,#303133 77%,#252627);
+ --edge:inset 0 1px #ffffff42,inset 0 -2px #161719,0 1px 1px #0009,0 2px #ffffff38;
+ --lamp:#ffba48;
+ --print:#f2efdf;
+}
+:root:not(.pocket) main {background:#1b1c1d}
+:root:not(.pocket) footer {padding:7px 0 0;box-shadow:none}
+:root:not(.pocket) footer:before {box-shadow:inset 0 1px #fff4,inset 0 -1px #0005}
+:root:not(.pocket) .render-note {font:11px/18px Arial;letter-spacing:.2px}
+:root:not(.pocket) #deck {margin:1px 4% 7px;gap:6px}
+:root:not(.pocket) .strip {margin:0 4% 10px;gap:9px}
+:root:not(.pocket) :is(#category,#star,#zoom,#flip,nav button),
+:root:not(.pocket) #deck #toolbar button {
+ background:var(--key);box-shadow:var(--edge);color:var(--print);opacity:1;
+ border:1px solid #101113;border-radius:5px;
+ font:700 11px/1 Arial;letter-spacing:1px;text-transform:uppercase;text-shadow:0 -1px #111;
+}
+:root:not(.pocket) #category {padding:0 12px;gap:6px;justify-content:space-between;flex:1;max-width:170px}
+:root:not(.pocket) #category svg {width:12px;height:12px;color:var(--lamp)}
+:root:not(.pocket) #deck #toolbar {gap:2px}
+:root:not(.pocket) #deck #toolbar button {font-size:0;display:flex;align-items:center;justify-content:center;padding:0 0 5px}
+:root:not(.pocket) #deck #toolbar button svg {width:19px;height:19px;filter:none}
+:root:not(.pocket) #deck #toolbar button:after, :root:not(.pocket) nav button:after,
+:root:not(.pocket) #selector #groups button:before {
+ content:"";width:7px;height:4px;border-radius:1px;background:#161718;
+ box-shadow:0 1px #fff3,inset 0 1px #000a;
+}
+:root:not(.pocket) #deck #toolbar button:after {position:absolute;bottom:6px;left:calc(50% - 3.5px)}
+:root:not(.pocket) #deck #toolbar button[aria-pressed=true]:after,
+:root:not(.pocket) nav button.on:after,:root:not(.pocket) #selector #groups button.on:before {
+ background:var(--lamp);box-shadow:0 0 4px #ff9c2870,inset 0 1px #ffe8ab;
+}
+:root:not(.pocket) #star {font-size:25px;width:44px;padding:0}
+:root:not(.pocket) #star.on {color:var(--lamp)}
+:root:not(.pocket) #label {min-height:58px;border-radius:3px;padding-right:81px}
+:root:not(.pocket) #label:after {font:700 14px/16px monospace;right:9px;top:8px;width:61px;text-align:center;letter-spacing:0}
+:root:not(.pocket) #label em {right:9px;bottom:8px;background:linear-gradient(120deg,#c3c6a7,#abb298);
+ box-shadow:0 1px #fff5,inset 1px 2px 3px #0006;border:2px solid #252623;border-radius:3px;
+ color:#23271d;font:700 11px/17px monospace;width:61px;letter-spacing:0;text-shadow:none}
+:root:not(.pocket) nav {background:var(--panel);box-shadow:inset 0 2px #101112,inset 0 3px #ffffff40;
+ margin:0;width:100%;padding:9px 0 5px;gap:2px;justify-content:center;position:relative}
+:root:not(.pocket) nav button {display:flex;align-items:center;justify-content:center;gap:7px;flex-direction:row-reverse;
+ padding:0 14px;letter-spacing:.8px;min-height:44px}
+:root:not(.pocket) nav button:after {position:static}
+:root:not(.pocket) nav button.on {background:linear-gradient(#222324,#303132);box-shadow:inset 0 2px 3px #0009,0 1px #fff3}
+:root:not(.pocket) .keys {background:linear-gradient(#1b1c1d,#252627 38%,#1b1c1d);padding:5px 0 13px;position:relative}
+:root:not(.pocket) .keys:before,:root:not(.pocket) .keys:after {content:"";position:absolute;top:19%;bottom:26%;width:10px;
+ background:repeating-linear-gradient(#111 0 1px,#ffffff21 1px 2px,transparent 2px 5px)}
+:root:not(.pocket) .keys:before {left:3%}
+:root:not(.pocket) .keys:after {right:3%}
+:root:not(.pocket) .keys #zoom,:root:not(.pocket) .keys #flip {height:48px;width:58px;border-radius:9px;font-size:10px}
+:root:not(.pocket) .keys #zoom {font:700 17px monospace;letter-spacing:0}
+:root:not(.pocket) #flip svg {width:18px;height:18px;margin:0 auto 3px}
+:root:not(.pocket) #shoot:not(.busy) {box-shadow:0 0 0 1px #090a0a,0 2px 1px 1px #ffffff50,inset 0 3px 2px #fff6,inset 0 -5px 1px #0005}
+:root:not(.pocket) #selector {background:var(--panel);padding:6px;border:2px solid #141516;border-radius:6px;
+ box-shadow:inset 0 1px #fff4,0 5px 9px #0008;width:202px;font-family:Arial}
+:root:not(.pocket) #selector #groups {display:grid;gap:2px}
+:root:not(.pocket) #selector #groups button {background:var(--key);color:var(--print);box-shadow:var(--edge);border:1px solid #121315;
+ border-radius:3px;font:700 12px Arial;letter-spacing:.7px;text-transform:uppercase;padding:0 12px;gap:12px;justify-content:flex-start}
+:root:not(.pocket) #selector #groups button.on {background:#252628;box-shadow:inset 0 2px 4px #0008,0 1px #fff3;color:var(--lamp)}
+:root:not(.pocket) #selector #groups button:after {display:none}
+:root:not(.pocket) #selector #groups button:disabled {display:none}
+:root:not(.pocket) #selector::backdrop {background:#09090942}
+@media (orientation:landscape) and (min-aspect-ratio:6/5){
+ :root:not(.pocket) footer {justify-content:flex-start}
+ :root:not(.pocket) .keys {flex:1}
+ :root:not(.pocket) #deck,:root:not(.pocket) .strip {margin-inline:7px}
+}
+@media(max-width:360px),(orientation:landscape) and (max-width:820px){
+ :root:not(.pocket) #category {padding:0 6px;letter-spacing:0;font-size:10px}
+ :root:not(.pocket) #category span {font-size:0}
+ :root:not(.pocket) #category span:after {content:attr(data-short);font:700 10px Arial}
+ :root:not(.pocket) nav button {padding:0 7px;font-size:10px;letter-spacing:.3px;gap:4px}
+ :root:not(.pocket) #label {padding-inline:6px 63px}
+ :root:not(.pocket) #label em,:root:not(.pocket) #label:after {right:4px;width:53px;font-size:10px}
+ :root:not(.pocket) #label b {font-size:15px;letter-spacing:-.5px}
+ :root:not(.pocket) .strip {gap:4px}
+}
+@media(max-height:600px){
+ :root:not(.pocket) .keys {padding:4px 0 6px}
+ :root:not(.pocket) .strip {margin-bottom:5px}
+ :root:not(.pocket) #deck {margin-bottom:4px}
+ :root:not(.pocket) nav {padding:5px 0 2px}
+ :root:not(.pocket) #shoot {width:58px!important;height:58px!important}
+}

@@ -110,7 +110,7 @@ function renderChoices() {
     "#groups",
     [...(m ? [5, 6] : [0, 1, 2, 3, 4]), -1],
     stars ? -1 : category(active),
-    (id) => (id === -1 ? "★ Favorites" : STYLES[id]),
+    (id) => (id === -1 ? "Favorites" : STYLES[id]),
     (id) => {
       const options = presets(id, id === -1);
       if (!options.length) return;
