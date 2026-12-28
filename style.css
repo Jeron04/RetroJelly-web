@@ -787,3 +787,8 @@ section {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media (orientation:landscape) and (max-height:375px){
   .pocket #pad {width:min(38%,24dvh)}
 }
+#gestureProgress {
+  position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+  font:bold 13px monospace;background:#10291fdd;color:#fff6d9;
+  padding:7px 13px;border-radius:18px;pointer-events:none;
+}

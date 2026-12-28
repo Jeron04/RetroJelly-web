@@ -156,7 +156,7 @@ const viewfinder = $("section");
 let gesture, sequence="", lastGesture=0;
 viewfinder.addEventListener("dragstart",e=>e.preventDefault());
 function lockTheme(){
-  sequence="";gesture=null;
+  sequence="";gesture=null;showProgress(0);
   if(!crystal)return;
   crystal=false;
   applyTheme(state.theme??0);
@@ -165,31 +165,80 @@ function lockTheme(){
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden)lockTheme()});
 window.addEventListener("pagehide",lockTheme);
-viewfinder.addEventListener("pointerdown", e=>{
+const combination="UUDDLRLRBA";
+const codeProgress=document.createElement("span");
+codeProgress.id="gestureProgress";
+codeProgress.hidden=true;
+viewfinder.append(codeProgress);
+let progressTimer;
+function showProgress(n){
+  clearTimeout(progressTimer);
+  codeProgress.hidden=n<2;
+  if(n<2)return;
+  codeProgress.textContent=n+" / 10";
+  progressTimer=setTimeout(()=>codeProgress.hidden=true,1600);
+}
+function beginGesture(e,id){
   gesture=null;
-  if (!e.isPrimary || rec || crystal || e.target.closest("button")) return;
-  gesture={x:e.clientX,y:e.clientY,id:e.pointerId};
-  viewfinder.setPointerCapture(e.pointerId);
-});
-viewfinder.addEventListener("pointercancel",()=>gesture=null);
-viewfinder.addEventListener("pointerup",e=>{
-  if (!gesture || gesture.id!==e.pointerId || rec) return;
+  if(rec||crystal||modal.open||e.target.closest("button"))return;
+  gesture={x:e.clientX,y:e.clientY,id,dx:0,dy:0};
+}
+function trackGesture(e,id){
+  if(!gesture||gesture.id!==id)return;
   const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
-  const rect=viewfinder.getBoundingClientRect();
-  const distance=Math.max(Math.abs(dx),Math.abs(dy));
-  const key=distance<14?(gesture.x<rect.left+rect.width/2?"B":"A"):
-    distance<28?"?":Math.abs(dx)>Math.abs(dy)?(dx<0?"L":"R"):(dy<0?"U":"D");
+  if(Math.max(Math.abs(dx),Math.abs(dy))>Math.max(Math.abs(gesture.dx),Math.abs(gesture.dy))){
+    gesture.dx=dx;gesture.dy=dy;
+  }
+}
+function finishGesture(e,id){
+  if(!gesture||gesture.id!==id||rec)return;
+  trackGesture(e,id);
+  const {dx,dy,x}=gesture;
   gesture=null;
-  if(e.timeStamp-lastGesture>4000)sequence="";
-  lastGesture=e.timeStamp;
-  sequence=(sequence+key).slice(-10);
-  if(sequence==="UUDDLRLRBA"){
+  const now=performance.now();
+  if(now-lastGesture>12000)sequence="";
+  lastGesture=now;
+  const tap=Math.max(Math.abs(dx),Math.abs(dy))<(sequence.length>=8?22:16);
+  if(tap&&sequence.length<8)return;
+  const rect=viewfinder.getBoundingClientRect();
+  const key=tap?(x<rect.left+rect.width/2?"B":"A"):
+    Math.abs(dx)>Math.abs(dy)?(dx<0?"L":"R"):(dy<0?"U":"D");
+  sequence+=key;
+  while(!combination.startsWith(sequence))sequence=sequence.slice(1);
+  if(sequence===combination){
     crystal=true;sequence="";
-    applyTheme(5);
-    sync();
+    applyTheme(5);sync();
     notice("Crystal Green unlocked");
   }
+  showProgress(sequence.length);
+}
+viewfinder.addEventListener("touchmove",e=>{
+  const p=e.touches[0];
+  if(p&&gesture?.id==="touch"+p.identifier){
+    if(e.cancelable)e.preventDefault();
+    trackGesture(p,gesture.id);
+  }
+},{passive:false});
+viewfinder.addEventListener("pointermove",e=>trackGesture(e,e.pointerId));
+viewfinder.addEventListener("touchstart",e=>{
+  if(e.touches.length!==1){gesture=null;return;}
+  const p=e.touches[0];
+  beginGesture(p,"touch"+p.identifier);
+},{passive:true});
+viewfinder.addEventListener("touchend",e=>{
+  const p=e.changedTouches[0];
+  if(!p||gesture?.id!=="touch"+p.identifier)return;
+  if(e.cancelable)e.preventDefault();
+  finishGesture(p,gesture.id);
+},{passive:false});
+viewfinder.addEventListener("touchcancel",()=>gesture=null);
+viewfinder.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="touch"||!e.isPrimary)return;
+  beginGesture(e,e.pointerId);
+  if(gesture)viewfinder.setPointerCapture(e.pointerId);
 });
+viewfinder.addEventListener("pointercancel",e=>{if(gesture?.id===e.pointerId)gesture=null});
+viewfinder.addEventListener("pointerup",e=>finishGesture(e,e.pointerId));
 const horizon = $("#horizon");
 state.grid ??= true;
 state.level ??= true;
