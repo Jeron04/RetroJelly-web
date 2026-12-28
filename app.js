@@ -35,6 +35,20 @@ let state = JSON.parse(
   noise = 0,
   prev = 0;
 const isVideo = (i) => i >= 24 && i < 32;
+// Keep each camera loaded until its JPEG has been encoded.
+state.frameStock ??= {};
+pools.forEach((pool,id)=>{
+  if(pool?.length>1 && !pool.includes(state.frameStock[id]))
+    state.frameStock[id]=pool[Math.floor(Math.random()*pool.length)];
+});
+function advanceFrame(id){
+  const pool=pools[id];
+  if(!pool||pool.length<2)return;
+  const index=pool.indexOf(state.frameStock[id]);
+  state.frameStock[id]=pool[(index+1+Math.floor(Math.random()*(pool.length-1)))%pool.length];
+  try{localStorage.retro=JSON.stringify(state)}catch{}
+  dirty=true;
+}
 const current = () => state.ids[state.mode],
   category = (i) => (isVideo(i) ? TAPE_STYLE[i - 24] : (FILM_STYLE[i] ?? 0)),
   favorite = (i) => state.stars.includes(i);
@@ -514,7 +528,7 @@ function draw(now = performance.now(), full = false) {
     set("wear", pitch);
     set("t", Math.floor(now / 33) % 4096);
   } else {
-    if (now - prev > 300 || dirty) {
+    if (now - prev > 250 || !prev || full || dirty) {
       meter.drawImage(
         src,
         (W * (1 - x)) / 2,
@@ -526,13 +540,19 @@ function draw(now = performance.now(), full = false) {
         16,
         16,
       );
-      let data = meter.getImageData(0, 0, 16, 16).data,
-        sum = 0;
-      for (let k = 0; k < data.length; k += 4)
-        sum += (data[k] + 2 * data[k + 1] + data[k + 2]) / 4;
-      noise +=
-        (Math.max(0, Math.min(1, (108 - sum / 256) / 90)) - noise) *
-        (dirty ? 1 : 0.44);
+      const data=meter.getImageData(0,0,16,16).data;
+      let total=0, central=0;
+      for(let j=0;j<256;j++){
+        const k=4*j, col=j%16, row=j>>4;
+        const y=(data[k]+2*data[k+1]+data[k+2])*.25;
+        total+=y;
+        if(col>=4&&col<12&&row>=4&&row<12)central+=y;
+      }
+      const level=.70*total/256+.30*central/64;
+      const target=Math.max(0,Math.min(1,(108-level)/90));
+      // Filter in elapsed time so changing presets never resets the meter.
+      const weight=!prev||Math.abs(noise-target)>.65?1:1-Math.exp(-Math.max(0,now-prev)/430);
+      noise+=(target-noise)*weight;
       prev = now;
     }
     let lift = 0.4 * Math.max(0, Math.min(...r.slice(3, 6)));
@@ -540,12 +560,13 @@ function draw(now = performance.now(), full = false) {
       r[k] += lift / 155;
       r[k + 3] = r[k + 3] < 0 ? r[k + 3] * 0.78 : r[k + 3] - lift;
     }
-    set(
-      "stock",
-      ...(category(i) === 4
-        ? [0, 0, pitch < 540 ? 1 : 2.4, 0]
-        : stocks[i] || [0.33, 0.042, 2.36, 0]),
-    );
+    const em=emulsions[state.frameStock?.[i]??0];
+    const base=category(i)===4 ? [0,0,pitch<540?1:2.4,0] : stocks[i]||[.33,.042,2.36,0];
+    set("stock",base[0]+em[3],base[1],base[2]*em[6],base[3]);
+    r[6]*=em[4];r[7]*=em[5];
+    set("printTrim",...colorTrim[i].map((value,k)=>value+em[k]));
+    set("lens",...optics[i]);
+    set("viewPixels",...(full||!stream?[0,0]:[w,h]));
     set("gain", ...r.slice(0, 3));
     set("bias", ...r.slice(3, 6));
     set("style", ...r.slice(6));
@@ -667,6 +688,7 @@ async function start() {
       stopTracks(s);
       return;
     }
+    prev=0;
     stream = s;
     cam.muted = true;
     cam.playsInline = true;
@@ -931,7 +953,7 @@ $("#shoot").onclick = async () => {
     canvas.toBlob(
       (blob) => {
         opening = false;
-        if (blob) review({ id, preset, blob });
+        if (blob) {advanceFrame(preset);review({ id, preset, blob });}
         else notice("Photo capture failed");
       },
       "image/jpeg",
