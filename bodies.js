@@ -1,7 +1,7 @@
 const finishes=[
  [
   "FunSaver",
-  "e8b319",
+  "d9ab2e",
   "241c12",
   "c12718",
   "222225",
@@ -9,7 +9,7 @@ const finishes=[
  ],
  [
   "QuickSnap",
-  "007242",
+  "086843",
   "fffff0",
   "c8e343",
   "e5ebe4",
@@ -137,7 +137,7 @@ const finishes=[
  ],
  [
   "JoyCam",
-  "542372",
+  "462f59",
   "fff4ec",
   "f0cb4e",
   "f8bf24",
@@ -265,9 +265,9 @@ const finishes=[
  ],
  [
   "Marine",
-  "00568a",
+  "114a6c",
   "f2ffff",
-  "64e7d1",
+  "7bbbb4",
   "fbd432",
   "800"
  ],
@@ -275,15 +275,15 @@ const finishes=[
   "Flash_800",
   "004e40",
   "f8ffe7",
-  "e5b332",
+  "cda952",
   "e5d7bc",
   "800"
  ],
  [
   "Le_Box",
-  "b5142b",
+  "972738",
   "fff9eb",
-  "f0c04b",
+  "cda952",
   "242126",
   "400"
  ],
@@ -291,7 +291,7 @@ const finishes=[
   "Tele_100",
   "0b426b",
   "f5f5e6",
-  "a4d140",
+  "a2b464",
   "222328",
   "100"
  ]
