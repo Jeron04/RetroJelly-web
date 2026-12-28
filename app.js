@@ -150,6 +150,7 @@ function applyTheme(index) {
 }
 let crystal=false;
 delete state.crystal;
+delete state.night;
 if (state.theme===5) state.theme=0;
 applyTheme(state.theme ?? 0);
 const viewfinder = $("section");
@@ -288,14 +289,10 @@ function saveOptions() {
   document.querySelectorAll(".swatch").forEach((el,i)=>el.setAttribute("aria-pressed",!crystal && i===(state.theme??0)));
 }
 function refreshToolbar() {
-  for(const id of ["night","opt-grid","opt-level"]) $("#"+id).hidden=!!state.mode;
-  $("#night b").textContent=["Night A","Night On","Night Off"][state.night??0];
-  $("#night").ariaLabel="Night "+["automatic","on","off"][state.night??0];
-  $("#night").classList.toggle("on",state.night!==2);
+  for(const id of ["opt-grid","opt-level"]) $("#"+id).hidden=!!state.mode;
   $("#opt-grid").setAttribute("aria-pressed",state.grid);
   $("#opt-level").setAttribute("aria-pressed",state.level&&!needsMotion);
 }
-$("#night").onclick=()=>{state.night=((state.night??0)+1)%3;saveOptions()};
 $("#opt-grid").onclick=()=>{state.grid=!state.grid;saveOptions()};
 $("#opt-level").onclick=()=>{
   if (!state.level || needsMotion) return enableLevel();
@@ -514,7 +511,7 @@ function draw(now = performance.now(), full = false) {
       Math.round(pitch * Math.max(1, 1 / a)),
     );
     set("digital", +(pitch < 540));
-    set("nightLift",state.night===2 ? 0 : state.night===1 ? .72 : .38 + .24*noise);
+    set("nightLift",.38 + .24*noise);
     set("sensorNoise", noise);
     set("grainNoise", noise);
   }
