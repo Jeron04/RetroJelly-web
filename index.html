@@ -22,7 +22,7 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=17"
+    href="style.css?v=18"
   />
   <body>
     <main>
@@ -64,8 +64,14 @@
           ><button id="mic" hidden>Mic off</button>
         </nav>
         <div class="keys">
+          <div id="pad" role="group" aria-label="Camera controls">
+            <button aria-label="Previous category" data-group="-1">▲</button>
+            <button aria-label="Previous camera" data-look="-1">◀</button>
+            <button aria-label="Next camera" data-look="1">▶</button>
+            <button aria-label="Next category" data-group="1">▼</button>
+          </div>
           <button id="zoom" aria-label="Cycle zoom">1×</button
-          ><button id="shoot" aria-label="Take photo"></button
+          ><button id="shoot" aria-label="Take photo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button
           ><button id="flip">Flip</button>
         </div>
       </footer>
@@ -74,7 +80,7 @@
     <output hidden></output>
     <script>
       if (!androidDevice) {
-        for (const src of ["looks.js?v=17", "app.js?v=17"]) {
+        for (const src of ["looks.js?v=18", "app.js?v=18"]) {
           const script = document.createElement("script");
           script.async = false;
           script.src = src;

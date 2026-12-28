@@ -126,8 +126,21 @@ const themes = [
   ["Cherry red","#8c2035","#501220","#ff5650","#ffa471","#ffe3b4"],
   ["Plum","#552d68","#30173d","#ae86ff","#ff90c6","#ffca91"],
   ["Graphite","#34363c","#16171b","#939aa4","#d4d7db","#fff6d9"],
+  ["Crystal green","#53d995","#154b3c","#126743","#9fffc3","#168c59"],
 ];
+for (const key of document.querySelectorAll("#pad button")) {
+  key.onclick = () => {
+    if (rec || opening) return;
+    if (key.dataset.look) return cycle(Number(key.dataset.look));
+    const groups = [...document.querySelectorAll("#groups button")];
+    if (!state.stars.some(id=>Number(isVideo(id))===state.mode)) groups.pop();
+    const at = groups.findIndex(el=>el.classList.contains("on"));
+    groups[(at+Number(key.dataset.group)+groups.length)%groups.length].click();
+  };
+}
 function applyTheme(index) {
+  document.documentElement.classList.toggle("pocket",index===5);
+  $("#flip").ariaLabel="Flip camera";
   const [,shell,rail,a,b,c] = themes[index];
   const style = document.documentElement.style;
   style.setProperty("--shell",shell);
@@ -135,7 +148,48 @@ function applyTheme(index) {
   style.setProperty("--bands",a+" 33%, "+b+" 33% 66%, "+c+" 66%");
   $('meta[name="theme-color"]').content = shell;
 }
+let crystal=false;
+delete state.crystal;
+if (state.theme===5) state.theme=0;
 applyTheme(state.theme ?? 0);
+const viewfinder = $("section");
+let gesture, sequence="", lastGesture=0;
+viewfinder.addEventListener("dragstart",e=>e.preventDefault());
+function lockTheme(){
+  sequence="";gesture=null;
+  if(!crystal)return;
+  crystal=false;
+  applyTheme(state.theme??0);
+  layoutFinder();
+  dirty=true;
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)lockTheme()});
+window.addEventListener("pagehide",lockTheme);
+viewfinder.addEventListener("pointerdown", e=>{
+  gesture=null;
+  if (!e.isPrimary || rec || crystal || e.target.closest("button")) return;
+  gesture={x:e.clientX,y:e.clientY,id:e.pointerId};
+  viewfinder.setPointerCapture(e.pointerId);
+});
+viewfinder.addEventListener("pointercancel",()=>gesture=null);
+viewfinder.addEventListener("pointerup",e=>{
+  if (!gesture || gesture.id!==e.pointerId || rec) return;
+  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+  const rect=viewfinder.getBoundingClientRect();
+  const distance=Math.max(Math.abs(dx),Math.abs(dy));
+  const key=distance<14?(gesture.x<rect.left+rect.width/2?"B":"A"):
+    distance<28?"?":Math.abs(dx)>Math.abs(dy)?(dx<0?"L":"R"):(dy<0?"U":"D");
+  gesture=null;
+  if(e.timeStamp-lastGesture>4000)sequence="";
+  lastGesture=e.timeStamp;
+  sequence=(sequence+key).slice(-10);
+  if(sequence==="UUDDLRLRBA"){
+    crystal=true;sequence="";
+    applyTheme(5);
+    sync();
+    notice("Crystal Green unlocked");
+  }
+});
 const horizon = $("#horizon");
 state.grid ??= true;
 state.level ??= true;
@@ -182,7 +236,7 @@ function saveOptions() {
   dirty=true;
   $("#guides").classList.toggle("thirds",!!state.grid);
   refreshToolbar();
-  document.querySelectorAll(".swatch").forEach((el,i)=>el.setAttribute("aria-pressed",i===(state.theme??0)));
+  document.querySelectorAll(".swatch").forEach((el,i)=>el.setAttribute("aria-pressed",!crystal && i===(state.theme??0)));
 }
 function refreshToolbar() {
   for(const id of ["night","opt-grid","opt-level"]) $("#"+id).hidden=!!state.mode;
@@ -201,18 +255,18 @@ $("#opt-level").onclick=()=>{
 };
 $("#settings").onclick=()=>{
   if (rec) return;
-  show("Camera theme", '<div class="options">'+themes.map(([name,shell,,a,b,c])=>
+  show("Camera theme", '<div class="options">'+themes.slice(0,5).map(([name,shell,,a,b,c])=>
     '<button class="swatch"><i style="background:linear-gradient('+a+' 10%,'+b+' 10% 20%,'+c+' 20% 30%,'+shell+' 30%)"></i>'+name+'</button>').join("")+'</div>');
   document.querySelectorAll(".swatch").forEach((el,i)=>el.onclick=()=>{
-    state.theme=i;applyTheme(i);saveOptions();
+    crystal=false;state.theme=i;applyTheme(i);sync();saveOptions();
   });
   saveOptions();
 };
 
 function layoutFinder() {
   const finder = $("#finder"),
-    w = $("section").clientWidth,
-    h = $("section").clientHeight;
+    w = $("section").clientWidth - (document.documentElement.classList.contains("pocket") && matchMedia("(orientation:portrait)").matches ? 48 : 0),
+    h = $("section").clientHeight - (document.documentElement.classList.contains("pocket") && matchMedia("(orientation:portrait)").matches ? 86 : 0);
   const a = state.mode
     ? w / h
     : photoRatio();
@@ -236,6 +290,8 @@ function sync() {
     [name, model] = looks[i];
   $("#label small").textContent = model.split(" ")[0];
   $("#label b").textContent = name;
+  $("section").dataset.camera = model;
+  $("#label").dataset.group = state.favoritesOnly[m] ? "Favorites" : STYLES[category(i)];
   $("#label em").textContent = [presets().indexOf(i) + 1, presets().length]
     .map((n) => String(n).padStart(2, "0"))
     .join(" / ");
@@ -334,7 +390,7 @@ function draw(now = performance.now(), full = false) {
   const a = rec
       ? canvas.width / canvas.height
       : m
-        ? $("section").clientWidth / $("section").clientHeight
+        ? canvas.clientWidth / canvas.clientHeight
         : photoRatio(),
     ratio = (a * H) / W,
     x = Math.min(1, ratio) / zoom,
