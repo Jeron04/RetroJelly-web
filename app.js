@@ -51,6 +51,27 @@ function presets(
         (stars ? favorite(i) : category(i) === group),
     );
 }
+const selector=$("#selector");
+$("#category").onclick=()=>{
+  if(rec||opening)return;
+  selector.showModal();
+  positionSelector();
+  selector.scrollTop=0;
+};
+function positionSelector(){
+  if(!selector.open)return;
+  const anchor=$("#category").getBoundingClientRect();
+  const h=selector.offsetHeight;
+  selector.style.left=Math.max(6,Math.min(innerWidth-selector.offsetWidth-6,anchor.left))+"px";
+  selector.style.top=Math.max(6,Math.min(innerHeight-h-6,anchor.top>h+6?anchor.top-h-4:anchor.bottom+4))+"px";
+}
+window.addEventListener("resize",positionSelector);
+selector.onclick=e=>{
+  if(e.target===selector){
+    const b=selector.getBoundingClientRect();
+    if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)selector.close();
+  }
+};
 function renderChoices() {
   const m = state.mode,
     stars = state.favoritesOnly[m],
@@ -61,6 +82,12 @@ function renderChoices() {
       ...ids.map((id) => {
         const button = document.createElement("button");
         button.textContent = title(id);
+        if(selector==="#groups"){
+          const count=presets(id,id===-1).length;
+          button.dataset.count=String(count).padStart(2,"0");
+          button.disabled=!count;
+          button.setAttribute("aria-label",title(id)+", "+count+" cameras");
+        }
         button.className = id === selected ? "on" : "";
         button.setAttribute("aria-pressed", String(id === selected));
         button.onclick = () => {
@@ -86,7 +113,8 @@ function renderChoices() {
     (id) => (id === -1 ? "★ Favorites" : STYLES[id]),
     (id) => {
       const options = presets(id, id === -1);
-      if (!options.length) return notice("Tap ☆ to favorite a camera first");
+      if (!options.length) return;
+      if(selector.open)selector.close();
       state.favoritesOnly[m] = id === -1;
       if (!options.includes(active)) state.ids[m] = options[0];
     },
@@ -98,6 +126,12 @@ function renderChoices() {
     (id) => looks[id][0],
     (id) => (state.ids[m] = id),
   );
+  const groupName=stars?"Favorites":STYLES[category(active)];
+  $("#category span").textContent=groupName;
+  $("#category span").dataset.short=stars?"Favorites":["Disposable","35mm","Instant","B&W","Digital","VHS / Hi8","DV"][category(active)];
+  $("#category").setAttribute("aria-label","Category, "+groupName);
+  $("#category").disabled=!!rec;
+
   const star = $("#star");
   star.textContent = favorite(active) ? "★" : "☆";
   star.className = favorite(active) ? "on" : "";
@@ -120,14 +154,6 @@ function photoRatio() {
   const ratio = 4 / 3;
   return matchMedia("(orientation: landscape)").matches ? ratio : 1 / ratio;
 }
-const themes = [
-  ["Classic green","#00643b","#003c29","#ed4324","#ff8520","#ffd044"],
-  ["Midnight blue","#18345e","#0b1b34","#468fff","#56d8ea","#ffe59b"],
-  ["Cherry red","#8c2035","#501220","#ff5650","#ffa471","#ffe3b4"],
-  ["Plum","#552d68","#30173d","#ae86ff","#ff90c6","#ffca91"],
-  ["Graphite","#34363c","#16171b","#939aa4","#d4d7db","#fff6d9"],
-  ["Crystal green","#53d995","#154b3c","#126743","#9fffc3","#168c59"],
-];
 for (const key of document.querySelectorAll("#pad button")) {
   key.onclick = () => {
     if (rec || opening) return;
@@ -138,21 +164,24 @@ for (const key of document.querySelectorAll("#pad button")) {
     groups[(at+Number(key.dataset.group)+groups.length)%groups.length].click();
   };
 }
-function applyTheme(index) {
-  document.documentElement.classList.toggle("pocket",index===5);
-  $("#flip").ariaLabel="Flip camera";
-  const [,shell,rail,a,b,c] = themes[index];
-  const style = document.documentElement.style;
-  style.setProperty("--shell",shell);
-  style.setProperty("--rail",rail);
-  style.setProperty("--bands",a+" 33%, "+b+" 33% 66%, "+c+" 66%");
-  $('meta[name="theme-color"]').content = shell;
-}
 let crystal=false;
+delete state.theme;
 delete state.crystal;
 delete state.night;
-if (state.theme===5) state.theme=0;
-applyTheme(state.theme ?? 0);
+function bodyFinish(){
+  const id=current(), root=document.documentElement;
+  const [tag,shell,ink,accent,cap,mark]=finishes[id];
+  root.classList.toggle("pocket",crystal);
+  const rail=crystal?viewfinder:$("#deck");
+  if($("#toolbar").parentNode!==rail)rail.append($("#toolbar"));
+  root.dataset.family=crystal?"crystal":["print","alloy","instant","leather","lcd","tape","dv"][category(id)];
+  root.dataset.cameraId=id;
+  root.dataset.make=looks[id][1].split(" ")[0].toLowerCase();
+  for(const [name,value] of Object.entries({shell,ink,accent,cap}))root.style.setProperty("--"+name,"#"+value);
+  $("#label").dataset.mark=mark;
+  $("#flip").ariaLabel="Flip camera";
+  $('meta[name="theme-color"]').content=crystal?"#53d995":"#"+shell;
+}
 const viewfinder = $("section");
 let gesture, sequence="", lastGesture=0;
 viewfinder.addEventListener("dragstart",e=>e.preventDefault());
@@ -160,7 +189,7 @@ function lockTheme(){
   sequence="";gesture=null;showProgress(0);
   if(!crystal)return;
   crystal=false;
-  applyTheme(state.theme??0);
+  bodyFinish();renderChoices();
   layoutFinder();
   dirty=true;
 }
@@ -208,7 +237,7 @@ function finishGesture(e,id){
   while(!combination.startsWith(sequence))sequence=sequence.slice(1);
   if(sequence===combination){
     crystal=true;sequence="";
-    applyTheme(5);sync();
+    sync();
     notice("Crystal Green unlocked");
   }
   showProgress(sequence.length);
@@ -286,7 +315,6 @@ function saveOptions() {
   dirty=true;
   $("#guides").classList.toggle("thirds",!!state.grid);
   refreshToolbar();
-  document.querySelectorAll(".swatch").forEach((el,i)=>el.setAttribute("aria-pressed",!crystal && i===(state.theme??0)));
 }
 function refreshToolbar() {
   for(const id of ["opt-grid","opt-level"]) $("#"+id).hidden=!!state.mode;
@@ -299,16 +327,6 @@ $("#opt-level").onclick=()=>{
   state.level=false;
   watchLevel();saveOptions();
 };
-$("#settings").onclick=()=>{
-  if (rec) return;
-  show("Camera theme", '<div class="options">'+themes.slice(0,5).map(([name,shell,,a,b,c])=>
-    '<button class="swatch"><i style="background:linear-gradient('+a+' 10%,'+b+' 10% 20%,'+c+' 20% 30%,'+shell+' 30%)"></i>'+name+'</button>').join("")+'</div>');
-  document.querySelectorAll(".swatch").forEach((el,i)=>el.onclick=()=>{
-    crystal=false;state.theme=i;applyTheme(i);sync();saveOptions();
-  });
-  saveOptions();
-};
-
 function layoutFinder() {
   const finder = $("#finder"),
     w = $("section").clientWidth - (document.documentElement.classList.contains("pocket") && matchMedia("(orientation:portrait)").matches ? 48 : 0),
@@ -328,7 +346,7 @@ function layoutFinder() {
 function sync() {
   refreshToolbar();
   watchLevel();
-  $("#settings").hidden=!!rec;
+  bodyFinish();
   layoutFinder();
   renderChoices();
   let i = current(),
@@ -574,7 +592,7 @@ function frame(t) {
     lastMedia = cam.currentTime;
     lastFrame = t;
   }
-  if (modal.open || (stream && opening && !rec)) return;
+  if (modal.open || selector.open || (stream && opening && !rec)) return;
   if (dirty || ((stream || state.mode) && t - last >= (state.mode ? 30 : 48))) {
     last = t;
     try {
@@ -601,6 +619,8 @@ function pause(msg) {
   cam.srcObject = null;
   $("#gate").hidden = false;
   $("#flash").hidden = true;
+  $("#flash").className="";
+  $("#flash").setAttribute("aria-pressed","false");
   $("#hint").textContent = msg;
   dirty = true;
 }
@@ -652,6 +672,7 @@ async function start() {
     };
     $("#flash").hidden = !track.getCapabilities?.().torch;
     $("#flash").className = "";
+    $("#flash").setAttribute("aria-pressed","false");
     layoutFinder();
     $("#gate").hidden = true;
     dirty = true;
@@ -724,6 +745,7 @@ $("#flash").onclick = async (e) => {
       .getVideoTracks()[0]
       .applyConstraints({ advanced: [{ torch: !b.className }] });
     b.className = b.className ? "" : "on";
+    b.setAttribute("aria-pressed",!!b.className);
   } catch {
     notice("Torch unavailable");
   }

@@ -22,13 +22,13 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=20"
+    href="style.css?v=400"
   />
   <body>
     <main>
       <section>
         <div id="toolbar" role="group" aria-label="Camera controls">
-          <button id="flash" aria-label="Torch" hidden></button>
+          <button id="flash" aria-label="Flash" aria-pressed="false" hidden>Flash</button>
           <button id="opt-grid" aria-label="Grid"><svg viewBox="0 0 24 24"><path d="M8 2V22M16 2V22M2 8H22M2 16H22"/></svg>Grid</button>
           <button id="opt-level" aria-label="Level"><svg viewBox="0 0 24 24"><path d="M2 12H6M18 12H22M8 8L16 16M12 3V5M12 19V21"/></svg>Level</button>
         </div>
@@ -37,7 +37,6 @@
         </div>
         <canvas></canvas>
         <div id="guides" aria-hidden="true"><i id="horizon" hidden></i></div>
-        <button id="settings" aria-label="Camera settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button>
         <div id="gate">
           <button id="start">Open camera</button
           ><small id="hint">Allow camera access to start</small>
@@ -47,12 +46,11 @@
         <small class="render-note"
           >The final render may differ from the preview.</small
         >
-        <div
-          class="rail"
-          id="groups"
-          role="group"
-          aria-label="Categories"
-        ></div>
+        <div id="deck">
+          <button id="category" aria-haspopup="dialog" aria-controls="selector">
+            <span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+          </button>
+        </div>
         <div class="rail" id="cameras" role="group" aria-label="Cameras"></div>
         <div class="strip">
           <button id="label"><small></small><b></b><em></em></button
@@ -76,10 +74,13 @@
       </footer>
     </main>
     <dialog></dialog>
+    <dialog id="selector" aria-label="Camera category">
+      <div id="groups" role="group" aria-label="Categories"></div>
+    </dialog>
     <output hidden></output>
     <script>
       if (!androidDevice) {
-        for (const src of ["looks.js?v=20", "app.js?v=20"]) {
+        for (const src of ["looks.js?v=400","bodies.js?v=400", "app.js?v=400"]) {
           const script = document.createElement("script");
           script.async = false;
           script.src = src;
