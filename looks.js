@@ -1,11 +1,12 @@
 const STYLES = [
   "Disposable",
-  "35mm compact",
+  "35mm color",
   "Instant",
-  "Black & white",
+  "35mm B&W",
   "Early digital",
   "VHS & Hi8",
-  "Digital video",
+  "MiniDV",
+  "Half-frame",
 ];
 const FILM_STYLE = [
   0, 0, 1, 2, 4, 1, 1, 1, 3, 1, 4, 3, 4, 1, 1, 1, 1, 2, 3, 1, 1, 4, 4, 4,

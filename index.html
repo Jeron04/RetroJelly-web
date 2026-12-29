@@ -28,7 +28,7 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=440"
+    href="style.css?v=441"
   />
   <body>
     <main>
@@ -55,8 +55,8 @@
             <span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
           </button>
         </div>
-        <div class="strip">
-          <button id="label"><small></small><b></b><em></em></button
+        <div class="strip housing">
+          <button id="label" aria-haspopup="dialog" aria-controls="camera-picker"><small></small><b></b><em></em></button
           ><button id="star" aria-label="Favorite camera">☆</button>
         </div>
         <nav>
@@ -77,6 +77,10 @@
       </footer>
     </main>
     <dialog></dialog>
+    <dialog id="camera-picker" aria-labelledby="picker-title">
+      <header><strong id="picker-title"></strong><button id="picker-close">Done</button></header>
+      <div id="camera-list"></div>
+    </dialog>
     <dialog id="selector" aria-label="Camera category">
       <div id="groups" role="group" aria-label="Categories"></div>
       <div id="photo-options">
@@ -89,7 +93,7 @@
     <output hidden></output>
     <script>
       if (!androidDevice) {
-        for (const src of ["looks.js?v=440","marks.js?v=440","bodies.js?v=440", "extras.js?v=440","app.js?v=440"]) {
+        for (const src of ["looks.js?v=441","marks.js?v=441","bodies.js?v=441", "extras.js?v=441","app.js?v=441"]) {
           const script = document.createElement("script");
           script.async = false;
           script.src = src;

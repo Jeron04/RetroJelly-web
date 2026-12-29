@@ -56,11 +56,12 @@ function advanceFrame(id){
 const HALF=40;
 let firstHalf=null;
 const current = () => state.ids[state.mode],
+  groupOf = i => i===HALF ? 7 : category(i),
   category = (i) => (isVideo(i) ? TAPE_STYLE[i - 24] : (FILM_STYLE[i] ?? 0)),
   favorite = (i) => state.stars.includes(i);
 state.favoritesOnly ??= [false, false];
 function presets(
-  group = category(current()),
+  group = groupOf(current()),
   stars = state.favoritesOnly[state.mode],
 ) {
   return looks
@@ -68,10 +69,10 @@ function presets(
     .filter(
       (i) =>
         isVideo(i) === Boolean(state.mode) &&
-        (stars ? favorite(i) : category(i) === group),
+        (stars ? favorite(i) : groupOf(i) === group),
     );
 }
-const selector=$("#selector");
+const selector=$("#selector"),picker=$("#camera-picker");
 initPhotoOptions();
 $("#category").onclick=()=>{
   if(rec||opening)return;
@@ -129,8 +130,8 @@ function renderChoices() {
   }
   rail(
     "#groups",
-    [...(m ? [5, 6] : [0, 1, 2, 3, 4]), -1],
-    stars ? -1 : category(active),
+    [...(m ? [5, 6] : [0, 1, 7, 2, 3, 4]), -1],
+    stars ? -1 : groupOf(active),
     (id) => (id === -1 ? "Favorites" : STYLES[id]),
     (id) => {
       const options = presets(id, id === -1);
@@ -140,9 +141,9 @@ function renderChoices() {
       if (!options.includes(active)) state.ids[m] = options[0];
     },
   );
-  const groupName=stars?"Favorites":STYLES[category(active)];
+  const groupName=stars?"Favorites":STYLES[groupOf(active)];
   $("#category span").textContent=groupName;
-  $("#category span").dataset.short=stars?"Favorites":["Disposable","35mm","Instant","B&W","Digital","VHS / Hi8","DV"][category(active)];
+  $("#category span").dataset.short=stars?"Favorites":["Disposable","35mm","Instant","B&W","Digital","VHS / Hi8","MiniDV","Half"][groupOf(active)];
   $("#category").setAttribute("aria-label","Category, "+groupName);
   $("#category").disabled=!!rec;
 
@@ -194,19 +195,21 @@ let crystal=false;
 delete state.theme;
 delete state.crystal;
 delete state.night;
+function decorateHousing(box,id){
+  const [,shell,ink,accent,cap]=finishes[id];
+  box.dataset.family=crystal?"crystal":["print","alloy","instant","leather","lcd","tape","dv"][category(id)];
+  if(crystal)delete box.dataset.cameraId;else box.dataset.cameraId=id;
+  box.dataset.make=crystal?"handheld":looks[id][1].split(" ")[0].toLowerCase();
+  for(const [key,value] of Object.entries({shell,ink,accent,cap}))box.style.setProperty("--"+key,"#"+value);
+}
 function bodyFinish(){
   const id=current(), root=document.documentElement;
   const [tag,shell,ink,accent,cap,mark]=finishes[id];
   root.classList.toggle("pocket",crystal);
   const rail=crystal?viewfinder:$("#deck");
   if($("#toolbar").parentNode!==rail)rail.append($("#toolbar"));
-  root.dataset.family=crystal?"crystal":["print","alloy","instant","leather","lcd","tape","dv"][category(id)];
-  // Keep camera-specific badge rules out of the crystal shell.
-  if(crystal)delete root.dataset.cameraId;
-  else root.dataset.cameraId=id;
-  root.dataset.make=crystal?"handheld":looks[id][1].split(" ")[0].toLowerCase();
-  for(const [name,value] of Object.entries({shell,ink,accent,cap}))root.style.setProperty("--"+name,"#"+value);
-  $("#label").dataset.mark=crystal?"":mark;
+  decorateHousing(root,id);
+  decorateHousing($(".strip"),id);
   $("#flip").ariaLabel="Flip camera";
   $('meta[name="theme-color"]').content=crystal?"#53d995":"#"+shell;
 }
@@ -383,6 +386,25 @@ function layoutFinder() {
   }
   cam.style.transform = "scale(" + (front ? -zoom : zoom) + "," + zoom + ")";
 }
+function fillPlate(button,i,list){
+  const [name,model]=looks[i];
+  const make=model.split(" ")[0];
+  const logo=brandMarks[make==="Fuji"?"fujifilm":make.toLowerCase()];
+  const badge=button.querySelector("small");
+  if(logo){
+    const img=new Image();
+    img.alt=make;
+    img.src=logo;
+    badge.replaceChildren(img);
+  }else badge.textContent=make;
+  button.querySelector("b").textContent = name;
+  button.dataset.mark=crystal?"":finishes[i][5];
+  button.dataset.model=model;
+  button.dataset.group=state.favoritesOnly[state.mode]?"Favorites":STYLES[groupOf(i)];
+  const counter=button.querySelector("em");
+  counter.classList.toggle("next",button.id==="label");
+  counter.textContent=i===HALF && firstHalf?"2 / 2":[list.indexOf(i)+1,list.length].map(n=>String(n).padStart(2,"0")).join(" / ");
+}
 function sync() {
   photoOptions();
   watchLevel();
@@ -392,26 +414,10 @@ function sync() {
   let i = current(),
     m = state.mode,
     [name, model] = looks[i];
-  const make=model.split(" ")[0];
-  const logo=brandMarks[make==="Fuji"?"fujifilm":make.toLowerCase()];
-  const badge=$("#label small");
-  if(logo){
-    const img=new Image();
-    img.alt=make;
-    img.src=logo;
-    badge.replaceChildren(img);
-  }else badge.textContent=make;
-  $("#label b").textContent = name;
-  const canCycle=presets().length>1;
-  $("#label em").classList.toggle("next",canCycle);
-  $("#label").setAttribute("aria-label",model+(canCycle?". Tap for next camera or swipe left or right.":""));
-  $("section").dataset.camera = model;
-  $("#label").dataset.model = model;
-  $("#label").dataset.group = state.favoritesOnly[m] ? "Favorites" : STYLES[category(i)];
-  $("#label em").textContent = [presets().indexOf(i) + 1, presets().length]
-    .map((n) => String(n).padStart(2, "0"))
-    .join(" / ");
-  if(i===HALF && firstHalf)$("#label em").textContent="2 / 2";
+  const list=presets();
+  fillPlate($("#label"),i,list);
+  $("#label").setAttribute("aria-label",model+". Choose camera. Swipe left or right to cycle.");
+  $("section").dataset.camera=model;
   $("#photo").className = m ? "" : "on";
   $("#video").className = m ? "on" : "";
   $("#mic").hidden = !m;
@@ -662,7 +668,7 @@ setInterval(() => {
   const track = stream.getVideoTracks()[0];
   if (
     track.readyState === "ended" ||
-    (!modal.open && !selector.open && performance.now()-lastFrame >
+    (!modal.open && !picker.open && !selector.open && performance.now()-lastFrame >
       (track.muted || cam.readyState < 2 || cam.paused ? 3500 : 5500))
   )
     return recover();
@@ -672,7 +678,7 @@ function frame(t) {
   requestAnimationFrame(frame);
   if (document.hidden) return;
   if (stream && !state.mode) return;
-  if (modal.open || selector.open || (stream && opening && !rec)) return;
+  if (modal.open || picker.open || selector.open || (stream && opening && !rec)) return;
   if (!dirty && (!state.mode || t-last<30)) return;
   last=t;
   try { draw(t); } catch { if (stream) recover(); }
@@ -857,9 +863,44 @@ for (let m of [0, 1])
     if (m && !format()) notice("Video recording unsupported in this browser");
   };
 const label = $("#label");
-let down;
+function openCameras(){
+  if(rec||opening||picker.open||selector.open||modal.open)return;
+  const ids=presets(),list=$("#camera-list");
+  $("#picker-title").textContent=label.dataset.group;
+  list.replaceChildren();
+  for(const id of ids){
+    const holder=document.createElement("div"),button=document.createElement("button");
+    holder.className="housing"+(id===current()?" active":"");
+    decorateHousing(holder,id);
+    button.className="plate";
+    button.innerHTML="<small></small><b></b><em></em>";
+    fillPlate(button,id,ids);
+    button.setAttribute("aria-label",looks[id][1]);
+    button.setAttribute("aria-pressed",String(id===current()));
+    button.onclick=()=>{
+      if(rec||opening||!presets().includes(id))return;
+      picker.close();state.ids[state.mode]=id;sync();
+    };
+    holder.append(button);list.append(holder);
+  }
+  picker.showModal();
+  const active=list.querySelector(".active");
+  if(active){
+    active.firstChild.focus({preventScroll:true});
+    list.scrollTop=active.offsetTop-list.offsetTop+(active.offsetHeight-list.clientHeight)/2;
+  }
+}
+$("#picker-close").onclick=()=>picker.close();
+picker.onclick=e=>{
+  if(e.target!==picker)return;
+  const r=picker.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)picker.close();
+};
+picker.onclose=()=>{if(!picker.open)$("#camera-list").replaceChildren()};
+let down,ignoreClick=false;
 label.onpointerdown = (e) => {
   if (!e.isPrimary || e.button !== 0) return;
+  ignoreClick=false;
   down = {pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY,tap:true};
   label.setPointerCapture(e.pointerId);
 };
@@ -873,11 +914,12 @@ label.onpointerup = (e) => {
     dy = e.clientY - down.clientY;
   const tap=down.tap && Math.hypot(dx,dy)<=10;
   down = null;
-  if(tap)cycle(1);
-  else if (Math.abs(dx) >= 24 && Math.abs(dx)>1.5*Math.abs(dy)) cycle(dx<0?1:-1);
+  ignoreClick=!tap;
+  if (!tap && Math.abs(dx) >= 24 && Math.abs(dx)>1.5*Math.abs(dy)) cycle(dx<0?1:-1);
 };
 label.onclick = (e) => {
-  if (!e.detail && !e.pointerType) cycle(1);
+  if(!ignoreClick || !e.detail)openCameras();
+  ignoreClick=false;
 };
 function cycle(d) {
   if (rec) return;

@@ -21,14 +21,14 @@ On launch, RetroJelly moves its finished photos and videos from `DCIM/RetroJelly
 
 ## Find your camera
 
-- **Choose a category** to narrow the selection. Swipe across the viewfinder or tap the camera name to cycle through that group.
+- **Choose a category** to narrow the selection. Tap the camera name to see the labels in that category, or swipe the name or viewfinder to cycle. Favorites lists only the cameras you starred in the current mode.
 - **Tap the star** to save a favorite. The grid, level and crosshair stay on in Photo and Video, including while recording. Motion access is needed for the level. Guides stay out of saved media.
 - **Frame your shot.** The viewfinder follows the [selected camera’s aspect ratio](Camera-library.md#framing). Turn your phone sideways for wide shots.
 - **Try the same scene twice.** Each camera has its own color, contrast and texture. The iPhone preview uses a light tint for smoother framing. The full film effects are applied when you shoot.
 
 ## Shoot a half-frame pair
 
-Select **35mm compact** and cycle to the **Kodak EKTAR H35**. Take a photo and tap **Pair** in review. The next H35 shot completes the print. Start in portrait for side-by-side photos or landscape for stacked photos. Use **Review H35 frame 1** in the category menu to retrieve the first shot. On iPhone, save or finish the pair before closing or reloading the app.
+Select **Half-frame** for the **Kodak EKTAR H35**. Take a photo and tap **Pair** in review. The next H35 shot completes the print. Start in portrait for side-by-side photos or landscape for stacked photos. Use **Review H35 frame 1** in the category menu to retrieve the first shot. On iPhone, save or finish the pair before closing or reloading the app.
 
 ## Photo controls
 
