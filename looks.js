@@ -1,6 +1,6 @@
 const STYLES = [
   "Disposable",
-  "35mm color",
+  "35mm Film",
   "Instant",
   "35mm B&W",
   "Early digital",

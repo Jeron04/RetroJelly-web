@@ -130,7 +130,7 @@ function renderChoices() {
   }
   rail(
     "#groups",
-    [...(m ? [5, 6] : [0, 1, 7, 2, 3, 4]), -1],
+    [...(m ? [5, 6] : [0, 1, 3, 7, 2, 4]), -1],
     stars ? -1 : groupOf(active),
     (id) => (id === -1 ? "Favorites" : STYLES[id]),
     (id) => {
@@ -143,7 +143,7 @@ function renderChoices() {
   );
   const groupName=stars?"Favorites":STYLES[groupOf(active)];
   $("#category span").textContent=groupName;
-  $("#category span").dataset.short=stars?"Favorites":["Disposable","35mm","Instant","B&W","Digital","VHS / Hi8","MiniDV","Half"][groupOf(active)];
+  $("#category span").dataset.short=stars?"Favorites":["Disposable","35mm Film","Instant","B&W","Digital","VHS / Hi8","MiniDV","Half"][groupOf(active)];
   $("#category").setAttribute("aria-label","Category, "+groupName);
   $("#category").disabled=!!rec;
 
