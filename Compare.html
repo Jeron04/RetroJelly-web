@@ -13,8 +13,8 @@ a{color:#ffbd59}input{width:100%;accent-color:#ffb439;margin:12px 0}footer{font:
 </style><header><h1>RetroJelly</h1><small>FILM ENGINE 3.0 / PRINT TEST</small></header>
 <div class=tools><select id=model aria-label=Camera></select><label>Open photo<input type=file id=file accept="image/*" hidden></label><button id=next>Next frame</button><button id=zoom>2.5× detail</button></div>
 <div id=stage><canvas id=new></canvas><canvas id=old></canvas></div>
-<input type=range id=split min=0 max=100 aria-label="Comparison slider"><footer><span>← 4.2</span><span>4.3 →</span></footer>
-<p id=meta>Loading sample…</p><p>Drag across the photo to compare the same exposure. Try 2.5× detail to inspect the grain. Next frame renders another matched pair. Your photo stays on this device.</p><p><a href="./">Open RetroJelly</a></p><script>const STYLES = [
+<input type=range id=split min=0 max=100 aria-label="Comparison slider"><footer><span>← 4.3</span><span>4.4 →</span></footer>
+<p id=meta>Loading sample…</p><p>Drag to compare lens rendering. For new cameras the left side applies the earlier engine to the new profile. Try 2.5× detail to inspect the grain. Next frame renders another matched pair. Your photo stays on this device.</p><p><a href="./">Open RetroJelly</a></p><script>const STYLES = [
   "Disposable",
   "35mm compact",
   "Instant",
@@ -429,7 +429,201 @@ looks.push(
   ["Le Box", "Agfa Le Box", "Rich blue skies · warm neutrals", 540, 1.026, 0.99, 1.065, 10, 10, 2, 1.185, 16, 0.072, 0.58],
   ["Tele 100", "Fujifilm Quick Snap Tele 100", "Soft detail · muted greens", 540, 0.965, 1.028, 0.948, 16, 13, 18, 0.81, 19, 0.061, 1.07],
 );
+FILM_STYLE[37]=FILM_STYLE[38]=FILM_STYLE[39]=FILM_STYLE[40]=1;
+looks.push(["XA", "Olympus XA", "Quiet contrast · soft corners", 540, 1.012, 1.016, 0.992, 3, 4, 5, 1.012, 12, 0.066, 0.52], ["L35AF", "Nikon L35AF", "Crisp center · amber reds", 540, 1.058, 1.025, 0.986, 1, 2, 2, 1.065, 14, 0.044, 0.31], ["AF35M", "Canon AF35M", "Warm midtones · gentle bloom", 540, 1.045, 1.008, 0.961, 7, 5, 6, 1.04, 16, 0.051, 0.63], ["EKTAR H35", "Kodak EKTAR H35", "Half frame · pair two shots", 660, 1.061, 1.016, 0.943, 9, 7, 6, 1.08, 21, 0.092, 0.87]);
 const film = `precision highp float; varying highp vec2 uv; uniform sampler2D src;
+uniform vec3 gain,bias; uniform vec4 style,stock,lens; uniform vec2 grainSize,fit,viewPixels; uniform float grainNoise,digital,rawDetail,sensorNoise,nightLift; uniform mat4 st;
+float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
+vec3 sampleAt(vec2 p){return texture2D(src,(p-.5)*fit+.5).rgb;}
+uniform float flashFalloff;
+uniform vec3 printTrim;
+uniform vec4 densityCurve;
+uniform vec4 paper;
+// Work on the developed negative, before vignetting and grain. Both knees
+// join the linear portion with slope 1. The toe keeps a positive derivative
+// for negative RGB excursions as well as barely exposed neutrals.
+vec3 finishPrint(vec3 c){
+    if(stock.x==0.){
+        vec3 hi=max(c-.83,0.);
+        return min(c,.83)+hi*inversesqrt(1.+34.602*hi*hi);
+    }
+    float y=dot(c,vec3(.213,.715,.072));
+    float taper=paper.z*(1.-smoothstep(.035,.29,y))+paper.w*smoothstep(.70,1.,y);
+    c+=(vec3(y)-c)*taper;
+    float toe=max(1.,paper.x)/255.;
+    vec3 deficit=max(toe-c,0.);
+    c+=deficit*(deficit/(toe+deficit));
+    float white=paper.y/255.;
+    vec3 hi=max(c-white,0.);
+    vec3 scaled=hi/(1.-white);
+    return min(c,white)+hi*inversesqrt(1.+scaled*scaled);
+}
+uniform vec2 colorResponse;
+uniform vec3 grainFrame;
+// Two independent orientations avoid a visible square checker at high magnification.
+// Translation stays constant during preview and encoding, then changes per exposure.
+float fleck(vec2 site,float coarse){
+    vec2 a=mat2(.8,.6,-.6,.8)*site+grainFrame.xy;
+    vec2 b=mat2(.96,-.28,.28,.96)*site*.54+grainFrame.yx;
+    // Rebalance the two scales without moving grains as exposure changes.
+    return (.93-.15*coarse)*(hash(floor(a))-.5)+(.73+.16*coarse)*(hash(floor(b))-.5);
+}
+// A fine third layer interrupts large grain cells in enlarged prints.
+// Keep variance close to the two-layer viewfinder without adding camera reads.
+float printFleck(vec2 site,float coarse){
+    vec2 fine=mat2(.6,-.8,.8,.6)*site*2.67+grainFrame.xy;
+    return .948*fleck(site,coarse)+.38*(hash(floor(fine))-.5);
+}
+// Inverse radial mapping, anchored at the center and corners.
+// Broad, soft optics bow more than compact primes. No additional crop.
+vec2 opticalSite(vec2 p){
+    if(stock.x==0.)return p;
+    vec2 q=p*2.-1.;
+    float radius2=.5*dot(q,q);
+    float bend=clamp((lens.y-.30)*.036,0.,.038);
+    return p-(p-.5)*(bend*(1.-radius2));
+}
+float luminance(vec3 rgb){return dot(rgb,vec3(.213,.715,.072));}
+float brightSource(vec3 rgb){return smoothstep(.71,.99,luminance(rgb));}
+vec3 develop(vec2 site,float d,vec3 center,out float smoothArea){
+    float field=smoothstep(.04,1.95,d);
+    float radius=lens.x+lens.y*field;
+    vec2 dx=vec2(radius/grainSize.x,0.);
+    vec2 dy=vec2(0.,radius/grainSize.y);
+    vec3 left=sampleAt(site-dx),right=sampleAt(site+dx);
+    vec3 up=sampleAt(site+dy),down=sampleAt(site-dy);
+    vec3 surround=.25*(left+right+up+down);
+    float y=luminance(center);
+    float shadow=1.-smoothstep(.06,.48,y);
+    float diff=length(center-surround);
+    smoothArea=1.-smoothstep(.02,.14,diff);
+    float blur=min(.52,radius*.19+.09*field*lens.y);
+    // Bloom and edge softness increase off axis. Leave digital sampling alone.
+    if(stock.x>0.)blur+=field*min(.115,.085*lens.y)*(1.-.55*smoothArea);
+    vec3 c=mix(center,surround,blur*(1.-.70*rawDetail));
+    // First-order radial channel displacement, using the existing lens taps.
+    vec2 radial=site*2.-1.;
+    vec3 slope=(right-left)*radial.x+(up-down)*radial.y;
+    float fringe=field*lens.y;
+    if(stock.x>0.)fringe*=min(1.48,.84+.65*field)*(1.-.45*sensorNoise);
+    c+=slope*vec3(.064,0.,-.048)*fringe;
+    // Suppress sensor color noise independently from brightness detail.
+    vec3 delta=surround-center;
+    float dl=luminance(delta);
+    float lowContrast=1.-smoothstep(.018,.10,abs(dl));
+    float cleanup=sensorNoise*lowContrast*shadow;
+    c+=(delta-vec3(dl))*(.58*cleanup*(1.-smoothstep(.10,.28,diff)));
+    c+=vec3(dl*shadow*smoothArea*(.12+.20*sensorNoise));
+    float edge=smoothstep(.014+.025*sensorNoise,.065+.04*sensorNoise,abs(dl));
+    float gate=edge*smoothstep(.06,.25,y)*(1.-smoothstep(.70,.96,y));
+    // Suppress hard phone sharpening on fine edges, especially in noisy shadows.
+    if(stock.x>0.){
+        gate*=1.-.50*sensorNoise*shadow;
+        c+=vec3(clamp(dl,-.08,.08)*edge*(.065+.055*lens.x)*(1.-.65*rawDetail));
+    }
+    c-=vec3(clamp(dl,-.06,.06)*gate*(lens.z+.19*rawDetail)*(1.-.72*field));
+    if(rawDetail==0.){
+        float dark=1.-clamp(luminance(c),0.,1.);
+        float lift=nightLift;
+        if(stock.x>0.)lift*=mix(1.,smoothstep(.005,.19,y),.72*sensorNoise);
+        c*=1.+lift*dark*dark*dark;
+    }
+    float mono=luminance(c)+colorResponse.x*(c.r-c.b);
+    c=mix(vec3(mono),c,style.x)*gain+bias/255.;
+    // Fade toward both ends so the tint cannot crush black or color specular whites.
+    float weight=smoothstep(.18,.48,y)*(1.-smoothstep(.62,.94,y));
+    c+=weight*printTrim/255.;
+    float skin=smoothstep(.01,.10,center.r-center.g)*smoothstep(.0,.09,center.g-center.b)*(1.-smoothstep(.33,.72,center.r-center.b));
+    c=mix(c,center,(.14+colorResponse.y)*skin*min(style.x,1.));
+    if(stock.x==0.){
+        // Older small sensors resolve less color detail than luminance.
+        float coarseSensor=smoothstep(.42,.78,lens.x);
+        c+=(delta-vec3(dl))*(.09+.18*coarseSensor)*lowContrast;
+        // A steeper response near sensor saturation, before the common display shoulder.
+        c+=max(c-.73,0.)*(.10+.18*coarseSensor);
+    }else{
+        // Limit added orange in midtone skin under warm indoor light.
+        float protection=skin*weight*min(style.x,1.)*(.18+colorResponse.y);
+        vec3 colorShift=c-center;
+        c-=(colorShift-vec3(luminance(colorShift)))*protection;
+        float mid=clamp(luminance(c),0.,1.);
+        c+=vec3(stock.x*mid*(1.-mid)*(mid-.44))+vec3(-.35,1.,-.5)*stock.w*(1.-smoothstep(.03,.50,mid));
+        // Smooth print toe and shoulder. The stock colorShift fades at the endpoints.
+        float toe=1.-smoothstep(.07,.45,mid);
+        float shoulder=smoothstep(.55,.94,mid);
+        float tint=(toe*densityCurve.z+shoulder*densityCurve.w)*4.*mid*(1.-mid);
+        c+=(vec3(toe*densityCurve.x-shoulder*densityCurve.y)+vec3(.93,-.07,-1.07)*tint)/255.;
+        // Measure each light separately. A saturated red beside cyan is not a white light.
+        vec2 a=vec2(.894,.447)*lens.w/grainSize,b=vec2(-.447,.894)*lens.w/grainSize;
+        float nearLight=brightSource(left)+brightSource(right)+brightSource(up)+brightSource(down);
+        float farLight=brightSource(sampleAt(site+a))+brightSource(sampleAt(site-a))+brightSource(sampleAt(site+b))+brightSource(sampleAt(site-b));
+        // A neutral inner bloom and a red-biased outer halo. Only light
+        // spilling into darker neighbors contributes, never a uniform white field.
+        // Subtract the local source so even a luminous flat wall cannot light itself.
+        float local=4.*brightSource(center);
+        nearLight=max(0.,nearLight-local);
+        farLight=max(0.,farLight-local);
+        float spill=max(0.,.88-y)*stock.y;
+        vec3 glow=vec3(.35,.255,.19)*nearLight+vec3(.24,.074,.035)*farLight;
+        c+=glow*spill;
+        // Diffused light at a high-contrast boundary, weighted by lens scatter.
+        float veil=max(0.,luminance(surround)-y)*nearLight;
+        c+=vec3(1.,.93,.82)*(veil*stock.y*(.085+.055*lens.x));
+        // Keep corner shadows intact on night exposures, including RAW.
+        c*=1.-.055*sensorNoise*shadow*(1.-smoothstep(.04,.26,y));
+        // Restrained direct-flash approximation using field position and light level.
+        if(flashFalloff>0.){
+            float beam=1./(1.+(.14+.10*lens.y)*d);
+            float falloff=mix(1.,beam,.60+.32*toe);
+            c*=falloff*(1.+.075*(1.-smoothstep(.0,.68,d))*(1.-mid));
+        }
+    }
+    return c;
+}
+void main(){vec2 p=uv;vec2 q=p*2.-1.;float d=dot(q,q);
+float gn=stock.x>0.?grainNoise:sensorNoise;float textureWeight=stock.x>0.?1.-.62*smoothstep(.48,1.,gn):0.;
+float grainPitch=stock.x>0.?.60+.23*stock.z:stock.z;
+vec2 site=mix(opticalSite(uv),(floor(uv*grainSize)+.5)/grainSize,digital);vec3 center=sampleAt(site);if(digital>.5)center=mix(center,sampleAt(uv),.55);
+float smoothArea;vec3 c=develop(site,d,center,smoothArea);
+c=finishPrint(c);float l=dot(c,vec3(.25,.5,.25));
+vec2 siteGrain=p*grainSize*grainPitch;float n;float coarse=1.-smoothstep(.09,.57,l);
+if(stock.x>0.){
+if(viewPixels.x>0.){
+// Stable single grain sample for the preview. Match the lower display bandwidth.
+n=.58*fleck(siteGrain,coarse);
+}else n=printFleck(siteGrain,coarse);
+}else{vec2 cell=floor(siteGrain);n=hash(cell)-.5+.36*(hash(floor(cell*.5))-.5);}
+n*=.27+2.45*l*(1.-l);
+float amount=style.y*(.55-(stock.x>0.?.23:.45)*gn);
+float visible=mix(.18,1.,smoothstep(.075,.34,l));
+amount=mix(amount,clamp(style.y*.88,11.,17.5),textureWeight*visible);
+if(stock.x>0.)amount*=(1.+.13*coarse-.32*smoothstep(.60,.96,l))*grainFrame.z*(.42+.58*smoothArea);
+c*=1.-style.z*d*d;float shift=n*amount/255.;
+if(stock.x>0.){float room=max(0.,min(min(c.r,min(c.g,c.b)),1.-max(c.r,max(c.g,c.b))));
+shift=clamp(shift*(.68+.32*smoothstep(.045,.245,l)),-room,room);}
+c+=vec3(shift);if(style.x==0.)c=vec3(dot(c,vec3(.299,.587,.114)));gl_FragColor=vec4(c,1.);}`;
+const tape = `precision highp float;varying highp vec2 uv;uniform sampler2D src;uniform mat4 st;uniform float t,wear,format;uniform vec2 size,fit;
+float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
+vec3 readCam(vec2 p){return texture2D(src,(clamp(p,0.,1.)-.5)*fit+.5).rgb;}
+float y(vec3 c){return dot(c,vec3(.299,.587,.114));}
+void main(){vec2 p=uv;float line=floor(p.y*size.y);float jitter=hash(vec2(line,t))-.5;
+float edge=1.-smoothstep(0.,.014,p.y);float band=smoothstep(.985,1.,hash(vec2(floor(line*.33),t)));
+vec2 dx=vec2(1./size.x,0.);p+=dx*wear*(jitter*.85+.45*sin(t*.17+p.y*13.)+edge*10.*jitter+band*2.);
+dx*=.38+.62*wear;vec3 a=readCam(p);vec3 b=readCam(p-dx*1.25);vec3 c=readCam(p+dx*1.25);
+float l=y(a*.54+(b+c)*.23);vec3 colour=(a+b+c+readCam(p-dx*4.))*.25;l+=.5*l*pow(max(0.,1.-l),3.);
+float n=hash(floor(uv*size)+t*vec2(13.,7.))-.5;
+colour=mix(a,colour,min(1.,wear+.06));float lum=.025+.027*wear+l*(.96-.055*wear)+n*(.056+.032*l+.42*edge)*wear+jitter*.019*wear+band*.075*wear;
+vec3 v=vec3(lum)+(colour-y(colour))*(.98-.19*wear)+vec3(.013,.005,-.012)*l*wear;
+if(format>2.5&&format<4.5){v=mix(v,a,.65);if(format<3.5)v=v*vec3(1.,1.035,1.08)-.018;else v=v*vec3(1.06,1.,.92)+.012;}
+if(format>4.5&&format<5.5){float ir=sqrt(max(lum,0.))*1.08+n*.12;v=vec3(.19,.98,.39)*ir+vec3(.012,.05,.021);}
+else if(format>5.5&&format<6.5){v=(v-.5)*1.09+.5+vec3(-.025,.003,.048);v*=.967+.033*mod(line,2.);}
+else if(format>6.5){v=mix(a,v,.32)*vec3(1.12,1.01,.85)+vec3(.018,.012,.024)+.07*smoothstep(.67,1.,l);}
+gl_FragColor=vec4(v,1.);}`;
+// Lens calibration
+const colorTrim=[[-0.6854, -0.1671, 3.6871], [-1.1241, 0.2647, 0.6972], [3.3218, -0.5305, -4.5588], [-5.4051, 1.3636, 2.4484], [0.0, 0.0, 0.0], [-2.9403, 1.1571, -2.7927], [-2.9022, 0.914, -0.4905], [0.8083, -1.0968, 8.5009], [0.0, 0.0, 0.0], [4.7172, -2.1324, 7.2207], [6.1332, -0.436, -13.8137], [0.0, 0.0, 0.0], [-11.5981, 1.9334, 15.111], [-2.0307, 0.9192, -3.121], [-1.7614, 0.7089, -1.8288], [6.1252, -0.1551, -16.58], [7.3295, -2.0811, -1.017], [5.0904, -1.2825, -2.3235], [0.0, 0.0, 0.0], [-15.9314, 3.1279, 16.0686], [-1.1814, 0.8791, -5.2351], [0.0, 0.0, 0.0], [6.5539, -0.0616, -18.7767], [0.0, 0.0, 0.0], null, null, null, null, null, null, null, null, [2.6401, -0.8348, 0.4799], [10.819, -2.0862, -11.2891], [-3.6601, 1.6179, -5.2383], [-2.3871, 1.0301, -3.1671], [1.7592, -0.7972, 2.7123], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
+const optics=[[0.72, 1.05, 0.02, 3.2], [0.77, 1.15, 0.04, 2.7], [0.53, 0.54, 0.1, 2.3], [0.98, 0.76, 0.0, 3.7], [0.62, 0.18, 0.04, 0.0], [0.44, 0.42, 0.13, 2.1], [0.41, 0.36, 0.14, 1.9], [0.62, 0.68, 0.06, 2.6], [0.4, 0.52, 0.16, 2.0], [0.43, 0.45, 0.13, 1.9], [0.49, 0.27, 0.03, 0.0], [0.56, 0.39, 0.07, 2.5], [0.48, 0.26, 0.08, 0.0], [0.78, 0.82, 0.04, 3.1], [0.48, 0.55, 0.11, 2.6], [0.39, 0.43, 0.15, 1.9], [0.51, 0.55, 0.09, 2.3], [1.1, 0.92, 0.0, 4.1], [0.38, 0.34, 0.16, 1.8], [0.59, 0.65, 0.08, 2.4], [0.74, 0.91, 0.03, 3.2], [0.42, 0.23, 0.12, 0.0], [0.44, 0.21, 0.12, 0.0], [0.79, 0.48, 0.0, 0.0], null, null, null, null, null, null, null, null, [0.66, 1.25, 0.04, 3.4], [0.95, 1.28, 0.0, 4.2], [0.72, 1.08, 0.03, 3.1], [0.69, 1.02, 0.04, 2.8], [0.99, 0.89, 0.0, 3.3], [0.51, 0.91, 0.08, 2.6], [0.41, 0.46, 0.145, 2.1], [0.61, 0.71, 0.073, 2.9], [0.89, 1.18, 0.025, 3.6]];
+const emulsions=[[0.0, 0.0, 0.0, 0.0, 1.0, 1, 1.0, 0, 0, 0, 0, 0, 0, 0, 211.65, 0, 0], [3.64, 0.7, -3.36, 0.035, 1.0325, 1.03, 1.05, 0.2, 1.5, 2.2, 0.7, 0.0, 0.0, 12, 210, 0.1, 0.15], [1.96, 0.42, -0.7, -0.065, 0.9675, 0.91, 1.0875, 2.3, 4.0, -1.4, 0.8, 0.0, 0.15, 14, 203, 0.16, 0.23], [-2.52, 1.4, 1.68, 0.04375, 1.0234, 1.02, 0.95, -0.6, 1.2, -1.1, 0.4, 0.0, 0.03, 13, 207, 0.12, 0.16], [1.12, -1.12, 1.82, 0.07, 1.052, 0.76, 1.1625, -1.1, 0.8, 0.8, 0.1, 0.0, 0.03, 10, 211, 0.08, 0.18], [2.94, -0.42, -2.24, 0.0225, 1.0299, 1.09, 0.9, 0.0, 1.5, 0.5, 1.5, 0.0, 0.04, 11, 214, 0.1, 0.21], [0.0, 0.0, 0.0, -0.055, 1.0, 1.075, 0.875, 2.1, 2.9, 0, 0, 0.028, 0, 12, 216, 0, 0], [0.0, 0.0, 0.0, 0.08, 1.0, 1.055, 0.9375, -0.6, 1.1, 0, 0, 0.052, 0, 9, 220, 0, 0], [0.0, 0.0, 0.0, 0.015, 1.0, 0.8, 1.15, 0.0, 0, 0, 0, -0.015, 0, 8, 223, 0, 0], [2.94, 0.0, -1.68, -0.0325, 0.987, 1.015, 0.9375, 5, 7, 0.6, 1.4, 0, 0.025, 23, 191, 0.06, 0.11], [-2.24, 0.56, 2.38, 0.0275, 1.026, 0.985, 1.075, 4, 6, -0.8, -0.4, 0, 0.025, 21, 195, 0.06, 0.11], [1.12, -0.42, 1.26, -0.07, 0.9662, 0.96, 1.025, 6, 9, 0, 1.0, 0, 0.04, 25, 188, 0.08, 0.14], [2.52, 0.28, -1.54, 0.02875, 1.0156, 1.055, 0.9375, 0, 1, 1.5, 0.4, 0, 0.035, 11, 211, 0.09, 0.16], [-1.12, 0.28, 1.12, -0.0375, 0.9792, 0.935, 1.0625, 1.6, 3.5, 0.3, 1.1, 0, 0.055, 14, 204, 0.13, 0.2], [1.54, -0.84, 0.42, -0.0125, 1.0299, 1.01, 1.025, 0.6, 1, 1.1, -0.5, 0, 0.03, 12, 209, 0.11, 0.16], [-1.96, 0.98, 1.26, 0.03125, 1.0182, 1.045, 0.95, -0.4, 1.3, -1.5, 0.4, 0, 0.03, 11, 210, 0.12, 0.15], [1.68, 0.0, -0.84, -0.03875, 0.974, 0.94, 1.0625, 1.7, 3, -0.3, 1.1, 0, 0.05, 14, 205, 0.15, 0.2], [-0.56, -0.7, 1.54, 0.01, 1.026, 1.01, 1.025, 0.6, 1, -0.6, -0.8, 0, 0.025, 12, 212, 0.13, 0.17]], pools=[[12, 13, 14], [15, 16, 17], [3, 2, 4, 5], [9, 10, 11], [0], [2, 1, 4, 3], [2, 1, 4, 3], [5, 1, 3, 2], [6, 7, 8], [2, 1, 4, 3], [0], [6, 7, 8], [0], [5, 1, 3, 2], [5, 1, 3, 2], [3, 2, 4, 5], [3, 2, 4, 5], [9, 10, 11], [6, 7, 8], [2, 1, 4, 3], [3, 2, 4, 5], [0], [0], [0], null, null, null, null, null, null, null, null, [12, 13, 14], [15, 16, 17], [15, 16, 17], [12, 13, 14], [15, 16, 17], [2, 1, 4, 3], [2, 1, 4, 3], [5, 1, 3, 2], [1, 5, 4, 2]];
+const original = `precision highp float; varying highp vec2 uv; uniform sampler2D src;
 uniform vec3 gain,bias; uniform vec4 style,stock,lens; uniform vec2 grainSize,fit,viewPixels; uniform float grainNoise,digital,rawDetail,sensorNoise,nightLift; uniform mat4 st;
 float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 vec3 sampleAt(vec2 p){return texture2D(src,(p-.5)*fit+.5).rgb;}
@@ -574,143 +768,7 @@ c*=1.-style.z*d*d;float shift=n*amount/255.;
 if(stock.x>0.){float room=max(0.,min(min(c.r,min(c.g,c.b)),1.-max(c.r,max(c.g,c.b))));
 shift=clamp(shift*(.68+.32*smoothstep(.045,.245,l)),-room,room);}
 c+=vec3(shift);if(style.x==0.)c=vec3(dot(c,vec3(.299,.587,.114)));gl_FragColor=vec4(c,1.);}`;
-const tape = `precision highp float;varying highp vec2 uv;uniform sampler2D src;uniform mat4 st;uniform float t,wear,format;uniform vec2 size,fit;
-float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
-vec3 readCam(vec2 p){return texture2D(src,(clamp(p,0.,1.)-.5)*fit+.5).rgb;}
-float y(vec3 c){return dot(c,vec3(.299,.587,.114));}
-void main(){vec2 p=uv;float line=floor(p.y*size.y);float jitter=hash(vec2(line,t))-.5;
-float edge=1.-smoothstep(0.,.014,p.y);float band=smoothstep(.985,1.,hash(vec2(floor(line*.33),t)));
-vec2 dx=vec2(1./size.x,0.);p+=dx*wear*(jitter*.85+.45*sin(t*.17+p.y*13.)+edge*10.*jitter+band*2.);
-dx*=.38+.62*wear;vec3 a=readCam(p);vec3 b=readCam(p-dx*1.25);vec3 c=readCam(p+dx*1.25);
-float l=y(a*.54+(b+c)*.23);vec3 colour=(a+b+c+readCam(p-dx*4.))*.25;l+=.5*l*pow(max(0.,1.-l),3.);
-float n=hash(floor(uv*size)+t*vec2(13.,7.))-.5;
-colour=mix(a,colour,min(1.,wear+.06));float lum=.025+.027*wear+l*(.96-.055*wear)+n*(.056+.032*l+.42*edge)*wear+jitter*.019*wear+band*.075*wear;
-vec3 v=vec3(lum)+(colour-y(colour))*(.98-.19*wear)+vec3(.013,.005,-.012)*l*wear;
-if(format>2.5&&format<4.5){v=mix(v,a,.65);if(format<3.5)v=v*vec3(1.,1.035,1.08)-.018;else v=v*vec3(1.06,1.,.92)+.012;}
-if(format>4.5&&format<5.5){float ir=sqrt(max(lum,0.))*1.08+n*.12;v=vec3(.19,.98,.39)*ir+vec3(.012,.05,.021);}
-else if(format>5.5&&format<6.5){v=(v-.5)*1.09+.5+vec3(-.025,.003,.048);v*=.967+.033*mod(line,2.);}
-else if(format>6.5){v=mix(a,v,.32)*vec3(1.12,1.01,.85)+vec3(.018,.012,.024)+.07*smoothstep(.67,1.,l);}
-gl_FragColor=vec4(v,1.);}`;
-// Lens calibration
-const colorTrim=[[-0.6854, -0.1671, 3.6871], [-1.1241, 0.2647, 0.6972], [3.3218, -0.5305, -4.5588], [-5.4051, 1.3636, 2.4484], [0.0, 0.0, 0.0], [-2.9403, 1.1571, -2.7927], [-2.9022, 0.914, -0.4905], [0.8083, -1.0968, 8.5009], [0.0, 0.0, 0.0], [4.7172, -2.1324, 7.2207], [6.1332, -0.436, -13.8137], [0.0, 0.0, 0.0], [-11.5981, 1.9334, 15.111], [-2.0307, 0.9192, -3.121], [-1.7614, 0.7089, -1.8288], [6.1252, -0.1551, -16.58], [7.3295, -2.0811, -1.017], [5.0904, -1.2825, -2.3235], [0.0, 0.0, 0.0], [-15.9314, 3.1279, 16.0686], [-1.1814, 0.8791, -5.2351], [0.0, 0.0, 0.0], [6.5539, -0.0616, -18.7767], [0.0, 0.0, 0.0], null, null, null, null, null, null, null, null, [2.6401, -0.8348, 0.4799], [10.819, -2.0862, -11.2891], [-3.6601, 1.6179, -5.2383], [-2.3871, 1.0301, -3.1671], [1.7592, -0.7972, 2.7123]];
-const optics=[[0.72, 1.05, 0.02, 3.2], [0.77, 1.15, 0.04, 2.7], [0.53, 0.54, 0.1, 2.3], [0.98, 0.76, 0.0, 3.7], [0.62, 0.18, 0.04, 0.0], [0.44, 0.42, 0.13, 2.1], [0.41, 0.36, 0.14, 1.9], [0.62, 0.68, 0.06, 2.6], [0.4, 0.52, 0.16, 2.0], [0.43, 0.45, 0.13, 1.9], [0.49, 0.27, 0.03, 0.0], [0.56, 0.39, 0.07, 2.5], [0.48, 0.26, 0.08, 0.0], [0.78, 0.82, 0.04, 3.1], [0.48, 0.55, 0.11, 2.6], [0.39, 0.43, 0.15, 1.9], [0.51, 0.55, 0.09, 2.3], [1.1, 0.92, 0.0, 4.1], [0.38, 0.34, 0.16, 1.8], [0.59, 0.65, 0.08, 2.4], [0.74, 0.91, 0.03, 3.2], [0.42, 0.23, 0.12, 0.0], [0.44, 0.21, 0.12, 0.0], [0.79, 0.48, 0.0, 0.0], null, null, null, null, null, null, null, null, [0.66, 1.25, 0.04, 3.4], [0.95, 1.28, 0.0, 4.2], [0.72, 1.08, 0.03, 3.1], [0.69, 1.02, 0.04, 2.8], [0.99, 0.89, 0.0, 3.3]];
-const emulsions=[[0.0, 0.0, 0.0, 0.0, 1.0, 1, 1.0, 0, 0, 0, 0, 0, 0, 0, 211.65, 0, 0], [3.64, 0.7, -3.36, 0.035, 1.0325, 1.03, 1.05, 0.2, 1.5, 2.2, 0.7, 0.0, 0.0, 12, 210, 0.1, 0.15], [1.96, 0.42, -0.7, -0.065, 0.9675, 0.91, 1.0875, 2.3, 4.0, -1.4, 0.8, 0.0, 0.15, 14, 203, 0.16, 0.23], [-2.52, 1.4, 1.68, 0.04375, 1.0234, 1.02, 0.95, -0.6, 1.2, -1.1, 0.4, 0.0, 0.03, 13, 207, 0.12, 0.16], [1.12, -1.12, 1.82, 0.07, 1.052, 0.76, 1.1625, -1.1, 0.8, 0.8, 0.1, 0.0, 0.03, 10, 211, 0.08, 0.18], [2.94, -0.42, -2.24, 0.0225, 1.0299, 1.09, 0.9, 0.0, 1.5, 0.5, 1.5, 0.0, 0.04, 11, 214, 0.1, 0.21], [0.0, 0.0, 0.0, -0.055, 1.0, 1.075, 0.875, 2.1, 2.9, 0, 0, 0.028, 0, 12, 216, 0, 0], [0.0, 0.0, 0.0, 0.08, 1.0, 1.055, 0.9375, -0.6, 1.1, 0, 0, 0.052, 0, 9, 220, 0, 0], [0.0, 0.0, 0.0, 0.015, 1.0, 0.8, 1.15, 0.0, 0, 0, 0, -0.015, 0, 8, 223, 0, 0], [2.94, 0.0, -1.68, -0.0325, 0.987, 1.015, 0.9375, 5, 7, 0.6, 1.4, 0, 0.025, 23, 191, 0.06, 0.11], [-2.24, 0.56, 2.38, 0.0275, 1.026, 0.985, 1.075, 4, 6, -0.8, -0.4, 0, 0.025, 21, 195, 0.06, 0.11], [1.12, -0.42, 1.26, -0.07, 0.9662, 0.96, 1.025, 6, 9, 0, 1.0, 0, 0.04, 25, 188, 0.08, 0.14], [2.52, 0.28, -1.54, 0.02875, 1.0156, 1.055, 0.9375, 0, 1, 1.5, 0.4, 0, 0.035, 11, 211, 0.09, 0.16], [-1.12, 0.28, 1.12, -0.0375, 0.9792, 0.935, 1.0625, 1.6, 3.5, 0.3, 1.1, 0, 0.055, 14, 204, 0.13, 0.2], [1.54, -0.84, 0.42, -0.0125, 1.0299, 1.01, 1.025, 0.6, 1, 1.1, -0.5, 0, 0.03, 12, 209, 0.11, 0.16], [-1.96, 0.98, 1.26, 0.03125, 1.0182, 1.045, 0.95, -0.4, 1.3, -1.5, 0.4, 0, 0.03, 11, 210, 0.12, 0.15], [1.68, 0.0, -0.84, -0.03875, 0.974, 0.94, 1.0625, 1.7, 3, -0.3, 1.1, 0, 0.05, 14, 205, 0.15, 0.2], [-0.56, -0.7, 1.54, 0.01, 1.026, 1.01, 1.025, 0.6, 1, -0.6, -0.8, 0, 0.025, 12, 212, 0.13, 0.17]], pools=[[12, 13, 14], [15, 16, 17], [3, 2, 4, 5], [9, 10, 11], [0], [2, 1, 4, 3], [2, 1, 4, 3], [5, 1, 3, 2], [6, 7, 8], [2, 1, 4, 3], [0], [6, 7, 8], [0], [5, 1, 3, 2], [5, 1, 3, 2], [3, 2, 4, 5], [3, 2, 4, 5], [9, 10, 11], [6, 7, 8], [2, 1, 4, 3], [3, 2, 4, 5], [0], [0], [0], null, null, null, null, null, null, null, null, [12, 13, 14], [15, 16, 17], [15, 16, 17], [12, 13, 14], [15, 16, 17]];
-const original = `precision highp float; varying highp vec2 uv; uniform sampler2D src;
-uniform vec3 gain,bias; uniform vec4 style,stock,lens; uniform vec2 grainSize,fit,viewPixels; uniform float grainNoise,digital,rawDetail,sensorNoise,nightLift; uniform mat4 st;
-float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
-vec3 sampleAt(vec2 p){return texture2D(src,(p-.5)*fit+.5).rgb;}
-uniform float flashFalloff;
-uniform vec3 printTrim;
-uniform vec4 densityCurve;
-uniform vec2 colorResponse;
-uniform vec3 grainFrame;
-// Two independent orientations avoid a visible square checker at high magnification.
-// Translation stays constant during preview and encoding, then changes per exposure.
-float fleck(vec2 site,float coarse){
-    vec2 a=mat2(.8,.6,-.6,.8)*site+grainFrame.xy;
-    vec2 b=mat2(.96,-.28,.28,.96)*site*.54+grainFrame.yx;
-    // Rebalance the two scales without moving grains as exposure changes.
-    return (.93-.15*coarse)*(hash(floor(a))-.5)+(.73+.16*coarse)*(hash(floor(b))-.5);
-}
-float luminance(vec3 rgb){return dot(rgb,vec3(.213,.715,.072));}
-float brightSource(vec3 rgb){return smoothstep(.71,.99,luminance(rgb));}
-vec3 develop(vec2 site,float d,vec3 center,out float smoothArea){
-    float field=smoothstep(.04,1.95,d);
-    float radius=lens.x+lens.y*field;
-    vec2 dx=vec2(radius/grainSize.x,0.);
-    vec2 dy=vec2(0.,radius/grainSize.y);
-    vec3 left=sampleAt(site-dx),right=sampleAt(site+dx);
-    vec3 up=sampleAt(site+dy),down=sampleAt(site-dy);
-    vec3 surround=.25*(left+right+up+down);
-    float y=luminance(center);
-    float shadow=1.-smoothstep(.06,.48,y);
-    float diff=length(center-surround);
-    smoothArea=1.-smoothstep(.02,.14,diff);
-    float blur=min(.52,radius*.19+.09*field*lens.y);
-    vec3 c=mix(center,surround,blur*(1.-.70*rawDetail));
-    // First-order radial channel displacement, using the existing lens taps.
-    vec2 radial=site*2.-1.;
-    vec3 slope=(right-left)*radial.x+(up-down)*radial.y;
-    c+=slope*vec3(.064,0.,-.048)*field*lens.y;
-    // Suppress sensor color noise independently from brightness detail.
-    vec3 delta=surround-center;
-    float dl=luminance(delta);
-    float lowContrast=1.-smoothstep(.018,.10,abs(dl));
-    float cleanup=sensorNoise*lowContrast*shadow;
-    c+=(delta-vec3(dl))*(.58*cleanup*(1.-smoothstep(.10,.28,diff)));
-    c+=vec3(dl*shadow*smoothArea*(.12+.20*sensorNoise));
-    float edge=smoothstep(.014+.025*sensorNoise,.065+.04*sensorNoise,abs(dl));
-    float gate=edge*smoothstep(.06,.25,y)*(1.-smoothstep(.70,.96,y));
-    c-=vec3(clamp(dl,-.06,.06)*gate*(lens.z+.19*rawDetail)*(1.-.72*field));
-    if(rawDetail==0.){
-        float dark=1.-clamp(luminance(c),0.,1.);
-        c*=1.+nightLift*dark*dark*dark;
-    }
-    float mono=luminance(c)+colorResponse.x*(c.r-c.b);
-    c=mix(vec3(mono),c,style.x)*gain+bias/255.;
-    // Fade toward both ends so the tint cannot crush black or color specular whites.
-    float weight=smoothstep(.18,.48,y)*(1.-smoothstep(.62,.94,y));
-    c+=weight*printTrim/255.;
-    float skin=smoothstep(.01,.10,center.r-center.g)*smoothstep(.0,.09,center.g-center.b)*(1.-smoothstep(.33,.72,center.r-center.b));
-    c=mix(c,center,(.14+colorResponse.y)*skin*min(style.x,1.));
-    if(stock.x==0.){
-        // Older small sensors resolve less color detail than luminance.
-        float coarseSensor=smoothstep(.42,.78,lens.x);
-        c+=(delta-vec3(dl))*(.09+.18*coarseSensor)*lowContrast;
-        // A steeper response near sensor saturation, before the common display shoulder.
-        c+=max(c-.73,0.)*(.10+.18*coarseSensor);
-    }else{
-        // Limit added orange in midtone skin under warm indoor light.
-        float protection=skin*weight*min(style.x,1.)*(.18+colorResponse.y);
-        vec3 colorShift=c-center;
-        c-=(colorShift-vec3(luminance(colorShift)))*protection;
-        float mid=clamp(luminance(c),0.,1.);
-        c+=vec3(stock.x*mid*(1.-mid)*(mid-.44))+vec3(-.35,1.,-.5)*stock.w*(1.-smoothstep(.03,.50,mid));
-        // Smooth print toe and shoulder. The stock colorShift fades at the endpoints.
-        float toe=1.-smoothstep(.07,.45,mid);
-        float shoulder=smoothstep(.55,.94,mid);
-        float tint=(toe*densityCurve.z+shoulder*densityCurve.w)*4.*mid*(1.-mid);
-        c+=(vec3(toe*densityCurve.x-shoulder*densityCurve.y)+vec3(.93,-.07,-1.07)*tint)/255.;
-        // Measure each light separately. A saturated red beside cyan is not a white light.
-        vec2 a=vec2(.894,.447)*lens.w/grainSize,b=vec2(-.447,.894)*lens.w/grainSize;
-        float nearLight=brightSource(left)+brightSource(right)+brightSource(up)+brightSource(down);
-        float farLight=brightSource(sampleAt(site+a))+brightSource(sampleAt(site-a))+brightSource(sampleAt(site+b))+brightSource(sampleAt(site-b));
-        // A neutral inner bloom and a red-biased outer halo. Only light
-        // spilling into darker neighbors contributes, never a uniform white field.
-        float spill=max(0.,.88-y)*stock.y;
-        vec3 glow=vec3(.35,.255,.19)*nearLight+vec3(.24,.074,.035)*farLight;
-        c+=glow*spill;
-        // Restrained direct-flash approximation using field position and light level.
-        if(flashFalloff>0.){
-            float edgeLoss=smoothstep(.15,1.65,d);
-            c*=1.+.065*(1.-edgeLoss)*(1.-mid)-edgeLoss*(.075+.09*toe);
-        }
-    }
-    return c;
-}
-void main(){vec2 p=uv;vec2 q=p*2.-1.;float d=dot(q,q);
-float gn=stock.x>0.?grainNoise:sensorNoise;float textureWeight=stock.x>0.?1.-.62*smoothstep(.48,1.,gn):0.;
-float grainPitch=stock.x>0.?.60+.23*stock.z:stock.z;
-vec2 site=mix(uv,(floor(uv*grainSize)+.5)/grainSize,digital);vec3 center=sampleAt(site);if(digital>.5)center=mix(center,sampleAt(uv),.55);
-float smoothArea;vec3 c=develop(site,d,center,smoothArea);
-vec3 hi=max(c-.83,0.);c=min(c,.83)+hi*inversesqrt(1.+34.602*hi*hi);float l=dot(c,vec3(.25,.5,.25));
-vec2 siteGrain=p*grainSize*grainPitch;float n;float coarse=1.-smoothstep(.09,.57,l);
-if(stock.x>0.){
-if(viewPixels.x>0.){
-// Stable single grain sample for the preview. Match the lower display bandwidth.
-n=.58*fleck(siteGrain,coarse);
-}else n=fleck(siteGrain,coarse);
-}else{vec2 cell=floor(siteGrain);n=hash(cell)-.5+.36*(hash(floor(cell*.5))-.5);}
-n*=.27+2.45*l*(1.-l);
-float amount=style.y*(.55-(stock.x>0.?.23:.45)*gn);
-float visible=mix(.18,1.,smoothstep(.075,.34,l));
-amount=mix(amount,clamp(style.y*.88,11.,17.5),textureWeight*visible);
-if(stock.x>0.)amount*=(1.+.13*coarse-.32*smoothstep(.60,.96,l))*grainFrame.z*(.42+.58*smoothArea);
-c*=1.-style.z*d*d;float shift=n*amount/255.;
-if(stock.x>0.){float room=max(0.,min(min(c.r,min(c.g,c.b)),1.-max(c.r,max(c.g,c.b))));
-shift=clamp(shift*(.68+.32*smoothstep(.045,.245,l)),-room,room);}
-c+=vec3(shift);if(style.x==0.)c=vec3(dot(c,vec3(.299,.587,.114)));gl_FragColor=vec4(c,1.);}`;
-const oldProfiles=[[0.0, 0.0, 0.0, 0.0, 1.0, 1, 1.0, 0, 0, 0, 0, 0, 0], [3.64, 0.7, -3.36, 0.035, 1.0325, 1.03, 1.05, 0.2, 1.5, 2.2, 0.7, 0.0, 0.0], [1.96, 0.42, -0.7, -0.065, 0.9675, 0.91, 1.0875, 2.3, 4.0, -1.4, 0.8, 0.0, 0.15], [-2.52, 1.4, 1.68, 0.04375, 1.0234, 1.02, 0.95, -0.6, 1.2, -1.1, 0.4, 0.0, 0.03], [1.12, -1.12, 1.82, 0.07, 1.052, 0.76, 1.1625, -1.1, 0.8, 0.8, 0.1, 0.0, 0.03], [2.94, -0.42, -2.24, 0.0225, 1.0299, 1.09, 0.9, 0.0, 1.5, 0.5, 1.5, 0.0, 0.04], [0.0, 0.0, 0.0, -0.055, 1.0, 1.075, 0.875, 2.1, 2.9, 0, 0, 0.028, 0], [0.0, 0.0, 0.0, 0.08, 1.0, 1.055, 0.9375, -0.6, 1.1, 0, 0, 0.052, 0], [0.0, 0.0, 0.0, 0.015, 1.0, 0.8, 1.15, 0.0, 0, 0, 0, -0.015, 0], [2.94, 0.0, -1.68, -0.0325, 0.987, 1.015, 0.9375, 5, 7, 0.6, 1.4, 0, 0.025], [-2.24, 0.56, 2.38, 0.0275, 1.026, 0.985, 1.075, 4, 6, -0.8, -0.4, 0, 0.025], [1.12, -0.42, 1.26, -0.07, 0.9662, 0.96, 1.025, 6, 9, 0, 1.0, 0, 0.04], [2.52, 0.28, -1.54, 0.02875, 1.0156, 1.055, 0.9375, 0, 1, 1.5, 0.4, 0, 0.035], [-1.12, 0.28, 1.12, -0.0375, 0.9792, 0.935, 1.0625, 1.6, 3.5, 0.3, 1.1, 0, 0.055], [1.54, -0.84, 0.42, -0.0125, 1.0299, 1.01, 1.025, 0.6, 1, 1.1, -0.5, 0, 0.03], [-1.96, 0.98, 1.26, 0.03125, 1.0182, 1.045, 0.95, -0.4, 1.3, -1.5, 0.4, 0, 0.03], [1.68, 0.0, -0.84, -0.03875, 0.974, 0.94, 1.0625, 1.7, 3, -0.3, 1.1, 0, 0.05], [-0.56, -0.7, 1.54, 0.01, 1.026, 1.01, 1.025, 0.6, 1, -0.6, -0.8, 0, 0.025]];
+const oldProfiles=[[0.0, 0.0, 0.0, 0.0, 1.0, 1, 1.0, 0, 0, 0, 0, 0, 0, 0, 211.65, 0, 0], [3.64, 0.7, -3.36, 0.035, 1.0325, 1.03, 1.05, 0.2, 1.5, 2.2, 0.7, 0.0, 0.0, 12, 210, 0.1, 0.15], [1.96, 0.42, -0.7, -0.065, 0.9675, 0.91, 1.0875, 2.3, 4.0, -1.4, 0.8, 0.0, 0.15, 14, 203, 0.16, 0.23], [-2.52, 1.4, 1.68, 0.04375, 1.0234, 1.02, 0.95, -0.6, 1.2, -1.1, 0.4, 0.0, 0.03, 13, 207, 0.12, 0.16], [1.12, -1.12, 1.82, 0.07, 1.052, 0.76, 1.1625, -1.1, 0.8, 0.8, 0.1, 0.0, 0.03, 10, 211, 0.08, 0.18], [2.94, -0.42, -2.24, 0.0225, 1.0299, 1.09, 0.9, 0.0, 1.5, 0.5, 1.5, 0.0, 0.04, 11, 214, 0.1, 0.21], [0.0, 0.0, 0.0, -0.055, 1.0, 1.075, 0.875, 2.1, 2.9, 0, 0, 0.028, 0, 12, 216, 0, 0], [0.0, 0.0, 0.0, 0.08, 1.0, 1.055, 0.9375, -0.6, 1.1, 0, 0, 0.052, 0, 9, 220, 0, 0], [0.0, 0.0, 0.0, 0.015, 1.0, 0.8, 1.15, 0.0, 0, 0, 0, -0.015, 0, 8, 223, 0, 0], [2.94, 0.0, -1.68, -0.0325, 0.987, 1.015, 0.9375, 5, 7, 0.6, 1.4, 0, 0.025, 23, 191, 0.06, 0.11], [-2.24, 0.56, 2.38, 0.0275, 1.026, 0.985, 1.075, 4, 6, -0.8, -0.4, 0, 0.025, 21, 195, 0.06, 0.11], [1.12, -0.42, 1.26, -0.07, 0.9662, 0.96, 1.025, 6, 9, 0, 1.0, 0, 0.04, 25, 188, 0.08, 0.14], [2.52, 0.28, -1.54, 0.02875, 1.0156, 1.055, 0.9375, 0, 1, 1.5, 0.4, 0, 0.035, 11, 211, 0.09, 0.16], [-1.12, 0.28, 1.12, -0.0375, 0.9792, 0.935, 1.0625, 1.6, 3.5, 0.3, 1.1, 0, 0.055, 14, 204, 0.13, 0.2], [1.54, -0.84, 0.42, -0.0125, 1.0299, 1.01, 1.025, 0.6, 1, 1.1, -0.5, 0, 0.03, 12, 209, 0.11, 0.16], [-1.96, 0.98, 1.26, 0.03125, 1.0182, 1.045, 0.95, -0.4, 1.3, -1.5, 0.4, 0, 0.03, 11, 210, 0.12, 0.15], [1.68, 0.0, -0.84, -0.03875, 0.974, 0.94, 1.0625, 1.7, 3, -0.3, 1.1, 0, 0.05, 14, 205, 0.15, 0.2], [-0.56, -0.7, 1.54, 0.01, 1.026, 1.01, 1.025, 0.6, 1, -0.6, -0.8, 0, 0.025, 12, 212, 0.13, 0.17]];
 
 const $=s=>document.querySelector(s),canvas=document.createElement('canvas'),sample=new Image();
 let stream,rec,front=false,zoom=1,prev=0,dirty=true,noise=0;
@@ -769,6 +827,8 @@ const meter = document
   .getContext("2d", { willReadFrequently: true });
 meter.canvas.width = meter.canvas.height = 16;
 const stocks = {
+  37:[.32,.038,2.31,.002],38:[.41,.034,2.47,-.002],
+  39:[.34,.06,2.19,0],40:[.46,.078,1.68,.008],
   32: [0.39, 0.064, 2.37, 0.002],
   33: [0.51, 0.105, 1.94, 0.025],
   34: [0.62, 0.092, 1.64, -0.006],
@@ -892,7 +952,7 @@ function draw(now = performance.now(), full = false) {
     set("grainFrame",phase&255,phase>>8,em[5]);
     set("printTrim",...colorTrim[i].map((value,k)=>f(value)+f(em[k])));
     set("lens",...optics[i]);
-    set("flashFalloff",stream && category(i)===0 && $("#flash").classList.contains("on") ? 1 : 0);
+    set("flashFalloff",stream && category(i)!==4 && $("#flash").classList.contains("on") ? 1 : 0);
     set("viewPixels",...(full||!stream?[0,0]:[w,h]));
     set("gain", ...r.slice(0, 3));
     set("bias", ...r.slice(3, 6));
@@ -1005,20 +1065,24 @@ function legacy(now = performance.now(), full = false) {
       noise+=(target-noise)*weight;
       prev = now;
     }
-    let lift = 0.4 * Math.max(0, Math.min(...r.slice(3, 6)));
+    // Match Android float operands before multiplying. One ULP of pitch
+    // can shift an entire grain when its sample lies on a cell boundary.
+    const f=Math.fround;
+    const lift = f(f(.4) * Math.max(0, Math.min(...r.slice(3, 6))));
     for (let k = 0; k < 3; k++) {
-      r[k] += lift / 155;
-      r[k + 3] = r[k + 3] < 0 ? r[k + 3] * 0.78 : r[k + 3] - lift;
+      r[k] = f(r[k]) + f(lift / 155);
+      r[k + 3] = r[k + 3] < 0 ? r[k + 3] * f(.78) : r[k + 3] - lift;
     }
     const em=oldProfiles[state.frameStock?.[i]??0];
     const base=category(i)===4 ? [0,0,pitch<540?1:2.4,0] : stocks[i]||[.33,.042,2.36,0];
-    set("stock",base[0]+em[3],base[1],base[2]*em[6],base[3]);
-    r[6]*=em[4];
+    set("stock",f(base[0])+f(em[3]),base[1],f(base[2])*f(em[6]),base[3]);
+    r[6]=f(r[6])*f(em[4]);
     const phase=state.framePhase?.[i]??0;
     set("densityCurve",...em.slice(7,11));
+    set("paper",em[13],em[14],em[15],em[16]);
     set("colorResponse",em[11],em[12]);
     set("grainFrame",phase&255,phase>>8,em[5]);
-    set("printTrim",...colorTrim[i].map((value,k)=>value+em[k]));
+    set("printTrim",...colorTrim[i].map((value,k)=>f(value)+f(em[k])));
     set("lens",...optics[i]);
     set("flashFalloff",stream && category(i)===0 && $("#flash").classList.contains("on") ? 1 : 0);
     set("viewPixels",...(full||!stream?[0,0]:[w,h]));

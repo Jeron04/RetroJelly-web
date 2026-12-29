@@ -1,8 +1,14 @@
 # RetroJelly film study
 
-[Compare Film Engine 3.0 with the previous release](https://jeron04.github.io/RetroJelly-web/Compare.html)
+[Compare 4.3 and 4.4 lens rendering](https://jeron04.github.io/RetroJelly-web/Compare.html)
 
 Drag across the same exposure to see the difference. For a useful test, open a photo with red fabric, neon signs or a bright window against a dark room. Try the Contax T2 first, then the Ricoh GR1 and Polaroid OneStep. Use **2.5× detail** to inspect grain. The comparison runs locally in your browser and does not upload your photo.
+
+## What changed in 4.4
+
+Profiles vary the amount of radial distortion and the softening toward the edges of the lens. Flash illumination falls away from the center, and in very low light the renderer limits how much it lifts the deepest shadows. These are visual simulations. Actual flash power, focus distance and depth of field depend on the device.
+
+The XA, L35AF, AF35M and EKTAR H35 are new interpretations. The original thumbnail study below did not cover those four cameras. The comparison slider applies both renderers to the same profile, including the new ones.
 
 ## What changed in 4.3
 

@@ -2,7 +2,7 @@
 
 ### [📷 Open Camera](https://jeron04.github.io/RetroJelly-web/)  ·  [Download for Android](https://jeron04.github.io/RetroJelly-web/android.html)  ·  [Quick guide](https://jeron04.github.io/RetroJelly-web/about.html)
 
-Shoot photos and video with the look of classic film cameras, early digital compacts and tape camcorders. Swipe through **29 still cameras and 8 camcorders** to see each style in the live viewfinder.
+Shoot photos and video with the look of classic film cameras, early digital compacts and tape camcorders. Swipe through **33 still cameras and 8 camcorders** to see each style in the live viewfinder.
 
 <p align="center">
   <a href="https://jeron04.github.io/RetroJelly-web/"><img src="images/kodak.jpg" width="29%" alt="Open Camera · Kodak FunSaver"></a>
@@ -26,13 +26,17 @@ On launch, RetroJelly moves its finished photos and videos from `DCIM/RetroJelly
 - **Frame your shot.** The viewfinder follows the [selected camera’s aspect ratio](Camera-library.md#framing). Turn your phone sideways for wide shots.
 - **Try the same scene twice.** Each camera has its own color, contrast and texture. The iPhone preview uses a light tint for smoother framing. The full film effects are applied when you shoot.
 
+## Shoot a half-frame pair
+
+Select **35mm compact** and cycle to the **Kodak EKTAR H35**. Take a photo and tap **Pair** in review. The next H35 shot completes the print. Start in portrait for side-by-side photos or landscape for stacked photos. Use **Review H35 frame 1** in the category menu to retrieve the first shot. On iPhone, save or finish the pair before closing or reloading the app.
+
 ## Photo controls
 
 Open the category menu in Photo mode for [date stamp](Date-study.md), shutter sound and supported haptics. Date stamp reads **Unavailable** on unsupported cameras and keeps your preference for supported ones. Review the finished image and save or discard it.
 
 ## Behind the look
 
-[Compare Film Engine 3.0 with the previous version](https://jeron04.github.io/RetroJelly-web/Compare.html). Drag across the photograph to see how shadow detail, bright lights and grain change. Open your own photo to try it locally in your browser.
+[Compare the 4.3 and 4.4 lens effects](https://jeron04.github.io/RetroJelly-web/Compare.html). Drag across the photograph to see how shadow detail, bright lights and grain change. Open your own photo to try it locally in your browser.
 
 The simulations draw on manufacturer data sheets, 221 film references and 290 camera samples. [Explore the film study](Film-study.md) for measurements and sources.
 

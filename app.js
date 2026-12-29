@@ -53,6 +53,8 @@ function advanceFrame(id){
   try{localStorage.retro=JSON.stringify(state)}catch{}
   dirty=true;
 }
+const HALF=40;
+let firstHalf=null;
 const current = () => state.ids[state.mode],
   category = (i) => (isVideo(i) ? TAPE_STYLE[i - 24] : (FILM_STYLE[i] ?? 0)),
   favorite = (i) => state.stars.includes(i);
@@ -162,13 +164,14 @@ function renderChoices() {
   };
 }
 // Keep the original IDs so saved favorites and video presets remain valid.
-// Image area only. Web photo IDs 32–36 correspond to Android 24–28.
+// Image area only. Web photo IDs 32–40 correspond to Android 24–32.
 function cameraRatio(id){
   if(isVideo(id))return 4/3;
   switch(id){
     case 3:return 37/36; // 600 integral film
     case 17:return 23/17; // Captiva 500
     case 23:return 493/373;
+    case 40:return 4/3; // 24 × 18 mm
     case 32:return 3; // FunSaver Panoramic
     default:return category(id)===4 ? 4/3 : 3/2;
   }
@@ -408,6 +411,7 @@ function sync() {
   $("#label em").textContent = [presets().indexOf(i) + 1, presets().length]
     .map((n) => String(n).padStart(2, "0"))
     .join(" / ");
+  if(i===HALF && firstHalf)$("#label em").textContent="2 / 2";
   $("#photo").className = m ? "" : "on";
   $("#video").className = m ? "on" : "";
   $("#mic").hidden = !m;
@@ -475,6 +479,8 @@ const meter = document
   .getContext("2d", { willReadFrequently: true });
 meter.canvas.width = meter.canvas.height = 16;
 const stocks = {
+  37:[.32,.038,2.31,.002],38:[.41,.034,2.47,-.002],
+  39:[.34,.06,2.19,0],40:[.46,.078,1.68,.008],
   32: [0.39, 0.064, 2.37, 0.002],
   33: [0.51, 0.105, 1.94, 0.025],
   34: [0.62, 0.092, 1.64, -0.006],
@@ -598,7 +604,7 @@ function draw(now = performance.now(), full = false) {
     set("grainFrame",phase&255,phase>>8,em[5]);
     set("printTrim",...colorTrim[i].map((value,k)=>f(value)+f(em[k])));
     set("lens",...optics[i]);
-    set("flashFalloff",stream && category(i)===0 && $("#flash").classList.contains("on") ? 1 : 0);
+    set("flashFalloff",stream && category(i)!==4 && $("#flash").classList.contains("on") ? 1 : 0);
     set("viewPixels",...(full||!stream?[0,0]:[w,h]));
     set("gain", ...r.slice(0, 3));
     set("bias", ...r.slice(3, 6));
@@ -908,6 +914,35 @@ modal.onclose = () => {
   modal.replaceChildren();
   dirty = true;
 };
+// Join only developed images. Fit mixed orientations without trimming either one.
+async function halfPrint(first,second){
+  const images=[],strip=document.createElement("canvas");
+  try{
+    for(const blob of [first,second]){
+      const im=new Image();images.push(im);
+      im.src=URL.createObjectURL(blob);
+      await im.decode();
+    }
+    const across=images[0].naturalWidth<images[0].naturalHeight;
+    const size=Math.min(1536,...images.map(im=>Math.max(im.naturalWidth,im.naturalHeight)));
+    const side=Math.round(size*.75),gap=Math.max(2,Math.round(size/256));
+    const w=across?side:size,h=across?size:side;
+    strip.width=across?w*2+gap:w;strip.height=across?h:h*2+gap;
+    const ctx=strip.getContext("2d",{alpha:false});
+    ctx.fillStyle="#141210";ctx.fillRect(0,0,strip.width,strip.height);
+    images.forEach((im,k)=>{
+      const scale=Math.min(w/im.naturalWidth,h/im.naturalHeight);
+      const iw=im.naturalWidth*scale,ih=im.naturalHeight*scale;
+      ctx.drawImage(im,(across?k*(w+gap):0)+(w-iw)/2,(across?0:k*(h+gap))+(h-ih)/2,iw,ih);
+    });
+    const jpeg=await new Promise(resolve=>strip.toBlob(resolve,"image/jpeg",.97));
+    if(!jpeg)throw Error("Pair encoding failed");
+    return jpeg;
+  }finally{
+    strip.width=strip.height=1;
+    images.forEach(im=>URL.revokeObjectURL(im.src));
+  }
+}
 function review(s) {
   const { blob, preset, id } = s,
     v = isVideo(preset),
@@ -921,7 +956,7 @@ function review(s) {
     }
   }
   show(
-    looks[preset][0],
+    s.paired?"H35 · Pair":looks[preset][0],
     (v
       ? '<video playsinline controls class="print"></video>'
       : '<img class="print reveal">') +
@@ -933,6 +968,16 @@ function review(s) {
   $("#del").onclick = remove;
   const save = $("#save"),
     hint = $("#saveHint");
+  if(preset===HALF && !s.paired && !firstHalf){
+    const pair=document.createElement("button");
+    pair.textContent="Pair";
+    pair.onclick=()=>{
+      firstHalf=blob;
+      modal.close();sync();
+      notice("Frame 1 held in this session. Shoot another H35 photo.");
+    };
+    save.before(pair);
+  }
   const payload = { files: [file] };
   function fallback() {
     save.textContent = v ? "Open video" : "Open photo";
@@ -980,14 +1025,23 @@ $("#shoot").onclick = async () => {
       feedback(preset);
       const output=state.date&&dateBacks[preset]?datePrint(canvas,preset,new Date(id)):canvas;
       output.toBlob(
-      (blob) => {
+      async (blob) => {
         opening = false;
         if (blob) {
           // The review now owns the JPEG. Release the large staging canvas.
           copy.canvas.width=1;
           copy.canvas.height=1;
           advanceFrame(preset);
-          review({ id, preset, blob });
+          let paired=false;
+          if(preset===HALF && firstHalf){
+            opening=true;
+            try{
+              blob=await halfPrint(firstHalf,blob);
+              firstHalf=null;paired=true;sync();
+            }catch{notice("Pair failed. Save this shot separately. Frame 1 is still held.")}
+            finally{opening=false}
+          }
+          review({ id, preset, blob, paired });
         }
         else notice("Photo capture failed");
       },

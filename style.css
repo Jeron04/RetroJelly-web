@@ -1167,3 +1167,9 @@ section {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   content:"Unavailable";width:auto;font-size:10px;letter-spacing:0;text-transform:none;opacity:.85
 }
 #stamp {mix-blend-mode:screen}
+#selector #photo-options #held-frame:after{content:"OPEN";width:auto}
+:root[data-camera-id="37"] #label{border-left:4px solid #c54337;border-radius:18px 5px 5px 18px}
+:root[data-camera-id="38"] #label{border-left:4px solid #ae352b}
+:root[data-camera-id="39"] #label{border-bottom:2px solid #dc6146}
+:root[data-camera-id="40"] #label{background:#c8b996;color:#291f14;border-left:5px solid #a53321}
+:root[data-camera-id="40"] #label b{font:700 clamp(10px,3.4vw,16px) Arial,sans-serif;white-space:nowrap}

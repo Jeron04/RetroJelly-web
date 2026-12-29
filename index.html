@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
-<meta name="description" content="Shoot photos and video with 37 camera styles inspired by classic film cameras, digital compacts and tape camcorders. Available on iPhone and Android.">
+<meta name="description" content="Shoot photos and video with 41 camera styles inspired by classic film cameras, digital compacts and tape camcorders. Available on iPhone and Android.">
 <meta property="og:title" content="RetroJelly · Cameras for iPhone and Android">
-<meta property="og:description" content="Shoot photos and video with 37 camera styles inspired by classic film cameras, digital compacts and tape camcorders. Available on iPhone and Android.">
+<meta property="og:description" content="Shoot photos and video with 41 camera styles inspired by classic film cameras, digital compacts and tape camcorders. Available on iPhone and Android.">
 <meta property="og:image" content="https://jeron04.github.io/RetroJelly-web/images/retro.jpg">
 <meta property="og:image:alt" content="RetroJelly with FunSaver, Contax T2 and QuickSnap viewfinders">
 <meta name="twitter:card" content="summary_large_image">
@@ -28,7 +28,7 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=431"
+    href="style.css?v=440"
   />
   <body>
     <main>
@@ -80,6 +80,7 @@
     <dialog id="selector" aria-label="Camera category">
       <div id="groups" role="group" aria-label="Categories"></div>
       <div id="photo-options">
+        <button id="held-frame" hidden>Review H35 frame 1</button>
         <button id="set-date">Date stamp</button>
         <button id="set-sound">Shutter sound</button>
         <button id="set-touch">Haptics</button>
@@ -88,7 +89,7 @@
     <output hidden></output>
     <script>
       if (!androidDevice) {
-        for (const src of ["looks.js?v=431","marks.js?v=431","bodies.js?v=431", "extras.js?v=431","app.js?v=431"]) {
+        for (const src of ["looks.js?v=440","marks.js?v=440","bodies.js?v=440", "extras.js?v=440","app.js?v=440"]) {
           const script = document.createElement("script");
           script.async = false;
           script.src = src;

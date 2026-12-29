@@ -45,6 +45,10 @@ Video uses the standard 4:3 display shape for VHS-C, VHS, Hi8 and DV, including 
 | Fuji QuickSnap Flash 800 | 3:2 | High-speed film and flash | Bright center · dark corners | [10 samples](https://www.lomography.com/cameras/3320244-fuji-quicksnap-flash-800) |
 | Agfa Le Box | 3:2 | Single-use daylight camera | Rich blue skies · warm neutrals | [10 samples](https://www.lomography.com/cameras/3315736-agfa-le-box) |
 | Fujifilm Quick Snap Tele 100 | 3:2 | Fixed telephoto | Soft detail · muted greens | [10 samples](https://www.lomography.com/cameras/3355722-fujifilm-quick-snap-tele-100) |
+| Olympus XA | 3:2 | 35 mm f/2.8 | Quiet contrast and soft corners | Interpretive profile |
+| Nikon L35AF | 3:2 | 35 mm f/2.8 | Crisp center and amber reds | Interpretive profile |
+| Canon AF35M | 3:2 | 38 mm f/2.8 | Warm midtones and gentle bloom | Interpretive profile |
+| Kodak EKTAR H35 | 4:3 | 22 mm f/9.5, 24 × 18 mm half-frame | Soft edges and coarse grain, optional two-frame print | Interpretive profile |
 
 ## Camcorders
 
