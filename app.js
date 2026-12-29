@@ -315,34 +315,26 @@ function trackStability(event){
   quietSince ||= performance.now();
   crosshair.classList.toggle("steady",performance.now()-quietSince>=120);
 }
-state.grid ??= true;
-state.level ??= true;
-let motionTimer, needsMotion = !!window.DeviceMotionEvent?.requestPermission;
-async function enableLevel() {
-  try {
-    if (!window.DeviceMotionEvent || (needsMotion &&
-        await DeviceMotionEvent.requestPermission()!=="granted")) throw Error();
-    needsMotion=false;
-    state.level=true;
+let needsMotion = !!window.DeviceMotionEvent?.requestPermission;
+async function enableLevel(){
+  if(!needsMotion)return;
+  needsMotion=false;
+  try{
+    if(await DeviceMotionEvent.requestPermission()!=="granted")throw Error();
     watchLevel();
-    saveOptions();
-  } catch {
-    needsMotion=true;
-    notice("Allow motion access to use Level.");
-    refreshToolbar();
-  }
+  }catch{notice("Motion access is needed for the level.")}
 }
+// A returning Home Screen session may already have a running camera.
+viewfinder.addEventListener("click",()=>{if(stream)enableLevel()});
 let lastTilt=-Infinity;
 function readTilt(event) {
   const now=performance.now();
   if(now-lastTilt<32)return;
   lastTilt=now;
-  if(!state.mode && state.crosshair)trackStability(event);
-  if(!state.level)return;
+  trackStability(event);
   const {x,y} = event.accelerationIncludingGravity || {};
   if (!Number.isFinite(x) || !Number.isFinite(y)) return;
-  if (needsMotion) {needsMotion=false;refreshToolbar()}
-  clearTimeout(motionTimer);
+  needsMotion=false;
   horizon.hidden = Math.hypot(x,y)<3;
   const tilt = (Math.atan2(-x,y)*180/Math.PI + 225)%90 - 45;
   horizon.style.setProperty("--tilt",(Math.abs(tilt)<=1?0:Math.round(tilt*2)/2)+"deg");
@@ -351,35 +343,15 @@ function readTilt(event) {
 function watchLevel() {
   resetCue();
   window.removeEventListener("devicemotion",readTilt);
-  clearTimeout(motionTimer);
   horizon.hidden = true;
-  if ((!state.level && (!state.crosshair || state.mode || needsMotion)) || document.hidden) return;
+  if(document.hidden)return;
   window.addEventListener("devicemotion",readTilt);
-  if (!state.level) return;
-  motionTimer = setTimeout(()=>{
-    needsMotion=true;
-    window.removeEventListener("devicemotion",readTilt);
-    refreshToolbar();
-  },4000);
 }
 document.addEventListener("visibilitychange",watchLevel);
 function saveOptions() {
   localStorage.retro = JSON.stringify(state);
   dirty=true;
-  $("#guides").classList.toggle("thirds",!!state.grid);
-  refreshToolbar();
 }
-function refreshToolbar() {
-  // The grid and level overlay the finder and never enter the media canvas.
-  $("#opt-grid").setAttribute("aria-pressed",state.grid);
-  $("#opt-level").setAttribute("aria-pressed",state.level&&!needsMotion);
-}
-$("#opt-grid").onclick=()=>{state.grid=!state.grid;saveOptions()};
-$("#opt-level").onclick=()=>{
-  if (!state.level || needsMotion) return enableLevel();
-  state.level=false;
-  watchLevel();saveOptions();
-};
 function layoutFinder() {
   const finder = $("#finder"),
     w = $("section").clientWidth - (document.documentElement.classList.contains("pocket") && matchMedia("(orientation:portrait)").matches ? 48 : 0),
@@ -391,7 +363,6 @@ function layoutFinder() {
   overlay.style.width = finder.style.width;
   overlay.style.height = finder.style.height;
   overlay.classList.toggle("video",!!state.mode);
-  overlay.classList.toggle("thirds",!!state.grid);
   // Let Safari composite the video directly. No frame copies until the shutter.
   const live = !!stream && !state.mode;
   finder.classList.toggle("live",live);
@@ -406,7 +377,6 @@ function layoutFinder() {
 }
 function sync() {
   photoOptions();
-  refreshToolbar();
   watchLevel();
   bodyFinish();
   layoutFinder();
@@ -777,7 +747,7 @@ async function start() {
   }
 }
 $("#start").onclick = () => {
-  if (state.level && needsMotion && window.DeviceMotionEvent?.requestPermission) enableLevel();
+  enableLevel();
   start();
 };
 // Never trigger a permission prompt on load or automatic recovery.

@@ -91,7 +91,7 @@ const dateBacks = {
 // Optional still-camera controls. No audio session until the user enables it.
 function photoOptions(){
   $("#photo-options").hidden=!!state.mode;
-  for(const name of ["crosshair","date","sound","touch"]){
+  for(const name of ["date","sound","touch"]){
     const key=$("#set-"+name);
     key.hidden=name==="touch" && !navigator.vibrate;
     key.disabled=name==="date" && !dateBacks[current()];
@@ -103,7 +103,6 @@ function photoOptions(){
     key.removeAttribute("aria-label");
     key.setAttribute("aria-pressed",!!state[name]);
   }
-  $("#crosshair").hidden=!!state.mode || !state.crosshair;
   const id=current(), marks=$("#finder-marks");
   marks.dataset.kind=["simple","focus","print","range","ccd"][category(id)]||"";
   marks.style.setProperty("--margin",(4+(id%3)*.65)+"%");
@@ -142,13 +141,12 @@ function initPhotoOptions(){
   window.addEventListener("resize",refreshDate);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshDate()});
   delete state.marks;
-  state.crosshair??=true;
+  delete state.crosshair;delete state.grid;delete state.level;
   state.touch??=true;
-  for(const name of ["crosshair","date","sound","touch"]){
+  for(const name of ["date","sound","touch"]){
     $("#set-"+name).onclick=()=>{
       state[name]=!state[name];
       saveOptions();photoOptions();positionSelector();
-      if(name==="crosshair")watchLevel();
       if(name==="sound" && state.sound)feedback(current());
     };
   }

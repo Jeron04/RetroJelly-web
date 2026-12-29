@@ -10,7 +10,7 @@ See [calibration notes](References.md) for the gallery sample counts and [film s
 
 The [OneStep](https://support.polaroid.com/hc/en-us/articles/115012363647-What-are-the-dimensions-of-Polaroid-photos) uses the 3.108 × 3.024 inch photo area, excluding the paper border. The [JoyCam](https://camera-wiki.org/wiki/Polaroid_JoyCam) uses a 2⅞ × 2⅛ inch image. The [DC20](https://www.manualslib.com/manual/348633/Kodak-Dc20.html) follows its high-resolution 493 × 373 mode. The ratios describe framing, and saved pixel counts depend on the device.
 
-Video uses the standard 4:3 display shape for VHS-C, VHS, Hi8 and DV, including formats stored with non-square pixels. Turn the phone to shoot vertically. Grid and Level are viewfinder guides only.
+Video uses the standard 4:3 display shape for VHS-C, VHS, Hi8 and DV, including formats stored with non-square pixels. Turn the phone to shoot vertically. The grid, level and crosshair are viewfinder guides only.
 
 ## Still cameras
 

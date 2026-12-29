@@ -28,21 +28,19 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=426"
+    href="style.css?v=427"
   />
   <body>
     <main>
       <section>
         <div id="toolbar" role="group" aria-label="Camera controls">
           <button id="flash" aria-label="Flash" aria-pressed="false" hidden>Flash</button>
-          <button id="opt-grid" aria-label="Grid"><svg viewBox="0 0 24 24"><path d="M8 2V22M16 2V22M2 8H22M2 16H22"/></svg>Grid</button>
-          <button id="opt-level" aria-label="Level"><svg viewBox="0 0 24 24"><path d="M2 12H6M18 12H22M8 8L16 16M12 3V5M12 19V21"/></svg>Level</button>
         </div>
         <div id="finder">
           <video id="cam" autoplay muted playsinline aria-hidden="true"></video>
         </div>
         <canvas></canvas>
-        <div id="guides" aria-hidden="true"><span id="finder-marks"></span><img id="stamp" alt="" hidden><i id="horizon" hidden></i><i id="crosshair" aria-hidden="true"></i></div>
+        <div id="guides" class="thirds" aria-hidden="true"><span id="finder-marks"></span><img id="stamp" alt="" hidden><i id="horizon" hidden></i><i id="crosshair" aria-hidden="true"></i></div>
         <div id="gate">
           <button id="start">Open camera</button
           ><small id="hint">Allow camera access to start</small>
@@ -82,7 +80,6 @@
     <dialog id="selector" aria-label="Camera category">
       <div id="groups" role="group" aria-label="Categories"></div>
       <div id="photo-options">
-        <button id="set-crosshair">Crosshair</button>
         <button id="set-date">Date stamp</button>
         <button id="set-sound">Shutter sound</button>
         <button id="set-touch">Haptics</button>
@@ -91,7 +88,7 @@
     <output hidden></output>
     <script>
       if (!androidDevice) {
-        for (const src of ["looks.js?v=426","marks.js?v=426","bodies.js?v=426", "extras.js?v=426","app.js?v=426"]) {
+        for (const src of ["looks.js?v=427","marks.js?v=427","bodies.js?v=427", "extras.js?v=427","app.js?v=427"]) {
           const script = document.createElement("script");
           script.async = false;
           script.src = src;

@@ -20,13 +20,13 @@ Shoot photos and video with the look of classic film cameras, early digital comp
 ## Find your camera
 
 - **Choose a category** to narrow the selection. Swipe across the viewfinder or tap the camera name to cycle through that group.
-- **Tap the star** to save a favorite. Grid and Level work in Photo and Video, including while recording. They stay out of saved media.
+- **Tap the star** to save a favorite. The grid, level and crosshair stay on in Photo and Video, including while recording. Motion access is needed for the level. Guides stay out of saved media.
 - **Frame your shot.** The viewfinder follows the [selected camera’s aspect ratio](Camera-library.md#framing). Turn your phone sideways for wide shots.
 - **Try the same scene twice.** Each camera has its own color, contrast and texture. The iPhone preview uses a light tint for smoother framing. The full film effects are applied when you shoot.
 
 ## Photo controls
 
-Open the category menu in Photo mode for crosshair, [date stamp](Date-study.md), shutter sound and supported haptics. Grid controls both thirds and finder marks. Date stamp reads **Unavailable** on unsupported cameras and keeps your preference for supported ones. Review the finished image and save or discard it.
+Open the category menu in Photo mode for [date stamp](Date-study.md), shutter sound and supported haptics. Date stamp reads **Unavailable** on unsupported cameras and keeps your preference for supported ones. Review the finished image and save or discard it.
 
 ## Behind the look
 
