@@ -103,7 +103,7 @@ function photoOptions(){
     key.removeAttribute("aria-label");
     key.setAttribute("aria-pressed",!!state[name]);
   }
-  $("#crosshair").hidden=!state.crosshair;
+  $("#crosshair").hidden=!!state.mode || !state.crosshair;
   const id=current(), marks=$("#finder-marks");
   marks.dataset.kind=["simple","focus","print","range","ccd"][category(id)]||"";
   marks.style.setProperty("--margin",(4+(id%3)*.65)+"%");

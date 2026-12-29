@@ -1,6 +1,6 @@
 # Disposable camera references
 
-The five profiles in Android 3.3.15 and iPhone v15 interpret these public sample galleries. No reference images ship with the app. All presets keep standard framing and the user’s zoom setting. Color, softness, falloff and grain are visual estimates. They depend on film, processing, scanner and lighting as well as the lens.
+The five profiles in Android 3.3.15 and iPhone v15 interpret these public sample galleries. No reference images ship with the app. Standard disposables use 3:2. The FunSaver Panoramic uses an estimated 3:1 crop. Zoom stays at the chosen setting. Color, softness, falloff and grain are visual estimates. They depend on film, processing, scanner and lighting as well as the lens.
 
 | Reference | Treatment |
 | --- | --- |

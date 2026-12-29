@@ -1148,7 +1148,7 @@ section {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 
 /* Keep the rangefinder and focus brackets centered even with a date imprint. */
 #finder-marks {display:none;position:absolute;color:#fffb;pointer-events:none}
-.thirds #finder-marks {display:block;inset:var(--margin);filter:drop-shadow(0 1px 1px #0007)}
+.thirds:not(.video) #finder-marks {display:block;inset:var(--margin);filter:drop-shadow(0 1px 1px #0007)}
 #finder-marks:is([data-kind=simple],[data-kind=print],[data-kind=ccd]) {
  --line:linear-gradient(currentColor,currentColor);
  --arm:min(12px,6vw);

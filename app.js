@@ -162,8 +162,19 @@ function renderChoices() {
   };
 }
 // Keep the original IDs so saved favorites and video presets remain valid.
+// Image area only. Web photo IDs 32–36 correspond to Android 24–28.
+function cameraRatio(id){
+  if(isVideo(id))return 4/3;
+  switch(id){
+    case 3:return 37/36; // 600 integral film
+    case 17:return 23/17; // Captiva 500
+    case 23:return 493/373;
+    case 32:return 3; // FunSaver Panoramic
+    default:return category(id)===4 ? 4/3 : 3/2;
+  }
+}
 function photoRatio() {
-  const ratio = 4 / 3;
+  const ratio = cameraRatio(current());
   return matchMedia("(orientation: landscape)").matches ? ratio : 1 / ratio;
 }
 for (const key of document.querySelectorAll("#pad button")) {
@@ -326,7 +337,7 @@ function readTilt(event) {
   const now=performance.now();
   if(now-lastTilt<32)return;
   lastTilt=now;
-  if(state.crosshair)trackStability(event);
+  if(!state.mode && state.crosshair)trackStability(event);
   if(!state.level)return;
   const {x,y} = event.accelerationIncludingGravity || {};
   if (!Number.isFinite(x) || !Number.isFinite(y)) return;
@@ -342,7 +353,7 @@ function watchLevel() {
   window.removeEventListener("devicemotion",readTilt);
   clearTimeout(motionTimer);
   horizon.hidden = true;
-  if ((!state.level && (!state.crosshair || needsMotion)) || state.mode || document.hidden) return;
+  if ((!state.level && (!state.crosshair || state.mode || needsMotion)) || document.hidden) return;
   window.addEventListener("devicemotion",readTilt);
   if (!state.level) return;
   motionTimer = setTimeout(()=>{
@@ -359,7 +370,7 @@ function saveOptions() {
   refreshToolbar();
 }
 function refreshToolbar() {
-  for(const id of ["opt-grid","opt-level"]) $("#"+id).hidden=!!state.mode;
+  // The grid and level overlay the finder and never enter the media canvas.
   $("#opt-grid").setAttribute("aria-pressed",state.grid);
   $("#opt-level").setAttribute("aria-pressed",state.level&&!needsMotion);
 }
@@ -373,15 +384,13 @@ function layoutFinder() {
   const finder = $("#finder"),
     w = $("section").clientWidth - (document.documentElement.classList.contains("pocket") && matchMedia("(orientation:portrait)").matches ? 48 : 0),
     h = $("section").clientHeight - (document.documentElement.classList.contains("pocket") && matchMedia("(orientation:portrait)").matches ? 86 : 0);
-  const a = state.mode
-    ? w / h
-    : photoRatio();
+  const a = rec ? canvas.width/canvas.height : photoRatio();
   finder.style.width = Math.min(w, h * a) + "px";
   finder.style.height = Math.min(h, w / a) + "px";
   const overlay = $("#guides");
   overlay.style.width = finder.style.width;
   overlay.style.height = finder.style.height;
-  overlay.hidden = !!state.mode;
+  overlay.classList.toggle("video",!!state.mode);
   overlay.classList.toggle("thirds",!!state.grid);
   // Let Safari composite the video directly. No frame copies until the shutter.
   const live = !!stream && !state.mode;
@@ -521,13 +530,11 @@ function draw(now = performance.now(), full = false) {
     p = programs[m];
   const a = rec
       ? canvas.width / canvas.height
-      : m
-        ? canvas.clientWidth / canvas.clientHeight
-        : photoRatio(),
+      : photoRatio(),
     ratio = (a * H) / W,
     x = Math.min(1, ratio) / zoom,
     y = Math.min(1, 1 / ratio) / zoom;
-  const unit = m ? 2 : a > 1 ? 6 : 8;
+  const unit = m ? (a>1?6:8) : (a===1.5?2:a===2/3?3:1);
   const h =
       unit *
       Math.max(
@@ -540,7 +547,7 @@ function draw(now = performance.now(), full = false) {
           ) / unit,
         ),
       ),
-    w = 2 * Math.round((h * a) / 2);
+    w = Math.min(W,Math.round(h * a));
   if (!rec && (canvas.width !== w || canvas.height !== h)) {
     canvas.width = w;
     canvas.height = h;
@@ -770,7 +777,7 @@ async function start() {
   }
 }
 $("#start").onclick = () => {
-  if (state.level && !state.mode && needsMotion && window.DeviceMotionEvent?.requestPermission) enableLevel();
+  if (state.level && needsMotion && window.DeviceMotionEvent?.requestPermission) enableLevel();
   start();
 };
 // Never trigger a permission prompt on load or automatic recovery.
