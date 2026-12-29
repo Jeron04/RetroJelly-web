@@ -105,8 +105,6 @@ function photoOptions(){
   }
   const id=current(), marks=$("#finder-marks");
   marks.dataset.kind=["simple","focus","print","range","ccd"][category(id)]||"";
-  marks.style.setProperty("--margin",(4+(id%3)*.65)+"%");
-  marks.classList.toggle("dated",!!state.date && !!dateBacks[id]);
   refreshDate();
 }
 function feedback(id){

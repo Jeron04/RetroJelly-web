@@ -1146,27 +1146,23 @@ section {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
  :root.pocket #label em{font-size:10px;letter-spacing:0}
 }
 
-/* Keep the rangefinder and focus brackets centered even with a date imprint. */
-#finder-marks {display:none;position:absolute;color:#fffb;pointer-events:none}
-.thirds:not(.video) #finder-marks {display:block;inset:var(--margin);filter:drop-shadow(0 1px 1px #0007)}
-#finder-marks:is([data-kind=simple],[data-kind=print],[data-kind=ccd]) {
- --line:linear-gradient(currentColor,currentColor);
- --arm:min(12px,6vw);
- background:var(--line) left top,var(--line) left top,var(--line) right top,var(--line) right top,
- var(--line) left bottom,var(--line) left bottom,var(--line) right bottom,var(--line) right bottom;
- background-repeat:no-repeat;
- background-size:var(--arm) 1px,1px var(--arm)
+/* Size the four corners from the actual image bounds, independent of the date. */
+#finder-marks {
+ display:none;position:absolute;inset:0;margin:auto;pointer-events:none;
+ width:min(26%,96px);height:min(26%,68px);color:#fffc;
+ filter:drop-shadow(0 1px 1px #0009);
 }
-#finder-marks[data-kind=print] {inset:7%;border:1px solid #fff4}
-#finder-marks.dated:is([data-kind=print],[data-kind=simple],[data-kind=ccd]) {bottom:11%}
-#finder-marks[data-kind=ccd]::after {content:"AF";position:absolute;left:5px;top:2px;font:10px sans-serif}
-#finder-marks[data-kind=range] {inset:45% 39%;border:1px solid #ffedaa99}
-#finder-marks[data-kind=focus] {inset:42% 36%}
-#finder-marks[data-kind=focus]::before,#finder-marks[data-kind=focus]::after {
- content:"";position:absolute;top:0;bottom:0;width:12px;border:1px solid currentColor
+.thirds:not(.video) #finder-marks {display:block}
+.thirds:not(.video) #horizon::after {inset:0;margin:auto;width:min(72%,var(--level-span,100%))}
+#finder-marks[data-kind=range] {color:#ffedaa}
+#finder-marks i {
+ position:absolute;width:min(18%,8px);height:min(22%,8px);
+ box-sizing:border-box;border:solid currentColor;border-width:0;
 }
-#finder-marks[data-kind=focus]::before {left:0;border-right:0}
-#finder-marks[data-kind=focus]::after {right:0;border-left:0}
+#finder-marks i:nth-child(1){top:0;left:0;border-width:1.5px 0 0 1.5px}
+#finder-marks i:nth-child(2){top:0;right:0;border-width:1.5px 1.5px 0 0}
+#finder-marks i:nth-child(3){bottom:0;left:0;border-width:0 0 1.5px 1.5px}
+#finder-marks i:nth-child(4){bottom:0;right:0;border-width:0 1.5px 1.5px 0}
 #selector #photo-options #set-date:disabled::after {
   content:"Unavailable";width:auto;font-size:10px;letter-spacing:0;text-transform:none;opacity:.85
 }

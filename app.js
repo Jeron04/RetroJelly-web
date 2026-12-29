@@ -363,6 +363,11 @@ function layoutFinder() {
   overlay.style.width = finder.style.width;
   overlay.style.height = finder.style.height;
   overlay.classList.toggle("video",!!state.mode);
+  // Keep the rotating arm inside the nearest bracket tip at every angle.
+  const bx=Math.min(48,.13*Math.min(w,h*a)), by=Math.min(34,.13*Math.min(h,w/a));
+  const clearance=Math.min(Math.hypot(bx-Math.min(.36*bx,8),by),
+                           Math.hypot(bx,by-Math.min(.44*by,8)))-3;
+  overlay.style.setProperty("--level-span",2*Math.max(19,clearance)+"px");
   // Let Safari composite the video directly. No frame copies until the shutter.
   const live = !!stream && !state.mode;
   finder.classList.toggle("live",live);

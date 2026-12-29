@@ -28,7 +28,7 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=430"
+    href="style.css?v=431"
   />
   <body>
     <main>
@@ -40,7 +40,7 @@
           <video id="cam" autoplay muted playsinline aria-hidden="true"></video>
         </div>
         <canvas></canvas>
-        <div id="guides" class="thirds" aria-hidden="true"><span id="finder-marks"></span><img id="stamp" alt="" hidden><i id="horizon" hidden></i><i id="crosshair" aria-hidden="true"></i></div>
+        <div id="guides" class="thirds" aria-hidden="true"><span id="finder-marks"><i></i><i></i><i></i><i></i></span><img id="stamp" alt="" hidden><i id="horizon" hidden></i><i id="crosshair" aria-hidden="true"></i></div>
         <div id="gate">
           <button id="start">Open camera</button
           ><small id="hint">Allow camera access to start</small>
@@ -88,7 +88,7 @@
     <output hidden></output>
     <script>
       if (!androidDevice) {
-        for (const src of ["looks.js?v=430","marks.js?v=430","bodies.js?v=430", "extras.js?v=430","app.js?v=430"]) {
+        for (const src of ["looks.js?v=431","marks.js?v=431","bodies.js?v=431", "extras.js?v=431","app.js?v=431"]) {
           const script = document.createElement("script");
           script.async = false;
           script.src = src;
