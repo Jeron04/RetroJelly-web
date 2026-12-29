@@ -25,7 +25,7 @@ Shoot photos and video with the look of classic film cameras, early digital comp
 
 ## Photo controls
 
-Open the category menu in Photo mode for crosshair, date stamp, shutter sound and supported haptics. Grid controls both thirds and finder marks. Only the date stamp appears on the saved photo. Review the finished image and save or discard it.
+Open the category menu in Photo mode for crosshair, [date stamp on supported models](Date-study.md), shutter sound and supported haptics. Grid controls both thirds and finder marks. Only the date stamp appears on the saved photo. Review the finished image and save or discard it.
 
 ## Behind the look
 

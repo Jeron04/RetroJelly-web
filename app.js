@@ -992,7 +992,7 @@ $("#shoot").onclick = async () => {
     setTimeout(()=>finder.classList.remove("expose"),180);
     try{
       feedback(preset);
-      const output=state.date?datePrint(canvas,preset,new Date(id)):canvas;
+      const output=state.date&&dateBacks[preset]?datePrint(canvas,preset,new Date(id)):canvas;
       output.toBlob(
       (blob) => {
         opening = false;
