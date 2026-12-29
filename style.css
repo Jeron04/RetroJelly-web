@@ -1145,3 +1145,25 @@ section {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
  :root.pocket #label:before{max-width:46%;font-size:clamp(10px,3vw,15px)}
  :root.pocket #label em{font-size:10px;letter-spacing:0}
 }
+
+/* Keep the rangefinder and focus brackets centered even with a date imprint. */
+#finder-marks {display:none;position:absolute;color:#fffb;pointer-events:none}
+.thirds #finder-marks {display:block;inset:var(--margin);filter:drop-shadow(0 1px 1px #0007)}
+#finder-marks:is([data-kind=simple],[data-kind=print],[data-kind=ccd]) {
+ --line:linear-gradient(currentColor,currentColor);
+ --arm:min(12px,6vw);
+ background:var(--line) left top,var(--line) left top,var(--line) right top,var(--line) right top,
+ var(--line) left bottom,var(--line) left bottom,var(--line) right bottom,var(--line) right bottom;
+ background-repeat:no-repeat;
+ background-size:var(--arm) 1px,1px var(--arm)
+}
+#finder-marks[data-kind=print] {inset:7%;border:1px solid #fff4}
+#finder-marks.dated:is([data-kind=print],[data-kind=simple],[data-kind=ccd]) {bottom:11%}
+#finder-marks[data-kind=ccd]::after {content:"AF";position:absolute;left:5px;top:2px;font:10px sans-serif}
+#finder-marks[data-kind=range] {inset:45% 39%;border:1px solid #ffedaa99}
+#finder-marks[data-kind=focus] {inset:42% 36%}
+#finder-marks[data-kind=focus]::before,#finder-marks[data-kind=focus]::after {
+ content:"";position:absolute;top:0;bottom:0;width:12px;border:1px solid currentColor
+}
+#finder-marks[data-kind=focus]::before {left:0;border-right:0}
+#finder-marks[data-kind=focus]::after {right:0;border-left:0}

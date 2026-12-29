@@ -25,7 +25,7 @@ Shoot photos and video with the look of classic film cameras, early digital comp
 
 ## Photo controls
 
-On iPhone, open the category menu in Photo mode. On Android, hold the shutter or a top control. Both offer a date stamp and shutter sound. Android also has optional finder marks. Only the date stamp appears on the saved photo.
+Open the category menu in Photo mode for crosshair, date stamp, shutter sound and supported haptics. Grid controls both thirds and finder marks. Only the date stamp appears on the saved photo. Review the finished image and save or discard it.
 
 ## Behind the look
 

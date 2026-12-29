@@ -326,7 +326,8 @@ function readTilt(event) {
   const now=performance.now();
   if(now-lastTilt<32)return;
   lastTilt=now;
-  trackStability(event);
+  if(state.crosshair)trackStability(event);
+  if(!state.level)return;
   const {x,y} = event.accelerationIncludingGravity || {};
   if (!Number.isFinite(x) || !Number.isFinite(y)) return;
   if (needsMotion) {needsMotion=false;refreshToolbar()}
@@ -341,8 +342,9 @@ function watchLevel() {
   window.removeEventListener("devicemotion",readTilt);
   clearTimeout(motionTimer);
   horizon.hidden = true;
-  if (!state.level || state.mode || document.hidden) return;
+  if ((!state.level && (!state.crosshair || needsMotion)) || state.mode || document.hidden) return;
   window.addEventListener("devicemotion",readTilt);
+  if (!state.level) return;
   motionTimer = setTimeout(()=>{
     needsMotion=true;
     window.removeEventListener("devicemotion",readTilt);
