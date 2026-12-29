@@ -17,6 +17,8 @@ Shoot photos and video with the look of classic film cameras, early digital comp
 
 **Android 10 or later** · [Download the Android APK](https://jeron04.github.io/RetroJelly-web/android.html) and open it to install. The Android app has its own roll for reviewing shots. Android phones visiting the camera link go straight to the download page.
 
+On launch, RetroJelly moves its finished photos and videos from `DCIM/RetroJelly` to `Pictures/RetroJelly`, where it also saves new captures. Android 10 uses `Movies/RetroJelly` for videos. In Google Photos, check **Collections → On this device → RetroJelly** and turn on **Back up** if desired.
+
 ## Find your camera
 
 - **Choose a category** to narrow the selection. Swipe across the viewfinder or tap the camera name to cycle through that group.
