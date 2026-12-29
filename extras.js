@@ -28,7 +28,7 @@ const dateBacks = {
   290,
   0.05,
   0.057,
-  "ff823b",
+  "e0e0e0",
   true
  ],
  "11": [
@@ -36,14 +36,14 @@ const dateBacks = {
   302,
   0.053,
   0.06,
-  "ff9037",
+  "dadada",
   false
  ],
  "13": [
   "MDY",
-  258,
-  0.11,
-  0.061,
+  135,
+  0.125,
+  0.06,
   "ff7838",
   true
  ],
@@ -68,14 +68,14 @@ const dateBacks = {
   276,
   0.055,
   0.06,
-  "ff7631",
+  "dedede",
   false
  ],
  "19": [
   "MDY",
-  290,
-  0.05,
-  0.055,
+  190,
+  0.03,
+  0.025,
   "ff8339",
   false
  ],
@@ -93,7 +93,14 @@ function photoOptions(){
   $("#photo-options").hidden=!!state.mode;
   for(const name of ["crosshair","date","sound","touch"]){
     const key=$("#set-"+name);
-    key.hidden=name==="touch" && !navigator.vibrate || name==="date" && !dateBacks[current()];
+    key.hidden=name==="touch" && !navigator.vibrate;
+    key.disabled=name==="date" && !dateBacks[current()];
+    if(key.disabled){
+      key.removeAttribute("aria-pressed");
+      key.setAttribute("aria-label","Date stamp unavailable");
+      continue;
+    }
+    key.removeAttribute("aria-label");
     key.setAttribute("aria-pressed",!!state[name]);
   }
   $("#crosshair").hidden=!state.crosshair;
@@ -165,8 +172,9 @@ function imprintText([order,,,,,blank],when){
 function paintDigits(ctx,profile,when,scale,x,y){
   const label=imprintText(profile,when);
   ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  ctx.globalCompositeOperation="screen";
   ctx.fillStyle="#"+profile[4];
-  ctx.shadowColor="#dc2800";ctx.shadowBlur=1.7*scale;
+  ctx.shadowColor=profile[4].startsWith("ff")?"#bb300055":"#92929255";ctx.shadowBlur=1.7*scale;
   ctx.shadowOffsetY=scale*.55;
   let count=0;
   const segments=[[1,0,3,1],[4,1,1,3],[4,5,1,3],[1,8,3,1],[0,5,1,3],[0,1,1,3],[1,4,3,1]];

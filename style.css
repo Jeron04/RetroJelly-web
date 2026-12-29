@@ -1167,3 +1167,7 @@ section {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 }
 #finder-marks[data-kind=focus]::before {left:0;border-right:0}
 #finder-marks[data-kind=focus]::after {right:0;border-left:0}
+#selector #photo-options #set-date:disabled::after {
+  content:"Unavailable";width:auto;font-size:10px;letter-spacing:0;text-transform:none;opacity:.85
+}
+#stamp {mix-blend-mode:screen}

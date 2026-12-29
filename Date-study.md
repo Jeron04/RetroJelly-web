@@ -1,6 +1,6 @@
 # RetroJelly date backs
 
-**Date stamp** appears in the photo category menu when the selected camera has a documented imprint option. Enabling it simulates the date-equipped version or optional accessory. Switching to another camera without verified support hides the switch and prevents printing. Your preference returns with the next supported camera.
+**Date stamp** stays in the same spot in the photo category menu. It reads **Unavailable** on cameras without verified imprint support. Those shots have no date in the viewfinder or saved photo. Your choice returns when you switch to a supported camera.
 
 RetroJelly selects the US order on multi-format backs. Digit padding varies with the simulated display. The year has two digits. For example, the Nikon manual illustrates March 30, 1994 as `3 30 ’94`. The month indicator and confirmation lamp on the back do not belong on the photo.
 
@@ -21,5 +21,7 @@ RetroJelly selects the US order on multi-format backs. Digit padding varies with
 ## Where the simulation differs
 
 Digit size, spacing, color and precise offsets are estimates. The app keeps dates upright and uses the phone’s local calendar, including years beyond the 2019 cutoff of several backs. The app offers one order per model. The preview and JPEG use the same drawing rules.
+
+The Big Mini and Espio Mini placements use the relative size and margins in the BM-201 manual on page 46 and the [Pentax UC-1 manual](https://www.butkus.org/chinon/pentax/pentax_uc-1/pentax_uc-1.htm) on page 35. Pentax labels its example as simulated. The reference images do not establish exact colors. Color film uses warm digits and monochrome film uses neutral digits. The imprint adds light to the image, so it fades against bright backgrounds as described in the Olympus, Contax and Ricoh manuals.
 
 No imprint is offered for the disposable or instant presets. The same applies to digital cameras where an internal clock or file timestamp alone does not establish an imprint feature. The Sure Shot Max, TC-1 and Tiara remain disabled pending verification of their specific date versions. An omitted profile means support is unverified here.
