@@ -1,4 +1,33 @@
-# RetroJelly 4.1.2 film study
+# RetroJelly film study
+
+[Compare Film Engine 3.0 with the previous release](https://jeron04.github.io/RetroJelly-web/Compare.html)
+
+Drag across the same exposure to see the difference. For a useful test, open a photo with red fabric, neon signs or a bright window against a dark room. Try the Contax T2 first, then the Ricoh GR1 and Polaroid OneStep. Use **2.5× detail** to inspect grain. The comparison runs locally in your browser and does not upload your photo.
+
+## What changed in 4.3
+
+Look for detail in dark colors and the transitions around bright lights. A hard cutoff in just one color channel used to flatten some saturated areas and suppress their grain. Each analog stock now has a gradual transition into deep shadow and its own highlight curve. Color negatives also lose some saturation at the darkest and lightest ends of the print. The black-and-white cameras keep a steeper highlight response. Instant prints reach softer whites sooner.
+
+Bright areas can scatter light into darker surroundings. The engine now discounts the brightness already present at the receiving pixel, so a uniformly bright wall contributes no halo to itself. A finer layer breaks up larger grain patterns in saved prints. The iPhone live preview still uses the lightweight tint.
+
+## How we checked the result
+
+The project’s 221 stock references and 290 camera gallery thumbnails informed the direction of these changes. On the five color negative stocks, the median difference between the highest and lowest RGB channels ranged from 13 to 16 levels in the deepest shadows and 35 to 48 in midtones. Those ranges describe the gallery images. Lighting, subject, scanning, compression and processing also affect the result.
+
+For a controlled comparison, we rendered the same 2560 × 1920 chart through the previous and new WebGL pipelines. Both used the same metering and frame seed. The following results cover the color negative cameras, with equal weight for each camera and stock pairing.
+
+| Test | 4.2 | 4.3 |
+| --- | ---: | ---: |
+| Pixels with at least one RGB channel at zero on eight deliberately vivid patches | 30.12% | 3.19% |
+| Standard deviation of brightness on a middle-gray patch, in 8-bit levels | 4.03 | 4.04 |
+
+Mean absolute change across the two skin-tone patch averages was 0.019 levels per RGB channel. The chart tests consistency under one illuminant. It cannot predict every skin tone or scene.
+
+We also checked the [coastal photograph](https://images.unsplash.com/photo-1473116763249-2faaef81ccda?w=1200&q=90) in the comparison tool. Across the color negative pairings, mean brightness rose by 0.13 levels out of 255. The largest shift in a single pairing was 0.55. These are whole-image averages, so changes in individual shadows or highlights can be larger.
+
+In a separate 2560 × 1920 middle-gray test, the Contax T2 with Gold 200 kept grain strength near 3.38 levels. Neighboring pixel correlation fell from 0.67 to 0.61. This indicates a finer texture at that enlargement. The new T2 measurements were 2.50 for Ektar 100, 2.99 for Portra 400 and 3.38 for Gold 200.
+
+## Earlier calibration work
 
 In 4.1.1 the grain limits could make three different negatives look almost alike on the Contax T2. The new renderer applies stock-specific grain strength after the camera's base limits. The camera keeps its lens character, and the texture changes with each exposure. For instant film we also raised the darkest tones and softened bright areas. Monochrome profiles now differ in how red and blue subjects translate to gray.
 

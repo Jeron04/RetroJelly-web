@@ -574,20 +574,24 @@ function draw(now = performance.now(), full = false) {
       noise+=(target-noise)*weight;
       prev = now;
     }
-    let lift = 0.4 * Math.max(0, Math.min(...r.slice(3, 6)));
+    // Match Android float operands before multiplying. One ULP of pitch
+    // can shift an entire grain when its sample lies on a cell boundary.
+    const f=Math.fround;
+    const lift = f(f(.4) * Math.max(0, Math.min(...r.slice(3, 6))));
     for (let k = 0; k < 3; k++) {
-      r[k] += lift / 155;
-      r[k + 3] = r[k + 3] < 0 ? r[k + 3] * 0.78 : r[k + 3] - lift;
+      r[k] = f(r[k]) + f(lift / 155);
+      r[k + 3] = r[k + 3] < 0 ? r[k + 3] * f(.78) : r[k + 3] - lift;
     }
     const em=emulsions[state.frameStock?.[i]??0];
     const base=category(i)===4 ? [0,0,pitch<540?1:2.4,0] : stocks[i]||[.33,.042,2.36,0];
-    set("stock",base[0]+em[3],base[1],base[2]*em[6],base[3]);
-    r[6]*=em[4];
+    set("stock",f(base[0])+f(em[3]),base[1],f(base[2])*f(em[6]),base[3]);
+    r[6]=f(r[6])*f(em[4]);
     const phase=state.framePhase?.[i]??0;
     set("densityCurve",...em.slice(7,11));
+    set("paper",em[13],em[14],em[15],em[16]);
     set("colorResponse",em[11],em[12]);
     set("grainFrame",phase&255,phase>>8,em[5]);
-    set("printTrim",...colorTrim[i].map((value,k)=>value+em[k]));
+    set("printTrim",...colorTrim[i].map((value,k)=>f(value)+f(em[k])));
     set("lens",...optics[i]);
     set("flashFalloff",stream && category(i)===0 && $("#flash").classList.contains("on") ? 1 : 0);
     set("viewPixels",...(full||!stream?[0,0]:[w,h]));

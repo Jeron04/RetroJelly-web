@@ -32,6 +32,8 @@ Open the category menu in Photo mode for [date stamp](Date-study.md), shutter so
 
 ## Behind the look
 
-The film simulations draw on manufacturer data sheets and a study of 221 photographs. [Explore the film study](Film-study.md) to see how RetroJelly compares grain and contrast across stocks.
+[Compare Film Engine 3.0 with the previous version](https://jeron04.github.io/RetroJelly-web/Compare.html). Drag across the photograph to see how shadow detail, bright lights and grain change. Open your own photo to try it locally in your browser.
+
+The simulations draw on manufacturer data sheets, 221 film references and 290 camera samples. [Explore the film study](Film-study.md) for measurements and sources.
 
 [Latest release](https://github.com/Jeron04/RetroJelly-web/releases/latest) · [Camera reference library](Camera-library.md) · [Disposable cameras](Disposable.md) · [Original development notes](Development.md) · [Sample photograph](https://images.unsplash.com/photo-1473116763249-2faaef81ccda?w=1200&q=90)
