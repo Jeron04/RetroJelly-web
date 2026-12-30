@@ -99,7 +99,7 @@ const selector=$("#selector"),picker=$("#camera-picker");
 // Native shooting options stay with the selected body for this session.
 const shootingPanel=$("#shooting"),shootingKey=$("#shooting-key");
 shootingKey.onclick=()=>{
-  if(opening||rec||!delays[current()])return;
+  if(opening||rec||(!delays[current()]&&!stepsPerEV[current()]))return;
   cancelCount();
   if(crystal)return openLCD("Options");
   shootingPanel.showModal();
@@ -111,20 +111,30 @@ shootingPanel.onclick=e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)shootingPanel.close();
 };
 const delays={2:[12],5:[10],6:[10],8:[10],9:[2,10],11:[10],12:[10],13:[10],14:[10],18:[10],19:[10],20:[12]};
-const stepsPerEV={5:2,6:3,8:2,9:2};
+const stepsPerEV={3:2,5:2,6:3,8:2,9:2};
 for(const [id,base] of Object.entries(tuning.base)){
   delays[id]=delays[base];stepsPerEV[id]=stepsPerEV[base];
 }
 let bodyID=-1,seconds=0,evTicks=0,countJob=null;
-let specialOn=false;
-const special=$("#special"),shade=$("#shade input");
+let specialOn=false,panoOn=false;
+const pano=$("#pano");
+function updatePano(on){
+  panoOn=on;
+  pano.setAttribute("aria-pressed",String(on));
+  pano.querySelector("small").textContent=on?"ON":"OFF";
+}
+pano.onclick=()=>{
+  if(current()!==19||rec||opening)return;
+  updatePano(!panoOn);layoutFinder();dirty=true;
+};
+const special=$("#special");
 special.onclick=()=>{
   specialOn=!specialOn;
   special.setAttribute("aria-pressed",String(specialOn));
   layoutFinder();dirty=true;
 };
-shade.oninput=()=>{layoutFinder();dirty=true};
-function exposureGain(){return 2**(((bodyID===3?Number(shade.value)/10:0)+(tuning.ev[bodyID]||0)+(evTicks?evTicks/stepsPerEV[bodyID]:0))/2.2)}
+
+function exposureGain(){return 2**(((tuning.ev[bodyID]||0)+(evTicks?evTicks/stepsPerEV[bodyID]:0))/2.2)}
 function evLabel(ticks){
   return (ticks>0?"+":"")+(ticks?(ticks/stepsPerEV[bodyID]).toFixed(1):"0")+" EV";
 }
@@ -132,24 +142,29 @@ function cancelCount(){
   clearTimeout(countJob);countJob=null;
   $("#shot-clock").hidden=true;
 }
+function setShootingIcon(svg,id){
+  const timer=!!delays[id],ev=!!stepsPerEV[id];
+  svg.setAttribute("viewBox",timer?(ev?"0 0 36 22":"0 0 20 22"):"17 0 21 22");
+  for(const node of svg.children)node.style.display=(node===svg.lastElementChild?ev:timer)?"":"none";
+}
 function shootingOptions(){
   const id=current(),delay=$("#set-delay"),ev=$("#set-ev");
   if(bodyID!==id){
     cancelCount();bodyID=id;seconds=evTicks=0;
-    specialOn=false;shade.value=0;
-    $("#shade").hidden=id!==3;
-    special.hidden=![2,9,19,20].includes(id);
-    special.textContent=id===19?"PANO":"SPOT";
-    special.setAttribute("aria-label",id===19?"Panorama":"Spot metering");
+    specialOn=false;
+    special.hidden=![2,9,20].includes(id);
+    pano.hidden=id!==19;updatePano(false);
+    special.textContent="SPOT";
+    special.setAttribute("aria-label","Spot metering");
     special.setAttribute("aria-pressed","false");
   }
   const hasEV=!!stepsPerEV[id];
-  shootingKey.hidden=delay.hidden=!delays[id];
-  shootingKey.setAttribute("aria-label",hasEV?"Self-timer and exposure":"Self-timer");
+  delay.hidden=!delays[id];
+  shootingKey.hidden=delay.hidden&&!hasEV;
+  shootingKey.setAttribute("aria-label",delay.hidden?"Exposure":hasEV?"Self-timer and exposure":"Self-timer");
   shootingKey.setAttribute("aria-pressed",!!(seconds||evTicks));
   shootingKey.title=shootingKey.ariaLabel;
-  shootingKey.querySelector("svg").setAttribute("viewBox",hasEV?"0 0 36 22":"0 0 20 22");
-  $("#ev-mark").style.display=hasEV?"":"none";
+  setShootingIcon(shootingKey.querySelector("svg"),id);
   $("#shooting-title").textContent=looks[id][0];
 
   delay.dataset.value=seconds?seconds+"s":"Off";
@@ -169,7 +184,7 @@ $("#set-delay").onclick=()=>{
   seconds=list[list.indexOf(seconds)+1]||0;
   shootingOptions();
 };
-function evLimit(){return (originalID(bodyID)===9?4:2)*(stepsPerEV[bodyID]||0)}
+function evLimit(){return (bodyID===3?1:originalID(bodyID)===9?4:2)*(stepsPerEV[bodyID]||0)}
 function adjustEV(direction){
   evTicks=direction?Math.max(-evLimit(),Math.min(evLimit(),evTicks+direction)):0;
   shootingOptions();layoutFinder();dirty=true;
@@ -269,7 +284,7 @@ function cameraRatio(id){
   }
 }
 function photoRatio() {
-  const ratio = specialOn&&current()===19?36/13:cameraRatio(current());
+  const ratio = panoOn&&current()===19?36/13:cameraRatio(current());
   return matchMedia("(orientation: landscape)").matches ? ratio : 1 / ratio;
 }
 const shellNames=["Crystal Green","Glacier Blue","Atomic Violet"];
@@ -327,7 +342,7 @@ function openLCD(next){
     for(const k of document.querySelectorAll("#groups button:not(:disabled)"))
       add(k.textContent,()=>{k.click();openLCD("Camera")},k.classList.contains("on"));
   }else if(page==="Camera"){
-    for(const id of presets())add(looks[id][1]+(delays[id]?(stepsPerEV[id]?"  Timer ±":"  Timer"):""),()=>{closeLCD();state.ids[state.mode]=id;sync()},id===current());
+    for(const id of presets())add(looks[id][1]+(id===19?"  PANO":id===3?"  ± EV":delays[id]?(stepsPerEV[id]?"  Timer ±":"  Timer"):""),()=>{closeLCD();state.ids[state.mode]=id;sync()},id===current());
   }else{
     shellNames.forEach((name,i)=>add(name,()=>{state.shell=i;closeLCD();sync()},i===state.shell));
   }
@@ -597,6 +612,51 @@ function layoutFinder() {
   }else cam.style.filter="";
   cam.style.transform = "scale(" + (front ? -zoom : zoom) + "," + zoom + ")";
 }
+function featureStrip(button,i){
+  button.querySelector(".features")?.remove();
+  const strip=document.createElement("span"),names=[];
+  strip.className="features";
+  strip.setAttribute("aria-hidden","true");
+  function icon(name,source){
+    const svg=source.cloneNode(true);
+    svg.removeAttribute("id");svg.removeAttribute("style");
+    strip.append(svg);names.push(name);
+  }
+  function text(name,mark){
+    const tag=document.createElement("strong");tag.textContent=mark;
+    strip.append(tag);names.push(name);
+  }
+  const clock=shootingKey.querySelector("svg");
+  if(dateBacks[i])icon("Date stamp",$("#set-date svg"));
+  if(delays[i]){
+    const timer=clock.cloneNode(true);
+    timer.lastElementChild.remove();
+    timer.setAttribute("viewBox","0 0 20 22");
+    for(const node of timer.children)node.removeAttribute("style");
+    icon("Self-timer",timer);
+  }
+  if(stepsPerEV[i]){
+    const ev=clock.cloneNode(false);
+    ev.setAttribute("viewBox","17 0 21 22");
+    const mark=clock.lastElementChild.cloneNode(true);
+    mark.removeAttribute("id");mark.removeAttribute("style");
+    ev.append(mark);icon("Exposure",ev);
+  }
+  if(focalProfiles[i].length>1){
+    const zoom=clock.cloneNode(false);
+    zoom.setAttribute("viewBox","0 0 24 24");
+    zoom.innerHTML='<path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l7 7M7 10h6M10 7v6"/>';
+    icon("Zoom",zoom);
+  }
+  if([2,9,20].includes(i))text("Spot metering","SPOT");
+  if(i===19||i===32)text(i===19?"Panorama":"Fixed panorama","PANO");
+  if(isHalf(i)&&button.id!=="label")text("Half frame","½");
+  if(names.length){
+    strip.title=names.join(" · ");
+    button.append(strip);
+  }
+  return names.join(", ");
+}
 function fillPlate(button,i,list){
   const [name,model]=looks[i];
   const make=model.split(" ")[0];
@@ -614,8 +674,10 @@ function fillPlate(button,i,list){
   button.dataset.model=model;
   button.dataset.group=STYLES[groupOf(i)];
   const counter=button.querySelector("em");
+  const features=featureStrip(button,i);
   counter.classList.toggle("next",button.id==="label");
   counter.textContent=[list.indexOf(i)+1,list.length].map(n=>String(n).padStart(2,"0")).join(" / ");
+  button.setAttribute("aria-label",[model,counter.textContent,features,button.id==="label"?"Choose camera or swipe to cycle":""].filter(Boolean).join(", "));
 }
 function sync() {
   shootingOptions();
@@ -631,7 +693,7 @@ function sync() {
     [name, model] = looks[i];
   const list=presets();
   fillPlate($("#label"),i,list);
-  $("#label").setAttribute("aria-label",model+". Choose camera. Swipe left or right to cycle.");
+
   $("section").dataset.camera=model;
   $("#photo").className = m ? "" : "on";
   $("#video").className = m ? "on" : "";
@@ -1120,15 +1182,6 @@ function openCameras(){
     button.className="plate";
     button.innerHTML="<small></small><b></b><em></em>";
     fillPlate(button,id,ids);
-    if(delays[id]){
-      const icon=shootingKey.querySelector("svg").cloneNode(true);
-      const ev=icon.querySelector("path:last-child");
-      ev.removeAttribute("id");
-      ev.style.display=stepsPerEV[id]?"":"none";
-      icon.setAttribute("viewBox",stepsPerEV[id]?"0 0 36 22":"0 0 20 22");
-      button.querySelector("em").replaceChildren(icon);
-    }
-    button.setAttribute("aria-label",looks[id][1]+(delays[id]?", self-timer":"")+(stepsPerEV[id]?", exposure compensation":""));
     button.setAttribute("aria-pressed",String(id===current()));
     button.onclick=()=>{
       if(rec||opening||!presets().includes(id))return;
