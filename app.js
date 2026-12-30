@@ -95,7 +95,7 @@ function presets(
         groupOf(i) === group,
     );
 }
-const selector=$("#selector"),picker=$("#camera-picker");
+const picker=$("#camera-picker");
 // Native shooting options stay with the selected body for this session.
 const shootingPanel=$("#shooting"),shootingKey=$("#shooting-key");
 shootingKey.onclick=()=>{
@@ -199,7 +199,7 @@ function startCount(){
   shootingOptions();
   function tick(){
     const left=end-performance.now();
-    if(document.hidden||left < -1000||page||modal.open||picker.open||selector.open)return cancelCount();
+    if(document.hidden||left < -1000||page||modal.open||picker.open)return cancelCount();
     if(left<=0){cancelCount();return takeShot(true)}
     const clock=$("#shot-clock");
     clock.textContent=Math.ceil(left/1000)+" · Tap shutter to cancel";
@@ -209,37 +209,16 @@ function startCount(){
   tick();
 }
 initPhotoOptions();
-$("#category").onclick=()=>{
-  if(rec||opening)return;
-  if(crystal)return openLCD("Category");
-  cancelCount();selector.showModal();
-  positionSelector();
-  selector.scrollTop=0;
-};
 function openGuide(){
   cancelCount();
   if(page)closeLCD();
-  if(selector.open)selector.close();
+  if(picker.open)picker.close();
   const frame=$("#guide-frame");
   if(!frame.hasAttribute("src"))frame.src="guide.html";
   $("#guide-panel").showModal();
 }
 $("#guide-link").onclick=openGuide;
 $("#guide-done").onclick=()=>$("#guide-panel").close();
-function positionSelector(){
-  if(!selector.open)return;
-  const anchor=$("#category").getBoundingClientRect();
-  const h=selector.offsetHeight;
-  selector.style.left=Math.max(6,Math.min(innerWidth-selector.offsetWidth-6,anchor.left))+"px";
-  selector.style.top=Math.max(6,Math.min(innerHeight-h-6,anchor.top>h+6?anchor.top-h-4:anchor.bottom+4))+"px";
-}
-window.addEventListener("resize",positionSelector);
-selector.onclick=e=>{
-  if(e.target===selector){
-    const b=selector.getBoundingClientRect();
-    if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)selector.close();
-  }
-};
 function renderChoices() {
   const m = state.mode,
     active = current();
@@ -250,24 +229,19 @@ function renderChoices() {
     const title=STYLES[id];
     const options=presets(id);
     button.textContent=title;
-    button.dataset.count=String(options.length).padStart(2,"0");
+    button.dataset.group=id;
     button.disabled=!options.length;
     button.setAttribute("aria-label",title+", "+options.length+" cameras");
     button.classList.toggle("on",id===selected);
     button.setAttribute("aria-pressed",String(id===selected));
     button.onclick=()=>{
       if(rec||opening||!options.length)return;
-      if(selector.open)selector.close();
+      if(picker.open){showModels(id);return;}
       if(!options.includes(active))state.ids[m]=options[0];
       sync();
     };
     return button;
   }));
-  const groupName=STYLES[groupOf(active)];
-  $("#category span").textContent=groupName;
-  $("#category span").dataset.short=["Disposable","35mm Film","Instant","B&W","Digital","VHS / Hi8","MiniDV","Half"][groupOf(active)];
-  $("#category").setAttribute("aria-label","Category, "+groupName);
-  $("#category").disabled=!!rec;
 
 }
 // Keep the original IDs so saved photo and video presets remain valid.
@@ -300,7 +274,7 @@ function closeLCD(){
 }
 function highlightLCD(){
   const rows=lcdList.children;
-  $("#lcd-title").textContent=page==="Exposure"?"EXPOSURE   "+evLabel(evTicks):(page==="Camera"?$("#category span").textContent:page)+"   "+(cursor+1)+"/"+rows.length;
+  $("#lcd-title").textContent=page==="Exposure"?"EXPOSURE   "+evLabel(evTicks):(page==="Camera"?rows[cursor].dataset.group:page)+"   "+(cursor+1)+"/"+rows.length;
   for(let i=0;i<rows.length;i++)rows[i].setAttribute("aria-current",String(i===cursor));
   const row=rows[cursor];
   lcdList.scrollTop=row.offsetTop+(row.offsetHeight-lcdList.clientHeight)/2;
@@ -320,7 +294,7 @@ function openLCD(next){
     lcdList.append(key);
   }
   if(page==="Options"){
-    for(const name of ["Category","Camera","Shell"])
+    for(const name of ["Camera","Shell"])
       add(name+"  "+(name==="Shell"?shellNames[state.shell]:"›"),()=>openLCD(name));
     if(!state.mode){
       if(delays[current()])add("Self-timer   "+$("#set-delay").dataset.value,()=>{$("#set-delay").click();openLCD("Options")});
@@ -338,11 +312,14 @@ function openLCD(next){
     add("0  Reset",()=>adjustEV(0));
     add("−  Darker",()=>adjustEV(-1));
     add("Done",closeLCD);
-  }else if(page==="Category"){
-    for(const k of document.querySelectorAll("#groups button:not(:disabled)"))
-      add(k.textContent,()=>{k.click();openLCD("Camera")},k.classList.contains("on"));
   }else if(page==="Camera"){
-    for(const id of presets())add(looks[id][1]+(id===19?"  PANO":id===3?"  ± EV":delays[id]?(stepsPerEV[id]?"  Timer ±":"  Timer"):""),()=>{closeLCD();state.ids[state.mode]=id;sync()},id===current());
+    for(const tab of document.querySelectorAll("#groups button:not(:disabled)")){
+      for(const id of presets(Number(tab.dataset.group))){
+        const hint=id===19?"  PANO":id===3?"  ± EV":delays[id]?(stepsPerEV[id]?"  Timer ±":"  Timer"):"";
+        add(looks[id][1]+hint,()=>{closeLCD();state.ids[state.mode]=id;sync()},id===current());
+        lcdList.lastElementChild.dataset.group=tab.textContent;
+      }
+    }
   }else{
     shellNames.forEach((name,i)=>add(name,()=>{state.shell=i;closeLCD();sync()},i===state.shell));
   }
@@ -967,7 +944,7 @@ setInterval(() => {
   const track = stream.getVideoTracks()[0];
   if (
     track.readyState === "ended" ||
-    (!modal.open && !picker.open && !shootingPanel.open && !selector.open && performance.now()-lastFrame >
+    (!modal.open && !picker.open && !shootingPanel.open && performance.now()-lastFrame >
       (track.muted || cam.readyState < 2 || cam.paused ? 3500 : 5500))
   )
     return recover();
@@ -977,7 +954,7 @@ function frame(t) {
   requestAnimationFrame(frame);
   if (document.hidden) return;
   if (stream && !state.mode) return;
-  if (modal.open || picker.open || shootingPanel.open || selector.open || (stream && opening && !rec)) return;
+  if (modal.open || picker.open || shootingPanel.open || (stream && opening && !rec)) return;
   if (!dirty && (!state.mode || t-last<30)) return;
   last=t;
   try { draw(t); } catch { if (stream) recover(); }
@@ -1169,11 +1146,19 @@ for (let m of [0, 1])
 const label = $("#label");
 function openCameras(){
   cancelCount();
-  if(rec||opening||picker.open||selector.open||modal.open)return;
+  if(rec||opening||picker.open||modal.open)return;
   if(crystal)return openLCD("Camera");
-  const ids=presets(),list=$("#camera-list");
-  picker.classList.toggle("half-list",isHalf(current()));
-  $("#picker-title").textContent=label.dataset.group;
+  picker.showModal();
+  showModels(groupOf(current()));
+}
+function showModels(group){
+  const ids=presets(group),list=$("#camera-list");
+  for(const tab of $("#groups").children){
+    const selected=Number(tab.dataset.group)===group;
+    tab.classList.toggle("on",selected);
+    tab.setAttribute("aria-pressed",String(selected));
+  }
+  list.setAttribute("aria-label",STYLES[group]);
   list.replaceChildren();
   for(const id of ids){
     const holder=document.createElement("div"),button=document.createElement("button");
@@ -1184,15 +1169,15 @@ function openCameras(){
     fillPlate(button,id,ids);
     button.setAttribute("aria-pressed",String(id===current()));
     button.onclick=()=>{
-      if(rec||opening||!presets().includes(id))return;
+      if(rec||opening||!ids.includes(id))return;
       picker.close();state.ids[state.mode]=id;sync();
     };
     holder.append(button);list.append(holder);
   }
-  picker.showModal();
+  list.scrollTop=0;
   const active=list.querySelector(".active");
   if(active){
-    active.firstChild.focus({preventScroll:true});
+    if(!$("#groups").contains(document.activeElement))active.firstChild.focus({preventScroll:true});
     list.scrollTop=active.offsetTop-list.offsetTop+(active.offsetHeight-list.clientHeight)/2;
   }
 }
@@ -1202,7 +1187,7 @@ picker.onclick=e=>{
   const r=picker.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)picker.close();
 };
-picker.onclose=()=>{if(!picker.open)$("#camera-list").replaceChildren()};
+picker.onclose=()=>{if(!picker.open){$("#camera-list").replaceChildren();renderChoices()}};
 let down,ignoreClick=false;
 label.onpointerdown = (e) => {
   if (!e.isPrimary || e.button !== 0) return;

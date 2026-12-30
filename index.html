@@ -28,7 +28,7 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=463"
+    href="style.css?v=464"
   />
   <body>
     <main>
@@ -66,11 +66,7 @@
         <small class="render-note"
           >The final render may differ from the preview.</small
         >
-        <div id="deck">
-          <button id="category" aria-haspopup="dialog" aria-controls="selector">
-            <span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
-          </button>
-        </div>
+        <div id="deck"></div>
         <div class="strip housing">
           <button id="label" aria-haspopup="dialog" aria-controls="camera-picker"><small></small><b></b><em></em></button>
         </div>
@@ -94,17 +90,14 @@
     </main>
     <dialog></dialog>
     <dialog id="camera-picker" aria-labelledby="picker-title">
-      <header><strong id="picker-title"></strong><button id="picker-close">Done</button></header>
-      <div id="camera-list"></div>
-    </dialog>
-    <dialog id="selector" aria-label="Camera category">
+      <header><strong id="picker-title">Cameras</strong><button id="guide-link">Guide</button><button id="picker-close">Done</button></header>
       <div id="groups" role="group" aria-label="Categories"></div>
+      <div id="camera-list" aria-label="Camera models"></div>
       <div id="photo-options">
-        <button id="held-frame" hidden>Review frame 1</button>
-        <button id="set-sound">Shutter sound</button>
+        <button id="set-sound">Sound</button>
         <button id="set-touch">Haptics</button>
+        <button id="held-frame" hidden>Review frame 1</button>
       </div>
-      <button id="guide-link">Camera guide</button>
     </dialog>
     <dialog id="guide-panel" aria-label="Camera guide">
       <button id="guide-done">Done</button>
@@ -123,14 +116,14 @@
     <output hidden></output>
     <script>
       if (!androidDevice) {
-        for (const src of ["looks.js?v=463","marks.js?v=463","bodies.js?v=463", "extras.js?v=463","profiles.js?v=463"]) {
+        for (const src of ["looks.js?v=464","marks.js?v=464","bodies.js?v=464", "extras.js?v=464","profiles.js?v=464"]) {
           const script = document.createElement("script");
           script.async = false;
           script.src = src;
           if(src.startsWith("profiles.js")){
             const launch=()=>{
               const app=document.createElement("script");
-              app.src="app.js?v=463";
+              app.src="app.js?v=464";
               document.body.append(app);
             };
             script.onload=()=>typeof profileReady==="undefined"?launch():profileReady.then(launch,launch);

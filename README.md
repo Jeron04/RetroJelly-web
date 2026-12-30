@@ -21,18 +21,18 @@ On launch, RetroJelly moves its finished photos and videos from `DCIM/RetroJelly
 
 ## Find your camera
 
-- **Choose a category** to narrow the selection. Tap the camera name to see the labels in that category, or swipe the name or viewfinder to cycle.
+- **Tap the camera label** to open the picker. Choose a category, then tap a camera. Swipe the label or viewfinder to cycle within that category.
 - **Tap the timer icon** on supported cameras. A ± symbol indicates exposure compensation. The grid, level and crosshair stay on in Photo and Video, including while recording. Motion access is needed for the level. Guides stay out of saved media.
 - **Frame your shot.** The viewfinder follows the [selected camera’s aspect ratio](Camera-library.md#framing). Lens framing changes with the model. Tap the zoom control on zoom cameras to cycle through optical settings. Phone hardware limits may require a digital crop, which reduces detail.
 - **Try the same scene twice.** Each camera has its own color, contrast and texture. The iPhone viewfinder uses lightweight color and shading adjustments. Full film processing happens when you take the photo.
 
 ## Shoot a half-frame pair
 
-Select **Half-frame** and choose the Kodak EKTAR H35, Olympus PEN EE-3, Olympus PEN D or Canon Demi EE17. Press the shutter once for each scene. A small preview of the first photo stays in the upper-right corner while you compose the second. After the second shot, review both together. Start in portrait for side-by-side photos or landscape for stacked photos. Each model holds its own first frame. To retrieve it separately, open the category menu on that model. On iPhone, finish or save it before closing or reloading the app.
+Select **Half-frame** and choose the Kodak EKTAR H35, Olympus PEN EE-3, Olympus PEN D or Canon Demi EE17. Press the shutter once for each scene. A small preview of the first photo stays in the upper-right corner while you compose the second. After the second shot, review both together. Start in portrait for side-by-side photos or landscape for stacked photos. Each model holds its own first frame. To retrieve it separately, tap that model’s label and choose **Review frame 1**. On iPhone, finish or save it before closing or reloading the app.
 
 ## Photo controls
 
-Tap the calendar beside flash to toggle the [date stamp](Date-study.md). It appears only on compatible cameras. Shutter sound and haptics remain in the category menu. Review the finished image and save or discard it.
+Tap the calendar beside flash to toggle the [date stamp](Date-study.md). It appears only on compatible cameras. Tap the camera label to change sound or haptics, or to open the guide. Review the finished image and save or discard it.
 
 ## Behind the look
 

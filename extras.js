@@ -91,7 +91,7 @@ const dateBacks = {
 // Optional still-camera controls. No audio session until the user enables it.
 function photoOptions(){
   $("#held-frame").hidden=!heldFrames.has(current());
-  if(heldFrames.has(current()))$("#held-frame").textContent="Review "+looks[current()][0]+" frame 1";
+  if(heldFrames.has(current()))$("#held-frame").textContent="Review frame 1";
   $("#photo-options").hidden=!!state.mode;
   for(const name of ["date","sound","touch"]){
     const key=$("#set-"+name);
@@ -134,7 +134,7 @@ function initPhotoOptions(){
   $("#held-frame").onclick=()=>{
     const preset=current();
     if(!heldFrames.has(preset))return;
-    selector.close();
+    picker.close();
     const blob=heldFrames.get(preset);heldFrames.delete(preset);sync();
     review({blob,preset,id:Date.now()});
   };
@@ -147,7 +147,7 @@ function initPhotoOptions(){
     $("#set-"+name).onclick=()=>{
       if(name==="date"&&(!dateBacks[current()]||state.mode||opening))return;
       state[name]=!state[name];
-      saveOptions();photoOptions();positionSelector();
+      saveOptions();photoOptions();
       if(name==="sound" && state.sound)feedback(current());
     };
   }
