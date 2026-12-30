@@ -55,6 +55,27 @@ function advanceFrame(id){
 }
 const isHalf=i=>i>=40&&i<=43;
 const heldFrames=new Map();
+let shownFrame=null,frameURL=null,noteModel=-1,noteTimer;
+function updateHalfPreview(){
+  const model=current(),blob=heldFrames.get(model)||null;
+  const image=$("#first-frame"),note=$("#half-note");
+  if(blob!==shownFrame){
+    image.hidden=true;
+    image.removeAttribute("src");
+    if(frameURL)URL.revokeObjectURL(frameURL);
+    frameURL=null;shownFrame=blob;
+    if(blob){
+      frameURL=URL.createObjectURL(blob);
+      image.onload=()=>{if(shownFrame===blob)image.hidden=false};
+      image.src=frameURL;
+    }
+  }
+  const next=isHalf(model)&&!blob?model:-1;
+  if(next===noteModel)return;
+  noteModel=next;
+  clearTimeout(noteTimer);note.hidden=next<0;
+  if(next>=0)noteTimer=setTimeout(()=>note.hidden=true,4200);
+}
 const current = () => state.ids[state.mode],
   groupOf = i => isHalf(i) ? 7 : category(i),
   category = (i) => (isVideo(i) ? TAPE_STYLE[i - 24] : (FILM_STYLE[i] ?? 0)),
@@ -407,6 +428,7 @@ function fillPlate(button,i,list){
   counter.textContent=[list.indexOf(i)+1,list.length].map(n=>String(n).padStart(2,"0")).join(" / ");
 }
 function sync() {
+  updateHalfPreview();
   photoOptions();
   watchLevel();
   bodyFinish();

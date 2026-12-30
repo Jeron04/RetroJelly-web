@@ -28,7 +28,7 @@ On launch, RetroJelly moves its finished photos and videos from `DCIM/RetroJelly
 
 ## Shoot a half-frame pair
 
-Select **Half-frame** and choose the Kodak EKTAR H35, Olympus PEN EE-3, Olympus PEN D or Canon Demi EE17. Press the shutter once for each scene. After the second shot, review both together. Start in portrait for side-by-side photos or landscape for stacked photos. Each model holds its own first frame. To retrieve it separately, open the category menu on that model. On iPhone, finish or save it before closing or reloading the app.
+Select **Half-frame** and choose the Kodak EKTAR H35, Olympus PEN EE-3, Olympus PEN D or Canon Demi EE17. Press the shutter once for each scene. A small preview of the first photo stays in the upper-right corner while you compose the second. After the second shot, review both together. Start in portrait for side-by-side photos or landscape for stacked photos. Each model holds its own first frame. To retrieve it separately, open the category menu on that model. On iPhone, finish or save it before closing or reloading the app.
 
 ## Photo controls
 

@@ -1207,3 +1207,7 @@ section {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
  .half-list #camera-list .housing{padding:2px}
  .half-list #camera-list .plate{height:clamp(49px,calc(24dvh - 22px),58px);min-height:49px}
 }
+
+#first-frame,#half-note{position:absolute;z-index:3;pointer-events:none}
+#first-frame{top:8px;right:8px;width:auto;height:auto;max-width:min(27%,104px);max-height:28%;border:2px solid #fff5db;box-shadow:0 0 0 1px #0009,0 2px 6px #0006}
+#half-note{bottom:17%;max-width:94%;background:#151514cf;color:#fff5db;border-radius:5px;padding:5px 9px;font:600 12px/1.25 Arial,sans-serif;text-align:center}
