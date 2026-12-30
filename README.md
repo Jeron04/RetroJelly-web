@@ -2,7 +2,7 @@
 
 ### [📷 Open Camera](https://jeron04.github.io/RetroJelly-web/)  ·  [Download for Android](https://jeron04.github.io/RetroJelly-web/android.html)  ·  [Quick guide](https://jeron04.github.io/RetroJelly-web/about.html)
 
-Shoot photos and video with the look of classic film cameras, early digital compacts and tape camcorders. Swipe through **33 still cameras and 8 camcorders** to see each style in the live viewfinder.
+Shoot photos and video with the look of classic film cameras, early digital compacts and tape camcorders. Swipe through **36 still cameras and 8 camcorders** to see each style in the live viewfinder.
 
 <p align="center">
   <a href="https://jeron04.github.io/RetroJelly-web/"><img src="images/kodak.jpg" width="29%" alt="Open Camera · Kodak FunSaver"></a>
@@ -28,7 +28,7 @@ On launch, RetroJelly moves its finished photos and videos from `DCIM/RetroJelly
 
 ## Shoot a half-frame pair
 
-Select **Half-frame** for the **Kodak EKTAR H35**. Take a photo and tap **Pair** in review. The next H35 shot completes the print. Start in portrait for side-by-side photos or landscape for stacked photos. Use **Review H35 frame 1** in the category menu to retrieve the first shot. On iPhone, save or finish the pair before closing or reloading the app.
+Select **Half-frame** and choose the Kodak EKTAR H35, Olympus PEN EE-3, Olympus PEN D or Canon Demi EE17. Press the shutter once for each scene. After the second shot, review both together. Start in portrait for side-by-side photos or landscape for stacked photos. Each model holds its own first frame. To retrieve it separately, open the category menu on that model. On iPhone, finish or save it before closing or reloading the app.
 
 ## Photo controls
 

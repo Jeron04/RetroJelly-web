@@ -53,10 +53,10 @@ function advanceFrame(id){
   try{localStorage.retro=JSON.stringify(state)}catch{}
   dirty=true;
 }
-const HALF=40;
-let firstHalf=null;
+const isHalf=i=>i>=40&&i<=43;
+const heldFrames=new Map();
 const current = () => state.ids[state.mode],
-  groupOf = i => i===HALF ? 7 : category(i),
+  groupOf = i => isHalf(i) ? 7 : category(i),
   category = (i) => (isVideo(i) ? TAPE_STYLE[i - 24] : (FILM_STYLE[i] ?? 0)),
   favorite = (i) => state.stars.includes(i);
 state.favoritesOnly ??= [false, false];
@@ -165,14 +165,14 @@ function renderChoices() {
   };
 }
 // Keep the original IDs so saved favorites and video presets remain valid.
-// Image area only. Web photo IDs 32–40 correspond to Android 24–32.
+// Image area only. Web photo IDs 32–43 correspond to Android 24–35.
 function cameraRatio(id){
   if(isVideo(id))return 4/3;
   switch(id){
     case 3:return 37/36; // 600 integral film
     case 17:return 23/17; // Captiva 500
     case 23:return 493/373;
-    case 40:return 4/3; // 24 × 18 mm
+    case 40:case 41:case 42:case 43:return 4/3; // 24 × 18 mm
     case 32:return 3; // FunSaver Panoramic
     default:return category(id)===4 ? 4/3 : 3/2;
   }
@@ -403,7 +403,7 @@ function fillPlate(button,i,list){
   button.dataset.group=state.favoritesOnly[state.mode]?"Favorites":STYLES[groupOf(i)];
   const counter=button.querySelector("em");
   counter.classList.toggle("next",button.id==="label");
-  counter.textContent=i===HALF && firstHalf?"2 / 2":[list.indexOf(i)+1,list.length].map(n=>String(n).padStart(2,"0")).join(" / ");
+  counter.textContent=isHalf(i)&&button.id==="label"?(heldFrames.has(i)?"2 / 2":"1 / 2"):[list.indexOf(i)+1,list.length].map(n=>String(n).padStart(2,"0")).join(" / ");
 }
 function sync() {
   photoOptions();
@@ -485,6 +485,7 @@ const meter = document
   .getContext("2d", { willReadFrequently: true });
 meter.canvas.width = meter.canvas.height = 16;
 const stocks = {
+  41:[.39,.052,1.88,.004],42:[.34,.037,2.01,-.001],43:[.38,.063,1.94,.003],
   37:[.32,.038,2.31,.002],38:[.41,.034,2.47,-.002],
   39:[.34,.06,2.19,0],40:[.46,.078,1.68,.008],
   32: [0.39, 0.064, 2.37, 0.002],
@@ -998,7 +999,7 @@ function review(s) {
     }
   }
   show(
-    s.paired?"H35 · Pair":looks[preset][0],
+    looks[preset][0]+(s.paired?" · Pair":""),
     (v
       ? '<video playsinline controls class="print"></video>'
       : '<img class="print reveal">') +
@@ -1010,16 +1011,6 @@ function review(s) {
   $("#del").onclick = remove;
   const save = $("#save"),
     hint = $("#saveHint");
-  if(preset===HALF && !s.paired && !firstHalf){
-    const pair=document.createElement("button");
-    pair.textContent="Pair";
-    pair.onclick=()=>{
-      firstHalf=blob;
-      modal.close();sync();
-      notice("Frame 1 held in this session. Shoot another H35 photo.");
-    };
-    save.before(pair);
-  }
   const payload = { files: [file] };
   function fallback() {
     save.textContent = v ? "Open video" : "Open photo";
@@ -1075,11 +1066,17 @@ $("#shoot").onclick = async () => {
           copy.canvas.height=1;
           advanceFrame(preset);
           let paired=false;
-          if(preset===HALF && firstHalf){
+          if(isHalf(preset)&&!heldFrames.has(preset)){
+            heldFrames.set(preset,blob);
+            sync();
+            notice("Frame 1 held · Take frame 2");
+            return;
+          }
+          if(heldFrames.has(preset)){
             opening=true;
             try{
-              blob=await halfPrint(firstHalf,blob);
-              firstHalf=null;paired=true;sync();
+              blob=await halfPrint(heldFrames.get(preset),blob);
+              heldFrames.delete(preset);paired=true;sync();
             }catch{notice("Pair failed. Save this shot separately. Frame 1 is still held.")}
             finally{opening=false}
           }

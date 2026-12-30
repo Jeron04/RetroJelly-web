@@ -48,7 +48,10 @@ Video uses the standard 4:3 display shape for VHS-C, VHS, Hi8 and DV, including 
 | Olympus XA | 3:2 | 35 mm f/2.8 | Quiet contrast and soft corners | Interpretive profile |
 | Nikon L35AF | 3:2 | 35 mm f/2.8 | Crisp center and amber reds | Interpretive profile |
 | Canon AF35M | 3:2 | 38 mm f/2.8 | Warm midtones and gentle bloom | Interpretive profile |
-| Kodak EKTAR H35 | 4:3 | 22 mm f/9.5, 24 × 18 mm half-frame | Soft edges and coarse grain, optional two-frame print | Interpretive profile |
+| Kodak EKTAR H35 | 4:3 | 22 mm f/9.5, 24 × 18 mm half-frame | Soft edges and coarse grain, automatic two-frame print | Interpretive profile |
+| Olympus PEN EE-3 | 4:3 | 28 mm f/3.5, half-frame | Daylight color and soft edges | Interpretive profile |
+| Olympus PEN D | 4:3 | 32 mm f/1.9, half-frame | Fine detail and cool shadows | Interpretive profile |
+| Canon Demi EE17 | 4:3 | 30 mm f/1.7, half-frame | Warm skin and gentle glow | Interpretive profile |
 
 ## Camcorders
 
