@@ -28,7 +28,7 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=449"
+    href="style.css?v=450"
   />
   <body>
     <main>
@@ -36,6 +36,12 @@
         <div id="toolbar" role="group" aria-label="Camera controls">
           <button id="flash" aria-label="Flash" aria-pressed="false" hidden>Flash</button>
           <button id="set-date" aria-label="Date stamp" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1m4 0h1"/></svg></button>
+          <button id="shooting-key" aria-haspopup="dialog" aria-controls="shooting" aria-label="Shooting options" hidden>
+            <svg aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/>
+              <path id="ev-mark" d="M23 5v6 M20 8h6 M23 17L33 5 M29 15h6"/>
+            </svg>
+          </button>
         </div>
         <div id="finder">
           <video id="cam" autoplay muted playsinline aria-hidden="true"></video>
@@ -64,8 +70,7 @@
           </button>
         </div>
         <div class="strip housing">
-          <button id="label" aria-haspopup="dialog" aria-controls="camera-picker"><small></small><b></b><em></em></button
-          ><button id="star" aria-label="Favorite camera">☆</button>
+          <button id="label" aria-haspopup="dialog" aria-controls="camera-picker"><small></small><b></b><em></em></button>
         </div>
         <nav>
           <button id="photo">Photo</button><button id="video">Video</button
@@ -94,16 +99,24 @@
       <div id="groups" role="group" aria-label="Categories"></div>
       <div id="photo-options">
         <button id="held-frame" hidden>Review frame 1</button>
-        <button id="set-delay" hidden>Self-timer</button>
-        <label hidden>Exposure <select id="set-ev"></select></label>
         <button id="set-sound">Shutter sound</button>
         <button id="set-touch">Haptics</button>
       </div>
+      <button id="guide-link">Camera guide</button>
+    </dialog>
+    <dialog id="guide-panel" aria-label="Camera guide">
+      <button id="guide-done">Done</button>
+      <iframe title="Search the camera guide" id="guide-frame"></iframe>
+    </dialog>
+    <dialog id="shooting" aria-labelledby="shooting-title">
+      <header><strong id="shooting-title">Shooting</strong><button id="shooting-done">Done</button></header>
+      <button id="set-delay" hidden>Self-timer</button>
+      <label hidden>Exposure <select id="set-ev"></select></label>
     </dialog>
     <output hidden></output>
     <script>
       if (!androidDevice) {
-        for (const src of ["looks.js?v=449","marks.js?v=449","bodies.js?v=449", "extras.js?v=449","app.js?v=449"]) {
+        for (const src of ["looks.js?v=450","marks.js?v=450","bodies.js?v=450", "extras.js?v=450","app.js?v=450"]) {
           const script = document.createElement("script");
           script.async = false;
           script.src = src;

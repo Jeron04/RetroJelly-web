@@ -74,7 +74,7 @@ Reference examples include the [FD7 40–400 mm](https://www.manua.ls/sony/mvc-f
 
 ## Shooting options
 
-Tap the category name and scroll below the camera groups. On the handheld skin, press the center of the D-pad. The controls start off or at zero. Changing the model clears them. A second shutter press cancels a countdown.
+Tap the timer icon next to flash on supported cameras. A ± next to it means exposure compensation is also available. On the handheld skin, press the center of the D-pad. The controls start off or at zero. Changing the model clears them. A second shutter press cancels a countdown.
 
 | Camera | Self-timer | Exposure compensation |
 | --- | --- | --- |

@@ -22,7 +22,7 @@ function notice(t) {
   timer = setTimeout(() => (o.hidden = true), 3800);
 }
 let state = JSON.parse(
-    localStorage.retro || '{"ids":[0,24],"stars":[],"mode":0}',
+    localStorage.retro || '{"ids":[0,24],"mode":0}',
   ),
   z = 0, zoomModel = -1, requestedScale=1, trackJob=null,
   zoom = 1,
@@ -78,23 +78,34 @@ function updateHalfPreview(){
 }
 const current = () => state.ids[state.mode],
   groupOf = i => isHalf(i) ? 7 : category(i),
-  category = (i) => (isVideo(i) ? TAPE_STYLE[i - 24] : (FILM_STYLE[i] ?? 0)),
-  favorite = (i) => state.stars.includes(i);
-state.favoritesOnly ??= [false, false];
+  category = (i) => (isVideo(i) ? TAPE_STYLE[i - 24] : (FILM_STYLE[i] ?? 0));
+delete state.favoritesOnly;delete state.stars;
 function presets(
   group = groupOf(current()),
-  stars = state.favoritesOnly[state.mode],
 ) {
   return looks
     .map((_, i) => i)
     .filter(
       (i) =>
         isVideo(i) === Boolean(state.mode) &&
-        (stars ? favorite(i) : groupOf(i) === group),
+        groupOf(i) === group,
     );
 }
 const selector=$("#selector"),picker=$("#camera-picker");
 // Native shooting options stay with the selected body for this session.
+const shootingPanel=$("#shooting"),shootingKey=$("#shooting-key");
+shootingKey.onclick=()=>{
+  if(opening||rec||!delays[current()])return;
+  cancelCount();
+  if(crystal)return openLCD("Options");
+  shootingPanel.showModal();
+};
+$("#shooting-done").onclick=()=>shootingPanel.close();
+shootingPanel.onclick=e=>{
+  if(e.target!==shootingPanel)return;
+  const r=shootingPanel.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)shootingPanel.close();
+};
 const delays={2:[12],5:[10],6:[10],8:[10],9:[2,10],11:[10],12:[10],13:[10],14:[10],18:[10],19:[10],20:[12]};
 const stepsPerEV={5:2,6:3,8:2,9:2};
 let bodyID=-1,seconds=0,evTicks=0,countJob=null;
@@ -116,7 +127,15 @@ function shootingOptions(){
       for(let i=max;i>=-max;i--)ev.add(new Option(evLabel(i),i));
     }
   }
-  delay.hidden=!delays[id];
+  const hasEV=!!stepsPerEV[id];
+  shootingKey.hidden=delay.hidden=!delays[id];
+  shootingKey.setAttribute("aria-label",hasEV?"Self-timer and exposure":"Self-timer");
+  shootingKey.setAttribute("aria-pressed",!!(seconds||evTicks));
+  shootingKey.title=shootingKey.ariaLabel;
+  shootingKey.querySelector("svg").setAttribute("viewBox",hasEV?"0 0 36 22":"0 0 20 22");
+  $("#ev-mark").style.display=hasEV?"":"none";
+  $("#shooting-title").textContent=looks[id][0];
+
   delay.dataset.value=seconds?seconds+"s":"Off";
   delay.setAttribute("aria-label","Self-timer, "+delay.dataset.value);
   delay.setAttribute("aria-pressed",!!seconds);
@@ -157,6 +176,16 @@ $("#category").onclick=()=>{
   positionSelector();
   selector.scrollTop=0;
 };
+function openGuide(){
+  cancelCount();
+  if(page)closeLCD();
+  if(selector.open)selector.close();
+  const frame=$("#guide-frame");
+  if(!frame.hasAttribute("src"))frame.src="guide.html";
+  $("#guide-panel").showModal();
+}
+$("#guide-link").onclick=openGuide;
+$("#guide-done").onclick=()=>$("#guide-panel").close();
 function positionSelector(){
   if(!selector.open)return;
   const anchor=$("#category").getBoundingClientRect();
@@ -173,14 +202,13 @@ selector.onclick=e=>{
 };
 function renderChoices() {
   const m = state.mode,
-    stars = state.favoritesOnly[m],
     active = current();
   const groups=m?[5,6]:[0,1,3,7,2,4];
-  const selected=stars?-1:groupOf(active);
-  $("#groups").replaceChildren(...[...groups,-1].map(id=>{
+  const selected=groupOf(active);
+  $("#groups").replaceChildren(...groups.map(id=>{
     const button=document.createElement("button");
-    const title=id===-1?"Favorites":STYLES[id];
-    const options=presets(id,id===-1);
+    const title=STYLES[id];
+    const options=presets(id);
     button.textContent=title;
     button.dataset.count=String(options.length).padStart(2,"0");
     button.disabled=!options.length;
@@ -190,36 +218,19 @@ function renderChoices() {
     button.onclick=()=>{
       if(rec||opening||!options.length)return;
       if(selector.open)selector.close();
-      state.favoritesOnly[m]=id===-1;
       if(!options.includes(active))state.ids[m]=options[0];
       sync();
     };
     return button;
   }));
-  const groupName=stars?"Favorites":STYLES[groupOf(active)];
+  const groupName=STYLES[groupOf(active)];
   $("#category span").textContent=groupName;
-  $("#category span").dataset.short=stars?"Favorites":["Disposable","35mm Film","Instant","B&W","Digital","VHS / Hi8","MiniDV","Half"][groupOf(active)];
+  $("#category span").dataset.short=["Disposable","35mm Film","Instant","B&W","Digital","VHS / Hi8","MiniDV","Half"][groupOf(active)];
   $("#category").setAttribute("aria-label","Category, "+groupName);
   $("#category").disabled=!!rec;
 
-  const star = $("#star");
-  star.textContent = favorite(active) ? "★" : "☆";
-  star.className = favorite(active) ? "on" : "";
-  star.setAttribute("aria-pressed", String(favorite(active)));
-  star.onclick = () => {
-    if (rec || opening) return;
-    state.stars = favorite(active)
-      ? state.stars.filter((i) => i !== active)
-      : [...state.stars, active];
-    if (stars) {
-      const remaining = presets();
-      if (remaining.length) state.ids[m] = remaining[0];
-      else state.favoritesOnly[m] = false;
-    }
-    sync();
-  };
 }
-// Keep the original IDs so saved favorites and video presets remain valid.
+// Keep the original IDs so saved photo and video presets remain valid.
 // Image area only. Web photo IDs 32–43 correspond to Android 24–35.
 function cameraRatio(id){
   if(isVideo(id))return 4/3;
@@ -280,6 +291,7 @@ function openLCD(next){
       }
       if(!$("#held-frame").hidden)add("Review frame 1",()=>{closeLCD();$("#held-frame").click()});
     }
+    add("Camera guide",openGuide);
     cursor=Math.min(rootCursor,lcdList.childElementCount-1);
   }else if(page==="Exposure"){
     for(const opt of $("#set-ev").options)add(opt.text,()=>{
@@ -289,7 +301,7 @@ function openLCD(next){
     for(const k of document.querySelectorAll("#groups button:not(:disabled)"))
       add(k.textContent,()=>{k.click();openLCD("Camera")},k.classList.contains("on"));
   }else if(page==="Camera"){
-    for(const id of presets())add(looks[id][1],()=>{closeLCD();state.ids[state.mode]=id;sync()},id===current());
+    for(const id of presets())add(looks[id][1]+(delays[id]?(stepsPerEV[id]?"  Timer ±":"  Timer"):""),()=>{closeLCD();state.ids[state.mode]=id;sync()},id===current());
   }else{
     shellNames.forEach((name,i)=>add(name,()=>{state.shell=i;closeLCD();sync()},i===state.shell));
   }
@@ -317,7 +329,7 @@ for(const key of document.querySelectorAll("#pad button")){
     groups[(i+Number(key.dataset.group)+groups.length)%groups.length].click();
   };
 }
-for(const key of document.querySelectorAll("nav button,#star")){
+for(const key of document.querySelectorAll("nav button")){
   key.addEventListener("click",()=>{if(page)closeLCD()},true);
 }
 let crystal=false;
@@ -574,7 +586,7 @@ function fillPlate(button,i,list){
   const frame=isHalf(i)&&button.id==="label";
   button.dataset.mark=crystal?"":frame?"FRAME "+(heldFrames.has(i)?2:1):finishes[i][5];
   button.dataset.model=model;
-  button.dataset.group=state.favoritesOnly[state.mode]?"Favorites":STYLES[groupOf(i)];
+  button.dataset.group=STYLES[groupOf(i)];
   const counter=button.querySelector("em");
   counter.classList.toggle("next",button.id==="label");
   counter.textContent=[list.indexOf(i)+1,list.length].map(n=>String(n).padStart(2,"0")).join(" / ");
@@ -846,7 +858,7 @@ setInterval(() => {
   const track = stream.getVideoTracks()[0];
   if (
     track.readyState === "ended" ||
-    (!modal.open && !picker.open && !selector.open && performance.now()-lastFrame >
+    (!modal.open && !picker.open && !shootingPanel.open && !selector.open && performance.now()-lastFrame >
       (track.muted || cam.readyState < 2 || cam.paused ? 3500 : 5500))
   )
     return recover();
@@ -856,7 +868,7 @@ function frame(t) {
   requestAnimationFrame(frame);
   if (document.hidden) return;
   if (stream && !state.mode) return;
-  if (modal.open || picker.open || selector.open || (stream && opening && !rec)) return;
+  if (modal.open || picker.open || shootingPanel.open || selector.open || (stream && opening && !rec)) return;
   if (!dirty && (!state.mode || t-last<30)) return;
   last=t;
   try { draw(t); } catch { if (stream) recover(); }
@@ -1051,7 +1063,7 @@ function openCameras(){
   if(rec||opening||picker.open||selector.open||modal.open)return;
   if(crystal)return openLCD("Camera");
   const ids=presets(),list=$("#camera-list");
-  picker.classList.toggle("half-list",isHalf(current())&&!state.favoritesOnly[state.mode]);
+  picker.classList.toggle("half-list",isHalf(current()));
   $("#picker-title").textContent=label.dataset.group;
   list.replaceChildren();
   for(const id of ids){
@@ -1061,7 +1073,15 @@ function openCameras(){
     button.className="plate";
     button.innerHTML="<small></small><b></b><em></em>";
     fillPlate(button,id,ids);
-    button.setAttribute("aria-label",looks[id][1]);
+    if(delays[id]){
+      const icon=shootingKey.querySelector("svg").cloneNode(true);
+      const ev=icon.querySelector("path:last-child");
+      ev.removeAttribute("id");
+      ev.style.display=stepsPerEV[id]?"":"none";
+      icon.setAttribute("viewBox",stepsPerEV[id]?"0 0 36 22":"0 0 20 22");
+      button.querySelector("em").replaceChildren(icon);
+    }
+    button.setAttribute("aria-label",looks[id][1]+(delays[id]?", self-timer":"")+(stepsPerEV[id]?", exposure compensation":""));
     button.setAttribute("aria-pressed",String(id===current()));
     button.onclick=()=>{
       if(rec||opening||!presets().includes(id))return;

@@ -1,6 +1,6 @@
 # RetroJelly
 
-### [📷 Open Camera](https://jeron04.github.io/RetroJelly-web/)  ·  [Download for Android](https://jeron04.github.io/RetroJelly-web/android.html)  ·  [Quick guide](https://jeron04.github.io/RetroJelly-web/about.html)
+### [📷 Open Camera](https://jeron04.github.io/RetroJelly-web/)  ·  [Download for Android](https://jeron04.github.io/RetroJelly-web/android.html)  ·  [Search the guide](https://jeron04.github.io/RetroJelly-web/guide.html)
 
 Shoot photos and video with the look of classic film cameras, early digital compacts and tape camcorders. Swipe through **36 still cameras and 8 camcorders** to see each style in the live viewfinder.
 
@@ -21,8 +21,8 @@ On launch, RetroJelly moves its finished photos and videos from `DCIM/RetroJelly
 
 ## Find your camera
 
-- **Choose a category** to narrow the selection. Tap the camera name to see the labels in that category, or swipe the name or viewfinder to cycle. Favorites lists only the cameras you starred in the current mode.
-- **Tap the star** to save a favorite. The grid, level and crosshair stay on in Photo and Video, including while recording. Motion access is needed for the level. Guides stay out of saved media.
+- **Choose a category** to narrow the selection. Tap the camera name to see the labels in that category, or swipe the name or viewfinder to cycle.
+- **Tap the timer icon** on supported cameras. A ± symbol indicates exposure compensation. The grid, level and crosshair stay on in Photo and Video, including while recording. Motion access is needed for the level. Guides stay out of saved media.
 - **Frame your shot.** The viewfinder follows the [selected camera’s aspect ratio](Camera-library.md#framing). Lens framing changes with the model. Tap the zoom control on zoom cameras to cycle through optical settings. Phone hardware limits may require a digital crop, which reduces detail.
 - **Try the same scene twice.** Each camera has its own color, contrast and texture. The iPhone viewfinder uses lightweight color and shading adjustments. Full film processing happens when you take the photo.
 
