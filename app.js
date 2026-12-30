@@ -97,6 +97,7 @@ const selector=$("#selector"),picker=$("#camera-picker");
 initPhotoOptions();
 $("#category").onclick=()=>{
   if(rec||opening)return;
+  if(crystal)return openLCD("Category");
   selector.showModal();
   positionSelector();
   selector.scrollTop=0;
@@ -180,15 +181,82 @@ function photoRatio() {
   const ratio = cameraRatio(current());
   return matchMedia("(orientation: landscape)").matches ? ratio : 1 / ratio;
 }
-for (const key of document.querySelectorAll("#pad button")) {
-  key.onclick = () => {
-    if (rec || opening) return;
-    if (key.dataset.look) return cycle(Number(key.dataset.look));
-    const groups = [...document.querySelectorAll("#groups button")];
-    if (!state.stars.some(id=>Number(isVideo(id))===state.mode)) groups.pop();
-    const at = groups.findIndex(el=>el.classList.contains("on"));
-    groups[(at+Number(key.dataset.group)+groups.length)%groups.length].click();
+const shellNames=["Crystal Green","Glacier Blue","Atomic Violet"];
+if(!Number.isInteger(state.shell)||!shellNames[state.shell])state.shell=0;
+const lcd=$("#lcd"), lcdList=$("#lcd-list");
+let page="", cursor=0, rootCursor=0;
+function closeLCD(){
+  page="";lcd.hidden=true;
+  document.documentElement.classList.remove("choosing");
+  $("#pad-menu").setAttribute("aria-expanded","false");
+  $("#flip").ariaLabel="Flip camera";
+  $("#shoot").ariaLabel=state.mode?"Record video":"Take photo";
+}
+function highlightLCD(){
+  const rows=lcdList.children;
+  $("#lcd-title").textContent=(page==="Camera"?$("#category span").textContent:page)+"   "+(cursor+1)+"/"+rows.length;
+  for(let i=0;i<rows.length;i++)rows[i].setAttribute("aria-current",String(i===cursor));
+  const row=rows[cursor];
+  lcdList.scrollTop=row.offsetTop+(row.offsetHeight-lcdList.clientHeight)/2;
+}
+function openLCD(next){
+  if(!crystal||rec||opening||modal.open)return;
+  if(!page)rootCursor=0;
+  if(page==="Options")rootCursor=cursor;
+  page=next;cursor=0;
+  lcdList.replaceChildren();
+  function add(text,action,selected=false){
+    const key=document.createElement("button"), i=lcdList.childElementCount;
+    key.textContent=text;
+    key.onclick=()=>{cursor=i;action()};
+    if(selected)cursor=i;
+    lcdList.append(key);
+  }
+  if(page==="Options"){
+    for(const name of ["Category","Camera","Shell"])
+      add(name+"  "+(name==="Shell"?shellNames[state.shell]:"›"),()=>openLCD(name));
+    if(!state.mode){
+      for(const [name,title] of [["date","Date"],["sound","Sound"],["touch","Haptics"]]){
+        const key=$("#set-"+name);
+        if(!key.hidden)add(title+(state[name]?"   ON":"   OFF"),()=>{key.click();openLCD("Options")});
+      }
+      if(!$("#held-frame").hidden)add("Review frame 1",()=>{closeLCD();$("#held-frame").click()});
+    }
+    cursor=Math.min(rootCursor,lcdList.childElementCount-1);
+  }else if(page==="Category"){
+    for(const k of document.querySelectorAll("#groups button:not(:disabled)"))
+      add(k.textContent,()=>{k.click();openLCD("Camera")},k.classList.contains("on"));
+  }else if(page==="Camera"){
+    for(const id of presets())add(looks[id][1],()=>{closeLCD();state.ids[state.mode]=id;sync()},id===current());
+  }else{
+    shellNames.forEach((name,i)=>add(name,()=>{state.shell=i;closeLCD();sync()},i===state.shell));
+  }
+  if(!lcdList.childElementCount)return closeLCD();
+  lcd.hidden=false;
+  document.documentElement.classList.add("choosing");
+  $("#pad-menu").setAttribute("aria-expanded","true");
+  $("#flip").ariaLabel="Back";$("#shoot").ariaLabel="Select";
+  highlightLCD();
+}
+function lcdKey(dir){
+  if(dir==="right")return lcdList.children[cursor].click();
+  if(dir==="left")return page==="Options"?closeLCD():openLCD("Options");
+  const n=lcdList.childElementCount;
+  cursor=(cursor+dir+n)%n;highlightLCD();
+}
+for(const key of document.querySelectorAll("#pad button")){
+  key.onclick=()=>{
+    if(rec||opening)return;
+    if(key.id==="pad-menu")return page?closeLCD():openLCD("Options");
+    if(page)return lcdKey(key.dataset.look?(key.dataset.look==="1"?"right":"left"):Number(key.dataset.group));
+    if(key.dataset.look)return cycle(Number(key.dataset.look));
+    const groups=[...document.querySelectorAll("#groups button:not(:disabled)")];
+    const i=groups.findIndex(el=>el.classList.contains("on"));
+    groups[(i+Number(key.dataset.group)+groups.length)%groups.length].click();
   };
+}
+for(const key of document.querySelectorAll("nav button,#star")){
+  key.addEventListener("click",()=>{if(page)closeLCD()},true);
 }
 let crystal=false;
 delete state.theme;
@@ -205,12 +273,15 @@ function bodyFinish(){
   const id=current(), root=document.documentElement;
   const [tag,shell,ink,accent,cap,mark]=finishes[id];
   root.classList.toggle("pocket",crystal);
+  root.dataset.shell=state.shell;
+  if(crystal && $("#zoom").parentNode!==$("#toolbar"))$("#toolbar").append($("#zoom"));
+  if(!crystal && $("#zoom").parentNode===$("#toolbar"))$("#shoot").before($("#zoom"));
   const rail=crystal?viewfinder:$("#deck");
   if($("#toolbar").parentNode!==rail)rail.append($("#toolbar"));
   decorateHousing(root,id);
   decorateHousing($(".strip"),id);
   $("#flip").ariaLabel="Flip camera";
-  $('meta[name="theme-color"]').content=crystal?"#53d995":"#"+shell;
+  $('meta[name="theme-color"]').content=crystal?["#53d995","#76cfff","#b19af5"][state.shell]:"#"+shell;
 }
 const viewfinder = $("section");
 let gesture, sequence="", lastGesture=0;
@@ -218,7 +289,7 @@ viewfinder.addEventListener("dragstart",e=>e.preventDefault());
 function lockTheme(){
   sequence="";gesture=null;showProgress(0);
   if(!crystal)return;
-  crystal=false;
+  closeLCD();crystal=false;
   bodyFinish();renderChoices();
   layoutFinder();
   dirty=true;
@@ -240,7 +311,7 @@ function showProgress(n){
 }
 function beginGesture(e,id){
   gesture=null;
-  if(rec||modal.open||e.target.closest("button"))return;
+  if(page||rec||modal.open||e.target.closest("button"))return;
   gesture={x:e.clientX,y:e.clientY,id,dx:0,dy:0};
 }
 function trackGesture(e,id){
@@ -274,7 +345,7 @@ function finishGesture(e,id){
   if(sequence===combination){
     crystal=true;sequence="";
     sync();
-    notice("Crystal Green unlocked");
+    notice(shellNames[state.shell]+" unlocked");
   }
   showProgress(sequence.length);
 }
@@ -395,8 +466,8 @@ function updateTrackZoom(){
 }
 function layoutFinder() {
   const finder = $("#finder"),
-    w = $("section").clientWidth - (document.documentElement.classList.contains("pocket") && matchMedia("(orientation:portrait)").matches ? 48 : 0),
-    h = $("section").clientHeight - (document.documentElement.classList.contains("pocket") && matchMedia("(orientation:portrait)").matches ? 86 : 0);
+    w = $("section").clientWidth - (crystal ? 24 : 0),
+    h = $("section").clientHeight - (crystal ? 54 : 0);
   const a = rec ? canvas.width/canvas.height : photoRatio();
   finder.style.width = Math.min(w, h * a) + "px";
   finder.style.height = Math.min(h, w / a) + "px";
@@ -879,6 +950,7 @@ $("#flash").onclick = async (e) => {
   }
 };
 $("#flip").onclick = () => {
+  if(page)return lcdKey("left");
   if (rec || opening) return;
   front = !front;
   start();
@@ -911,6 +983,7 @@ for (let m of [0, 1])
 const label = $("#label");
 function openCameras(){
   if(rec||opening||picker.open||selector.open||modal.open)return;
+  if(crystal)return openLCD("Camera");
   const ids=presets(),list=$("#camera-list");
   picker.classList.toggle("half-list",isHalf(current())&&!state.favoritesOnly[state.mode]);
   $("#picker-title").textContent=label.dataset.group;
@@ -962,7 +1035,7 @@ label.onpointerup = (e) => {
   const tap=down.tap && Math.hypot(dx,dy)<=10;
   down = null;
   ignoreClick=!tap;
-  if (!tap && Math.abs(dx) >= 24 && Math.abs(dx)>1.5*Math.abs(dy)) cycle(dx<0?1:-1);
+  if (!page && !tap && Math.abs(dx) >= 24 && Math.abs(dx)>1.5*Math.abs(dy)) cycle(dx<0?1:-1);
 };
 label.onclick = (e) => {
   if(!ignoreClick || !e.detail)openCameras();
@@ -1082,6 +1155,7 @@ function review(s) {
   } else fallback();
 }
 $("#shoot").onclick = async () => {
+  if(page)return lcdKey("right");
   if (opening) return;
   if (rec) {
     if (rec.state === "recording") rec.stop();
