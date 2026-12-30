@@ -34,11 +34,15 @@ let state = JSON.parse(
   dirty = true,
   noise = 0,
   prev = 0;
+const tuning=typeof profileData==="undefined"?{base:{},ev:{},stock:{}}:profileData;
+const originalID=id=>tuning.base[id]??id;
+if(!looks[state.ids[0]])state.ids[0]=0;
 const isVideo = (i) => i >= 24 && i < 32;
 // Keep each camera loaded until its JPEG has been encoded.
 state.frameStock ??= {};
 state.framePhase ??= {};
 pools.forEach((pool,id)=>{
+  if(pool?.length===1)state.frameStock[id]=pool[0];
   if(pool?.length>1 && !Number.isInteger(state.framePhase[id]))
     state.framePhase[id]=Math.floor(Math.random()*65536);
   if(pool?.length>1 && !pool.includes(state.frameStock[id]))
@@ -108,8 +112,11 @@ shootingPanel.onclick=e=>{
 };
 const delays={2:[12],5:[10],6:[10],8:[10],9:[2,10],11:[10],12:[10],13:[10],14:[10],18:[10],19:[10],20:[12]};
 const stepsPerEV={5:2,6:3,8:2,9:2};
+for(const [id,base] of Object.entries(tuning.base)){
+  delays[id]=delays[base];stepsPerEV[id]=stepsPerEV[base];
+}
 let bodyID=-1,seconds=0,evTicks=0,countJob=null;
-function exposureGain(){return evTicks?2**(evTicks/(2.2*stepsPerEV[bodyID])):1}
+function exposureGain(){return 2**(((tuning.ev[bodyID]||0)+(evTicks?evTicks/stepsPerEV[bodyID]:0))/2.2)}
 function evLabel(ticks){
   return (ticks>0?"+":"")+(ticks?(ticks/stepsPerEV[bodyID]).toFixed(1):"0")+" EV";
 }
@@ -148,7 +155,7 @@ $("#set-delay").onclick=()=>{
   seconds=list[list.indexOf(seconds)+1]||0;
   shootingOptions();
 };
-function evLimit(){return (bodyID===9?4:2)*(stepsPerEV[bodyID]||0)}
+function evLimit(){return (originalID(bodyID)===9?4:2)*(stepsPerEV[bodyID]||0)}
 function adjustEV(direction){
   evTicks=direction?Math.max(-evLimit(),Math.min(evLimit(),evTicks+direction)):0;
   shootingOptions();layoutFinder();dirty=true;
@@ -159,7 +166,7 @@ $("#ev-plus").onclick=()=>adjustEV(1);
 $("#set-ev").onclick=()=>adjustEV(0);
 function startCount(){
   const end=performance.now()+seconds*1000;
-  if(current()!==9)seconds=0;
+  if(originalID(current())!==9)seconds=0;
   shootingOptions();
   function tick(){
     const left=end-performance.now();
@@ -795,7 +802,7 @@ function draw(now = performance.now(), full = false) {
       r[k + 3] = r[k + 3] < 0 ? r[k + 3] * f(.78) : r[k + 3] - lift;
     }
     const em=emulsions[state.frameStock?.[i]??0];
-    const base=category(i)===4 ? [0,0,pitch<540?1:2.4,0] : stocks[i]||[.33,.042,2.36,0];
+    const base=tuning.stock[i]??(category(i)===4 ? [0,0,pitch<540?1:2.4,0] : stocks[originalID(i)]||[.33,.042,2.36,0]);
     set("stock",f(base[0])+f(em[3]),base[1],f(base[2])*f(em[6]),base[3]);
     r[6]=f(r[6])*f(em[4]);
     const phase=state.framePhase?.[i]??0;

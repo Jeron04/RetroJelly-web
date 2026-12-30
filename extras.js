@@ -105,7 +105,7 @@ function photoOptions(){
 function feedback(id){
   if(state.touch) try{navigator.vibrate?.(13)}catch{}
   if(!state.sound)return;
-  const n=id>=32?id-8:id;
+  const source=originalID(id),n=source>=32?source-8:source;
   if(!window.Audio)return;
   const click=new Audio(window.previewSound?.[n]||"sounds/snap"+n+".wav");
   click.volume=.55;
