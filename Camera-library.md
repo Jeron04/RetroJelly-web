@@ -71,3 +71,17 @@ Video uses the standard 4:3 display shape for VHS-C, VHS, Hi8 and DV, including 
 Fixed lenses use automatic framing. Zoom models use tap positions within the optical range. The phone may crop digitally to simulate the original field of view. Exact framing depends on the phone. Half-frame uses a 1.44× format factor. Wide angles cannot extend beyond the available camera feed.
 
 Reference examples include the [FD7 40–400 mm](https://www.manua.ls/sony/mvc-fd7/manual?p=44), [DC120 38–114 mm](https://www.manua.ls/kodak/dc120/manual?p=39), [TRV65 18×](https://www.manua.ls/sony/ccd-trv65/manual?p=77), [TRV87 20×](https://www.manua.ls/sony/ccd-trv87/manual?p=77), [VX1000 10×](https://www.manua.ls/sony/dcr-vx1000/manual?p=71), [XL1 kit lens 16×](https://global.canon/en/c-museum/product/dvc666.html) and [Optura 14×](https://global.canon/en/c-museum/product/dvc665.html). Models without confirmed specifications use estimates.
+
+## Shooting options
+
+Tap the category name and scroll below the camera groups. On the handheld skin, press the center of the D-pad. The controls start off or at zero. Changing the model clears them. A second shutter press cancels a countdown.
+
+| Camera | Self-timer | Exposure compensation |
+| --- | --- | --- |
+| [Minolta TC-1](https://www.manualslib.com/manual/4188731/Minolta-Tc-1.html) | 2 or 10 seconds, repeats until switched off | ±4 EV in half stops |
+| [Nikon 35Ti](https://www.butkus.org/chinon/nikon/nikon_35_ti/nikon_35_ti.htm) | 10 seconds | ±2 EV in third stops |
+| [Contax T2](https://www.butkus.org/chinon/contax/contax_t2/contax_t2.htm) and [Ricoh GR1](https://www.butkus.org/chinon/ricoh/ricoh_gr1/ricoh_gr1.htm) | 10 seconds | ±2 EV in half stops |
+| [Olympus Stylus Epic](https://www.manualslib.com/manual/968920/Olympus-Stylus-Epic.html) and Olympus Stylus Zoom 115 | 12 seconds | — |
+| Leica Minilux, Konica Big Mini BM-201, Yashica T4, Konica Hexar AF, Pentax Espio Mini and [Kodak DC120](https://www.manualslib.com/manual/89205/Kodak-Digital-Science-Dc120.html) | 10 seconds | — |
+
+A dash means the setting is unavailable in this release. Exposure compensation simulates brightness in the preview and final render. It cannot change the phone’s aperture, freeze motion or restore clipped highlights. The exposure ranges follow the TC-1 compensation section, 35Ti pages 46–47, T2 specifications and GR1 exposure dial instructions.

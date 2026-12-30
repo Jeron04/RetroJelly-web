@@ -1049,3 +1049,10 @@ section {touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tou
 #lcd-list button:before{content:"▶";display:inline-block;width:21px;visibility:hidden}
 #lcd-list [aria-current=true]{background:#233a29;color:#ccdbab}
 #lcd-list [aria-current=true]:before{visibility:visible}
+#selector #photo-options #set-delay:after{content:attr(data-value)}
+#photo-options label:not([hidden]){display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 4px;font:700 11px Arial;letter-spacing:.5px;text-transform:uppercase}
+#photo-options #set-ev{font:700 12px monospace;max-width:88px;color:var(--print);background:var(--key)}
+#shot-clock,#shot-info{position:absolute;z-index:4;pointer-events:none;color:white;background:#141618d9;border-radius:5px;padding:6px 9px;font:700 12px monospace;white-space:pre}
+#shot-clock{top:50%;left:50%;transform:translate(-50%,-50%)}
+#shot-info{right:12px;top:12px}
+.pocket #shot-info{top:52px;right:16px}

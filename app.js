@@ -94,11 +94,66 @@ function presets(
     );
 }
 const selector=$("#selector"),picker=$("#camera-picker");
+// Native shooting options stay with the selected body for this session.
+const delays={2:[12],5:[10],6:[10],8:[10],9:[2,10],11:[10],12:[10],13:[10],14:[10],18:[10],19:[10],20:[12]};
+const stepsPerEV={5:2,6:3,8:2,9:2};
+let bodyID=-1,seconds=0,evTicks=0,countJob=null;
+function exposureGain(){return evTicks?2**(evTicks/(2.2*stepsPerEV[bodyID])):1}
+function evLabel(ticks){
+  return (ticks>0?"+":"")+(ticks?(ticks/stepsPerEV[bodyID]).toFixed(1):"0")+" EV";
+}
+function cancelCount(){
+  clearTimeout(countJob);countJob=null;
+  $("#shot-clock").hidden=true;
+}
+function shootingOptions(){
+  const id=current(),delay=$("#set-delay"),ev=$("#set-ev");
+  if(bodyID!==id){
+    cancelCount();bodyID=id;seconds=evTicks=0;
+    ev.replaceChildren();
+    if(stepsPerEV[id]){
+      const max=(id===9?4:2)*stepsPerEV[id];
+      for(let i=max;i>=-max;i--)ev.add(new Option(evLabel(i),i));
+    }
+  }
+  delay.hidden=!delays[id];
+  delay.dataset.value=seconds?seconds+"s":"Off";
+  delay.setAttribute("aria-label","Self-timer, "+delay.dataset.value);
+  delay.setAttribute("aria-pressed",!!seconds);
+  ev.parentElement.hidden=!stepsPerEV[id];ev.value=String(evTicks);
+  const status=$("#shot-info");
+  status.textContent=[seconds?"TIMER "+seconds+"s":"",evTicks?evLabel(evTicks):""].filter(Boolean).join("  ");
+  status.hidden=!status.textContent;
+}
+$("#set-delay").onclick=()=>{
+  const list=delays[current()];
+  seconds=list[list.indexOf(seconds)+1]||0;
+  shootingOptions();
+};
+$("#set-ev").onchange=e=>{
+  evTicks=Number(e.target.value);
+  shootingOptions();layoutFinder();dirty=true;
+};
+function startCount(){
+  const end=performance.now()+seconds*1000;
+  if(current()!==9)seconds=0;
+  shootingOptions();
+  function tick(){
+    const left=end-performance.now();
+    if(document.hidden||left < -1000||page||modal.open||picker.open||selector.open)return cancelCount();
+    if(left<=0){cancelCount();return takeShot(true)}
+    const clock=$("#shot-clock");
+    clock.textContent=Math.ceil(left/1000)+" · Tap shutter to cancel";
+    clock.hidden=false;
+    countJob=setTimeout(tick,Math.min(left,1000));
+  }
+  tick();
+}
 initPhotoOptions();
 $("#category").onclick=()=>{
   if(rec||opening)return;
   if(crystal)return openLCD("Category");
-  selector.showModal();
+  cancelCount();selector.showModal();
   positionSelector();
   selector.scrollTop=0;
 };
@@ -201,6 +256,7 @@ function highlightLCD(){
 }
 function openLCD(next){
   if(!crystal||rec||opening||modal.open)return;
+  cancelCount();
   if(!page)rootCursor=0;
   if(page==="Options")rootCursor=cursor;
   page=next;cursor=0;
@@ -216,6 +272,8 @@ function openLCD(next){
     for(const name of ["Category","Camera","Shell"])
       add(name+"  "+(name==="Shell"?shellNames[state.shell]:"›"),()=>openLCD(name));
     if(!state.mode){
+      if(delays[current()])add("Self-timer   "+$("#set-delay").dataset.value,()=>{$("#set-delay").click();openLCD("Options")});
+      if(stepsPerEV[current()])add("Exposure   "+evLabel(evTicks),()=>openLCD("Exposure"));
       for(const [name,title] of [["date","Date"],["sound","Sound"],["touch","Haptics"]]){
         const key=$("#set-"+name);
         if(!key.hidden)add(title+(state[name]?"   ON":"   OFF"),()=>{key.click();openLCD("Options")});
@@ -223,6 +281,10 @@ function openLCD(next){
       if(!$("#held-frame").hidden)add("Review frame 1",()=>{closeLCD();$("#held-frame").click()});
     }
     cursor=Math.min(rootCursor,lcdList.childElementCount-1);
+  }else if(page==="Exposure"){
+    for(const opt of $("#set-ev").options)add(opt.text,()=>{
+      evTicks=Number(opt.value);closeLCD();shootingOptions();layoutFinder();dirty=true;
+    },opt.selected);
   }else if(page==="Category"){
     for(const k of document.querySelectorAll("#groups button:not(:disabled)"))
       add(k.textContent,()=>{k.click();openLCD("Camera")},k.classList.contains("on"));
@@ -493,7 +555,7 @@ function layoutFinder() {
     const rgb=look.slice(4,7).map((v,k)=>Math.round(Math.min(255,Math.max(0,125+((v-gain)*128+look[k+7]-bias+em[k])*9))));
     finder.style.setProperty("--tint",sat===0?"transparent":"rgba("+rgb.join(",")+",.11)");
     finder.style.setProperty("--falloff",Math.min(.45,look[12]*3));
-    cam.style.filter="contrast("+contrast+") brightness("+brightness+") saturate("+sat+")";
+    cam.style.filter="contrast("+contrast+") brightness("+(brightness*exposureGain())+") saturate("+sat+")";
   }else cam.style.filter="";
   cam.style.transform = "scale(" + (front ? -zoom : zoom) + "," + zoom + ")";
 }
@@ -518,6 +580,7 @@ function fillPlate(button,i,list){
   counter.textContent=[list.indexOf(i)+1,list.length].map(n=>String(n).padStart(2,"0")).join(" / ");
 }
 function sync() {
+  shootingOptions();
   updateHalfPreview();
   photoOptions();
   watchLevel();
@@ -727,7 +790,7 @@ function draw(now = performance.now(), full = false) {
     set("lens",...optics[i]);
     set("flashFalloff",stream && category(i)!==4 && $("#flash").classList.contains("on") ? 1 : 0);
     set("viewPixels",...(full||!stream?[0,0]:[w,h]));
-    set("gain", ...r.slice(0, 3));
+    set("gain", ...r.slice(0, 3).map(x=>x*exposureGain()));
     set("bias", ...r.slice(3, 6));
     set("style", ...r.slice(6));
     set(
@@ -806,6 +869,7 @@ new ResizeObserver(() => {
 requestAnimationFrame(frame);
 const stopTracks = (s) => s?.getTracks().forEach((t) => t.stop());
 function pause(msg) {
+  cancelCount();
   if (rec?.state === "recording") rec.stop();
   stopTracks(stream);
   stream = null;
@@ -915,6 +979,7 @@ async function resumeGranted() {
 }
 let releaseTimer;
 document.onvisibilitychange = () => {
+  if(document.hidden)cancelCount();
   clearTimeout(releaseTimer);
   if (document.hidden) {
     if (rec?.state === "recording") rec.stop();
@@ -982,6 +1047,7 @@ for (let m of [0, 1])
   };
 const label = $("#label");
 function openCameras(){
+  cancelCount();
   if(rec||opening||picker.open||selector.open||modal.open)return;
   if(crystal)return openLCD("Camera");
   const ids=presets(),list=$("#camera-list");
@@ -1154,7 +1220,9 @@ function review(s) {
     };
   } else fallback();
 }
-$("#shoot").onclick = async () => {
+$("#shoot").onclick = () => takeShot(false);
+async function takeShot(timed) {
+  if(countJob!==null)return cancelCount();
   if(page)return lcdKey("right");
   if (opening) return;
   if (rec) {
@@ -1166,6 +1234,7 @@ $("#shoot").onclick = async () => {
     recover();
     return notice("Reconnecting camera…");
   }
+  if(!state.mode&&seconds&&!timed)return startCount();
   if (!draw(performance.now(), true)) return notice("Camera starting…");
   const preset = current(),
     id = Date.now();
