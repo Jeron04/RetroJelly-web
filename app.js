@@ -112,8 +112,9 @@ shootingPanel.onclick=e=>{
 };
 const delays={2:[12],5:[10],6:[10],8:[10],9:[2,10],11:[10],12:[10],13:[10],14:[10],18:[10],19:[10],20:[12]};
 const stepsPerEV={3:2,5:2,6:3,8:2,9:2};
+const modelTimers={"Olympus AF-1":[12],"Nikon L35AW AF":[10],"Canon Sure Shot Supreme":[10]};
 for(const [id,base] of Object.entries(tuning.base)){
-  delays[id]=delays[base];stepsPerEV[id]=stepsPerEV[base];
+  delays[id]=Object.hasOwn(modelTimers,looks[id][1])?modelTimers[looks[id][1]]:delays[base];stepsPerEV[id]=stepsPerEV[base];
 }
 let bodyID=-1,seconds=0,evTicks=0,countJob=null;
 let specialOn=false,panoOn=false;

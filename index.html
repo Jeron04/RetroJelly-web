@@ -28,7 +28,7 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=464"
+    href="style.css?v=465"
   />
   <body>
     <main>
@@ -116,14 +116,14 @@
     <output hidden></output>
     <script>
       if (!androidDevice) {
-        for (const src of ["looks.js?v=464","marks.js?v=464","bodies.js?v=464", "extras.js?v=464","profiles.js?v=464"]) {
+        for (const src of ["looks.js?v=465","marks.js?v=465","bodies.js?v=465", "extras.js?v=465","profiles.js?v=465"]) {
           const script = document.createElement("script");
           script.async = false;
           script.src = src;
           if(src.startsWith("profiles.js")){
             const launch=()=>{
               const app=document.createElement("script");
-              app.src="app.js?v=464";
+              app.src="app.js?v=465";
               document.body.append(app);
             };
             script.onload=()=>typeof profileReady==="undefined"?launch():profileReady.then(launch,launch);
