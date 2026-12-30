@@ -398,12 +398,13 @@ function fillPlate(button,i,list){
     badge.replaceChildren(img);
   }else badge.textContent=make;
   button.querySelector("b").textContent = name;
-  button.dataset.mark=crystal?"":finishes[i][5];
+  const frame=isHalf(i)&&button.id==="label";
+  button.dataset.mark=crystal?"":frame?"FRAME "+(heldFrames.has(i)?2:1):finishes[i][5];
   button.dataset.model=model;
   button.dataset.group=state.favoritesOnly[state.mode]?"Favorites":STYLES[groupOf(i)];
   const counter=button.querySelector("em");
   counter.classList.toggle("next",button.id==="label");
-  counter.textContent=isHalf(i)&&button.id==="label"?(heldFrames.has(i)?"2 / 2":"1 / 2"):[list.indexOf(i)+1,list.length].map(n=>String(n).padStart(2,"0")).join(" / ");
+  counter.textContent=[list.indexOf(i)+1,list.length].map(n=>String(n).padStart(2,"0")).join(" / ");
 }
 function sync() {
   photoOptions();
@@ -867,6 +868,7 @@ const label = $("#label");
 function openCameras(){
   if(rec||opening||picker.open||selector.open||modal.open)return;
   const ids=presets(),list=$("#camera-list");
+  picker.classList.toggle("half-list",isHalf(current())&&!state.favoritesOnly[state.mode]);
   $("#picker-title").textContent=label.dataset.group;
   list.replaceChildren();
   for(const id of ids){

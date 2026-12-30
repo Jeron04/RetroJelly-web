@@ -1197,3 +1197,13 @@ section {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #camera-list .active em:before{content:"✓ ";display:inline}
 #camera-list .plate:active{opacity:.79}
 @media(max-width:340px){#camera-list{padding:7px;gap:7px}#camera-list .plate b{font-size:14px}}
+
+:root:not(.pocket) #label[data-mark^="FRAME"]:after{font:700 10px/16px monospace;letter-spacing:0}
+:root:not(.pocket) .housing[data-camera-id="42"] :is(#label,.plate) small img{filter:brightness(0) invert(.94)}
+@media (max-height:450px){
+ #camera-picker.half-list{max-height:98dvh}
+ #camera-picker.half-list header{min-height:42px}
+ .half-list #camera-list{max-height:calc(98dvh - 45px);padding:5px;gap:5px}
+ .half-list #camera-list .housing{padding:2px}
+ .half-list #camera-list .plate{height:clamp(49px,calc(24dvh - 22px),58px);min-height:49px}
+}
