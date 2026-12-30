@@ -2,7 +2,7 @@
 
 ### [📷 Open Camera](https://jeron04.github.io/RetroJelly-web/)  ·  [Download for Android](https://jeron04.github.io/RetroJelly-web/android.html)  ·  [Search the guide](https://jeron04.github.io/RetroJelly-web/guide.html)
 
-Shoot photos and video with the look of classic film cameras, early digital compacts and tape camcorders. Swipe through **36 still cameras and 8 camcorders** to see each style in the live viewfinder.
+Shoot photos and video with the look of classic film cameras, early digital compacts and tape camcorders. Swipe through the camera library to see each style in the live viewfinder.
 
 <p align="center">
   <a href="https://jeron04.github.io/RetroJelly-web/"><img src="images/kodak.jpg" width="29%" alt="Open Camera · Kodak FunSaver"></a>

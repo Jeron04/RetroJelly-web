@@ -52,6 +52,11 @@ Video uses the standard 4:3 display shape for VHS-C, VHS, Hi8 and DV, including 
 | Olympus PEN EE-3 | 4:3 | 28 mm f/3.5, half-frame | Daylight color and soft edges | Interpretive profile |
 | Olympus PEN D | 4:3 | 32 mm f/1.9, half-frame | Fine detail and cool shadows | Interpretive profile |
 | Canon Demi EE17 | 4:3 | 30 mm f/1.7, half-frame | Warm skin and gentle glow | Interpretive profile |
+| Olympus AF-1 | 3:2 | 35 mm f/2.8 | Warm daylight · gentle edges | [Sample gallery](https://www.lomography.com/cameras/3330143-olympus-af-1) |
+| Nikon L35AW AF | 3:2 | 35 mm f/2.8 | Cool shadows · stronger corner falloff | [Sample gallery](https://www.lomography.com/cameras/3358139-nikon-l35awaf) |
+| Canon Sure Shot Supreme | 3:2 | 38 mm f/2.8 | Soft contrast · lifted shadows | [Sample gallery](https://www.lomography.com/cameras/3321912-canon-sure-shot-supreme) |
+| Yashica T5D | 3:2 | 35 mm f/3.5 | Deep blacks · crisp color | [Sample gallery](https://www.lomography.com/cameras/3351955-yashica-t5d) |
+| Ricoh GR1s Date | 3:2 | 28 mm f/2.8 | Black and white · fine detail | [Sample gallery](https://www.lomography.com/cameras/3338691-ricoh-gr1s) |
 
 ## Camcorders
 
