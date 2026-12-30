@@ -1,5 +1,5 @@
 const prefix = "RetroJelly-" + self.registration.scope;
-const version = prefix + "451";
+const version = prefix + "451-guide";
 const assets = [
   "./",
   "index.html",
