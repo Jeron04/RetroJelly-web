@@ -5,196 +5,201 @@ nav{display:flex;gap:5px;padding:4px;border-radius:12px;background:#e6e4da}butto
 article,summary{display:flex;gap:12px;align-items:center;padding:12px 0}article,details{border-bottom:1px solid #dcdacf}article>svg,summary>svg{box-sizing:content-box;padding:8px;background:#e2e9dd;color:#264735;border-radius:11px}section:nth-of-type(2) article>svg{background:#f5e5cf;color:#814524}
 strong,summary{font-weight:680}p{color:#425048;margin:2px 0 0;font-size:14px}summary{list-style:none;cursor:pointer;line-height:1.25}summary::-webkit-details-marker{display:none}summary:after{content:"+";margin-left:auto;font:20px monospace;color:#864326}details[open] summary:after{content:"−"}details p{margin:0 0 10px}details div{padding:0 0 12px 4px;display:flex;gap:6px;flex-wrap:wrap}span{display:inline-flex;align-items:center;gap:5px;font-size:13px;background:#ebe8de;padding:6px 9px;border-radius:6px}span svg{width:17px;height:17px}
 [hidden]{display:none!important}main{padding-bottom:44px}output{display:block;padding-top:12px;color:#52594f;font-size:14px}@media(max-width:340px){header div,main{padding-inline:12px}article,summary{gap:9px}h1{font-size:16px}}
+article>svg,article>.face{box-sizing:border-box;display:grid;place-items:center;width:56px;height:40px;padding:8px;flex:none;border-radius:9px;background:#e2e9dd;color:#264735}
+.face{font:700 11px monospace;white-space:nowrap;padding:0!important}
+article>.face{font-size:12px}section:nth-of-type(2) article>.face{background:#f5e5cf;color:#814524}
+span{max-width:100%;overflow-wrap:anywhere}span svg[viewBox="0 0 36 22"]{width:28px}
 </style><header><div><h1>Retro<b>Jelly</b> / Guide</h1><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6"/></svg><input type="search" aria-label="Search cameras and controls" placeholder="Search cameras or controls"></label></div></header><main>
 <nav><button aria-pressed="true">Controls</button><button aria-pressed="false">Cameras</button></nav><output hidden aria-live="polite"></output>
-<section><h2>Take a shot</h2>
-<article data-tags="model menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg><div><strong>Choose a camera</strong><p>Pick a category. Tap the camera name to see the list.</p></div></article>
-<article data-tags=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M7 7l-5 5 5 5M17 7l5 5-5 5"/></svg><div><strong>Switch cameras</strong><p>Swipe left or right on the picture or name.</p></div></article>
-<article data-tags="selfie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 0 1 16-4l2 3 M21 4v5h-5 M21 14a9 9 0 0 1-16 4l-2-3 M3 20v-5h5"/></svg><div><strong>Flip</strong><p>Tap to switch between front and rear.</p></div></article>
-<article data-tags="shutter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3ZM3 17l5-5 5 5 4-4 4 4M16 9a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg><div><strong>Photo</strong><p>Tap the big round button. Review, then save or discard.</p></div></article>
-<article data-tags="microphone audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h13v12H2ZM15 10l7-4v12l-7-4"/></svg><div><strong>Video</strong><p>Choose your mic setting. Tap once to record, again to stop.</p></div></article>
-<article data-tags="pair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2ZM12 4v16M5 11l2-1v5M15 11q2-3 4 0l-4 4h4"/></svg><div><strong>Half-frame</strong><p>Take two shots for one photo. Hold upright for side by side, sideways for stacked.</p></div></article>
-<article data-tags="half frame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3ZM7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><div><strong>Keep just frame 1</strong><p>Open the category menu → Review frame 1. Save before leaving.</p></div></article>
+<section><h2>Camera</h2>
+<article data-tags="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg><div><strong>Category</strong><p>Opens the camera categories.</p></div></article>
+<article data-tags="list model"><b class="face" aria-hidden="true">T2</b><div><strong>Camera name</strong><p>Shows the cameras in this category.</p></div></article>
+<article data-tags="selfie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 0 1 16-4l2 3 M21 4v5h-5 M21 14a9 9 0 0 1-16 4l-2-3 M3 20v-5h5"/></svg><div><strong>Flip</strong><p>Switches between front and rear cameras.</p></div></article>
+<article data-tags=""><b class="face" aria-hidden="true">Photo</b><div><strong>Photo</strong><p>Switches to still photos.</p></div></article>
+<article data-tags=""><b class="face" aria-hidden="true">Video</b><div><strong>Video</strong><p>Switches to video.</p></div></article>
+<article data-tags="capture"><b class="face" aria-hidden="true">◉</b><div><strong>Shutter</strong><p>Takes a photo or starts and stops recording.</p></div></article>
+<article data-tags="audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9,5A3,3 0,0 1,15 5V11A3,3 0,0 1,9 11ZM5,10V11A7,7 0,0 0,19 11V10M12,18V22M9,22H15"/></svg><div><strong>Mic</strong><p>Turns video sound on or off.</p></div></article>
+<article data-tags="shell theme"><b class="face" aria-hidden="true">≡</b><div><strong>Handheld menu</strong><p>Opens the D-pad controls.</p></div></article>
 </section>
 <section><h2>On supported cameras</h2>
-<article data-tags="night torch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2L4 14h7l-1 8 10-13h-7z"/></svg><div><strong>Flash</strong><p>Tap the bolt to toggle light. Low light adjusts automatically.</p></div></article>
-<article data-tags=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3ZM7 3v4M17 3v4M3 10h18M8 14h1M14 14h1M8 17h1M14 17h1"/></svg><div><strong>Date stamp</strong><p>Tap the calendar to print today’s date.</p></div></article>
-<article data-tags="countdown"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M9 2h6M12 10v4l3 2M18 8l2-2"/></svg><div><strong>Self-timer</strong><p>Tap the clock. Choose a delay. Press the shutter to start, again to cancel.</p></div></article>
-<article data-tags="brightness"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M3 7h8M5 19L19 5M13 17h8"/></svg><div><strong>Exposure</strong><p>Tap the clock marked ±. Use + to brighten or − to darken. Tap the EV number to reset.</p></div></article>
-<article data-tags="mm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6"/></svg><div><strong>Zoom</strong><p>Tap the lens number to change zoom.</p></div></article>
+<article data-tags="torch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2L4 14h7l-1 8 10-13h-7z"/></svg><div><strong>Flash</strong><p>Turns the light on or off.</p></div></article>
+<article data-tags="calendar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1m4 0h1"/></svg><div><strong>Date stamp</strong><p>Prints today’s date on the photo.</p></div></article>
+<article data-tags="countdown"><svg aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/>  </svg><div><strong>Self-timer</strong><p>Delays the shutter.</p></div></article>
+<article data-tags="ev"><svg aria-hidden="true" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/> <path class="mark" d="M23 5v6 M20 8h6 M23 17L33 5 M29 15h6"/> </svg><div><strong>Timer and exposure</strong><p>Sets a delay or adjusts brightness with + and −.</p></div></article>
+<article data-tags="mm"><b class="face" aria-hidden="true">38mm</b><div><strong>Zoom</strong><p>Cycles through the lens settings.</p></div></article>
+<article data-tags="meter"><b class="face" aria-hidden="true">SPOT</b><div><strong>Spot metering</strong><p>Sets brightness from the center of the frame.</p></div></article>
+<article data-tags="polaroid slider"><b class="face" aria-hidden="true">−━●━+</b><div><strong>Lighten or darken</strong><p>Slide toward + to brighten or − to darken.</p></div></article>
+<article data-tags="wide crop"><b class="face" aria-hidden="true">PANO</b><div><strong>Panorama</strong><p>Switches between standard and panoramic framing.</p></div></article>
 </section>
-<section><h2>Save and share</h2>
-<article data-tags="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2M7 7l5-5 5 5M6 10H3v11h18V10h-3"/></svg><div><strong>iPhone</strong><p>Save to Photos → Save Image or Save Video. Check Photos before closing.</p></div></article>
-<article data-tags="gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3ZM7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><div><strong>Android</strong><p>Tap Save for photos. Videos save automatically. Open Roll to share.</p></div></article>
-<article data-tags="android backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3ZM3 17l5-5 5 5 4-4 4 4M16 9a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg><div><strong>Google Photos</strong><p>Collections → On this device → RetroJelly.</p></div></article>
-</section>
-<section><h2>Setup and tips</h2>
-<article data-tags="crosshair focus brackets motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v18M16 3v18M3 8h18M3 16h18"/></svg><div><strong>Grid and level</strong><p>Line up the center marks. Guides stay out of photos and video.</p></div></article>
-<article data-tags="film filter render"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3ZM3 17l5-5 5 5 4-4 4 4M16 9a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg><div><strong>Preview</strong><p>Check the final photo for full color and grain.</p></div></article>
-<article data-tags="haptics shutter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8M19 5q7 7 0 14"/></svg><div><strong>Sound and vibration</strong><p>Open the category menu to change these settings.</p></div></article>
-<article data-tags="permissions app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2M7 7l5-5 5 5M6 10H3v11h18V10h-3"/></svg><div><strong>Install on iPhone</strong><p>In Safari, tap Share → Add to Home Screen. Allow camera access.</p></div></article>
-<article data-tags="apk install"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M7 4h4v6H7ZM3 17h10m4 0h4M13 14h4v6h-4Z"/></svg><div><strong>Android settings</strong><p>Hold the shutter for updates, camera report, permissions and launcher settings.</p></div></article>
-<article data-tags="theme options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7Z"/></svg><div><strong>Handheld skin</strong><p>Press the D-pad center. ↑ ↓ move, → selects, ← goes back. Choose Shell for colors.</p></div></article>
+<section><h2>Review</h2>
+<article data-tags=""><b class="face" aria-hidden="true">Save</b><div><strong>Save</strong><p>Keeps the photo.</p></div></article>
+<article data-tags=""><b class="face" aria-hidden="true">Discard</b><div><strong>Discard</strong><p>Deletes the unsaved shot.</p></div></article>
+<article data-tags="gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3,3H21V21H3ZM3,16L10,10L15,15L18,12L21,15M16,7H17V8H16Z"/></svg><div><strong>Android roll</strong><p>Opens saved photos and videos.</p></div></article>
 </section>
 <section><h2>Camera index</h2>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Agfa Le Box</summary><p>Disposable · Rich blue skies · warm neutrals</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Agfa Le Box</summary><p>Disposable · Rich blue skies · warm neutrals</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Canon AF35M</summary><p>35mm Film · Warm midtones · gentle bloom</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Canon AF35M</summary><p>35mm Film · Warm midtones · gentle bloom</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2ZM12 4v16M5 11l2-1v5M15 11q2-3 4 0l-4 4h4"/></svg>Canon Demi EE17</summary><p>Half-frame · Warm skin · gentle glow</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2ZM12 4v16"/></svg>Canon Demi EE17</summary><p>Half-frame · Warm skin · gentle glow</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h13v12H2ZM15 10l7-4v12l-7-4"/></svg>Canon Optura</summary><p>MiniDV · Sunset DV · amber glow</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6"/></svg>Zoom 1× / 2× / 5× / 10× / 14×</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H15V18H2ZM15,10L22,6V18L15,14"/></svg>Canon Optura</summary><p>MiniDV · Sunset DV · amber glow</p><div>
+<span><b class="face" aria-hidden="true">1×</b>Zoom 1× / 2× / 5× / 10× / 14×</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Canon PowerShot A5</summary><p>Early digital · Crisp reds · early digital</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Canon PowerShot A5</summary><p>Early digital · Crisp reds · early digital</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Canon Sure Shot Max</summary><p>35mm Film · Poolside</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Canon Sure Shot Max</summary><p>35mm Film · Poolside</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h13v12H2ZM15 10l7-4v12l-7-4"/></svg>Canon XL1</summary><p>MiniDV · Warm DV</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6"/></svg>Zoom 1× / 2× / 5× / 10× / 16×</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H15V18H2ZM15,10L22,6V18L15,14"/></svg>Canon XL1</summary><p>MiniDV · Warm DV</p><div>
+<span><b class="face" aria-hidden="true">1×</b>Zoom 1× / 2× / 5× / 10× / 16×</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Casio QV-10</summary><p>Early digital · Early digital</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Casio QV-10</summary><p>Early digital · Early digital</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Contax T2</summary><p>35mm Film · Warm portrait</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3ZM7 3v4M17 3v4M3 10h18M8 14h1M14 14h1M8 17h1M14 17h1"/></svg>Date stamp</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M9 2h6M12 10v4l3 2M18 8l2-2"/></svg>Timer 10 s</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M3 7h8M5 19L19 5M13 17h8"/></svg>Exposure ±2 EV · ½ steps</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Contax T2</summary><p>35mm Film · Warm portrait</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
+<span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1m4 0h1"/></svg>Date stamp</span>
+<span><svg aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/>  </svg>Timer 10 s</span>
+<span><svg aria-hidden="true" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/> <path class="mark" d="M23 5v6 M20 8h6 M23 17L33 5 M29 15h6"/> </svg>Exposure ±2 EV · ½ steps</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fuji QuickSnap Flash</summary><p>Disposable · Flash pop</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fuji QuickSnap Flash</summary><p>Disposable · Flash pop</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fuji QuickSnap Flash 800</summary><p>Disposable · Bright center · dark corners</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fuji QuickSnap Flash 800</summary><p>Disposable · Bright center · dark corners</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fujifilm Quick Snap Tele 100</summary><p>Disposable · Soft detail · muted greens</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fujifilm Quick Snap Tele 100</summary><p>Disposable · Soft detail · muted greens</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fujifilm QuickSnap Marine</summary><p>Disposable · Deep teal shadows · soft glare</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fujifilm QuickSnap Marine</summary><p>Disposable · Deep teal shadows · soft glare</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fujifilm Tiara</summary><p>35mm Film · Mint greens · soft skies</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fujifilm Tiara</summary><p>35mm Film · Mint greens · soft skies</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h13v12H2ZM15 10l7-4v12l-7-4"/></svg>JVC GR-AX7</summary><p>VHS &amp; Hi8 · VHS-C</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6"/></svg>Zoom 1× / 2× / 4× / 8×</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H15V18H2ZM15,10L22,6V18L15,14"/></svg>JVC GR-AX7</summary><p>VHS &amp; Hi8 · VHS-C</p><div>
+<span><b class="face" aria-hidden="true">1×</b>Zoom 1× / 2× / 4× / 8×</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Kodak DC120</summary><p>Early digital · Amber CCD</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6"/></svg>Zoom 38 mm / 76 mm / 114 mm</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M9 2h6M12 10v4l3 2M18 8l2-2"/></svg>Timer 10 s</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Kodak DC120</summary><p>Early digital · Amber CCD</p><div>
+<span><b class="face" aria-hidden="true">1×</b>Zoom 38 mm / 76 mm / 114 mm</span>
+<span><svg aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/>  </svg>Timer 10 s</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Kodak DC20</summary><p>Early digital · Chunky pixels · ochre cast</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Kodak DC20</summary><p>Early digital · Chunky pixels · ochre cast</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2ZM12 4v16M5 11l2-1v5M15 11q2-3 4 0l-4 4h4"/></svg>Kodak EKTAR H35</summary><p>Half-frame · Half frame · pair two shots</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2ZM12 4v16"/></svg>Kodak EKTAR H35</summary><p>Half-frame · Half frame · pair two shots</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Kodak FunSaver</summary><p>Disposable · Warm color negative</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Kodak FunSaver</summary><p>Disposable · Warm color negative</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Kodak FunSaver Panoramic</summary><p>Disposable · Warm daylight highlights</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Kodak FunSaver Panoramic</summary><p>Disposable · Warm daylight highlights</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Konica Big Mini</summary><p>35mm Film · Expired film</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3ZM7 3v4M17 3v4M3 10h18M8 14h1M14 14h1M8 17h1M14 17h1"/></svg>Date stamp</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M9 2h6M12 10v4l3 2M18 8l2-2"/></svg>Timer 10 s</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Konica Big Mini</summary><p>35mm Film · Expired film</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
+<span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1m4 0h1"/></svg>Date stamp</span>
+<span><svg aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/>  </svg>Timer 10 s</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Konica Hexar AF</summary><p>35mm B&amp;W · Silver monochrome</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3ZM7 3v4M17 3v4M3 10h18M8 14h1M14 14h1M8 17h1M14 17h1"/></svg>Date stamp</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M9 2h6M12 10v4l3 2M18 8l2-2"/></svg>Timer 10 s</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Konica Hexar AF</summary><p>35mm B&amp;W · Silver monochrome</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
+<span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1m4 0h1"/></svg>Date stamp</span>
+<span><svg aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/>  </svg>Timer 10 s</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Leica Minilux</summary><p>35mm B&amp;W · Soft mono</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3ZM7 3v4M17 3v4M3 10h18M8 14h1M14 14h1M8 17h1M14 17h1"/></svg>Date stamp</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M9 2h6M12 10v4l3 2M18 8l2-2"/></svg>Timer 10 s</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Leica Minilux</summary><p>35mm B&amp;W · Soft mono</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
+<span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1m4 0h1"/></svg>Date stamp</span>
+<span><svg aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/>  </svg>Timer 10 s</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Minolta TC-1</summary><p>35mm Film · Deep greens</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M9 2h6M12 10v4l3 2M18 8l2-2"/></svg>Timer 2 or 10 s · repeats</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M3 7h8M5 19L19 5M13 17h8"/></svg>Exposure ±4 EV · ½ steps</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Minolta TC-1</summary><p>35mm Film · Deep greens</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
+<span><b class="face" aria-hidden="true">SPOT</b>Spot metering</span>
+<span><svg aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/>  </svg>Timer 2 or 10 s · repeats</span>
+<span><svg aria-hidden="true" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/> <path class="mark" d="M23 5v6 M20 8h6 M23 17L33 5 M29 15h6"/> </svg>Exposure ±4 EV · ½ steps</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Nikon 28Ti</summary><p>35mm Film · Steel blue shadows</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3ZM7 3v4M17 3v4M3 10h18M8 14h1M14 14h1M8 17h1M14 17h1"/></svg>Date stamp</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Nikon 28Ti</summary><p>35mm Film · Steel blue shadows</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
+<span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1m4 0h1"/></svg>Date stamp</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Nikon 35Ti</summary><p>35mm Film · Clear daylight</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3ZM7 3v4M17 3v4M3 10h18M8 14h1M14 14h1M8 17h1M14 17h1"/></svg>Date stamp</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M9 2h6M12 10v4l3 2M18 8l2-2"/></svg>Timer 10 s</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M3 7h8M5 19L19 5M13 17h8"/></svg>Exposure ±2 EV · ⅓ steps</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Nikon 35Ti</summary><p>35mm Film · Clear daylight</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
+<span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1m4 0h1"/></svg>Date stamp</span>
+<span><svg aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/>  </svg>Timer 10 s</span>
+<span><svg aria-hidden="true" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/> <path class="mark" d="M23 5v6 M20 8h6 M23 17L33 5 M29 15h6"/> </svg>Exposure ±2 EV · ⅓ steps</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Nikon L35AF</summary><p>35mm Film · Crisp center · amber reds</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Nikon L35AF</summary><p>35mm Film · Crisp center · amber reds</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2ZM12 4v16M5 11l2-1v5M15 11q2-3 4 0l-4 4h4"/></svg>Olympus PEN D</summary><p>Half-frame · Fine detail · cool shadows</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2ZM12 4v16"/></svg>Olympus PEN D</summary><p>Half-frame · Fine detail · cool shadows</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2ZM12 4v16M5 11l2-1v5M15 11q2-3 4 0l-4 4h4"/></svg>Olympus PEN EE-3</summary><p>Half-frame · Daylight color · soft edges</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2ZM12 4v16"/></svg>Olympus PEN EE-3</summary><p>Half-frame · Daylight color · soft edges</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Olympus Stylus Epic</summary><p>35mm Film · Cool print</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3ZM7 3v4M17 3v4M3 10h18M8 14h1M14 14h1M8 17h1M14 17h1"/></svg>Date stamp</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M9 2h6M12 10v4l3 2M18 8l2-2"/></svg>Timer 12 s</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Olympus Stylus Epic</summary><p>35mm Film · Cool print</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
+<span><b class="face" aria-hidden="true">SPOT</b>Spot metering</span>
+<span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1m4 0h1"/></svg>Date stamp</span>
+<span><svg aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/>  </svg>Timer 12 s</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Olympus Stylus Zoom 115</summary><p>35mm Film · Soft daylight · cool shade</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6"/></svg>Zoom 38 mm / 50 mm / 70 mm / 90 mm / 115 mm</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3ZM7 3v4M17 3v4M3 10h18M8 14h1M14 14h1M8 17h1M14 17h1"/></svg>Date stamp</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M9 2h6M12 10v4l3 2M18 8l2-2"/></svg>Timer 12 s</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Olympus Stylus Zoom 115</summary><p>35mm Film · Soft daylight · cool shade</p><div>
+<span><b class="face" aria-hidden="true">1×</b>Zoom 38 mm / 50 mm / 70 mm / 90 mm / 115 mm</span>
+<span><b class="face" aria-hidden="true">SPOT</b>Spot metering</span>
+<span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1m4 0h1"/></svg>Date stamp</span>
+<span><svg aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/>  </svg>Timer 12 s</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Olympus XA</summary><p>35mm Film · Quiet contrast · soft corners</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Olympus XA</summary><p>35mm Film · Quiet contrast · soft corners</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h13v12H2ZM15 10l7-4v12l-7-4"/></svg>Panasonic AG-456</summary><p>VHS &amp; Hi8 · S-VHS · broadcast blues</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6"/></svg>Zoom 1× / 2× / 5× / 10× / 12×</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H15V18H2ZM15,10L22,6V18L15,14"/></svg>Panasonic AG-456</summary><p>VHS &amp; Hi8 · S-VHS · broadcast blues</p><div>
+<span><b class="face" aria-hidden="true">1×</b>Zoom 1× / 2× / 5× / 10× / 12×</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h13v12H2ZM15 10l7-4v12l-7-4"/></svg>Panasonic PV-L559</summary><p>VHS &amp; Hi8 · Worn tape</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6"/></svg>Zoom 1× / 2× / 5× / 10× / 26×</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H15V18H2ZM15,10L22,6V18L15,14"/></svg>Panasonic PV-L559</summary><p>VHS &amp; Hi8 · Worn tape</p><div>
+<span><b class="face" aria-hidden="true">1×</b>Zoom 1× / 2× / 5× / 10× / 26×</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Pentax Espio Mini</summary><p>35mm Film · Golden hour · honey tones</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3ZM7 3v4M17 3v4M3 10h18M8 14h1M14 14h1M8 17h1M14 17h1"/></svg>Date stamp</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M9 2h6M12 10v4l3 2M18 8l2-2"/></svg>Timer 10 s</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Pentax Espio Mini</summary><p>35mm Film · Golden hour · honey tones</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
+<span><b class="face" aria-hidden="true">PANO</b>Panorama</span>
+<span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1m4 0h1"/></svg>Date stamp</span>
+<span><svg aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/>  </svg>Timer 10 s</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Polaroid JoyCam</summary><p>Instant · Rose instant · milky whites</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Polaroid JoyCam</summary><p>Instant · Rose instant · milky whites</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Polaroid OneStep CloseUp</summary><p>Instant · Soft instant</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Polaroid OneStep CloseUp</summary><p>Instant · Soft instant</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
+<span><b class="face" aria-hidden="true">−━●━+</b>Lighten or darken</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Ricoh GR1</summary><p>35mm B&amp;W · B&amp;W street</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3ZM7 3v4M17 3v4M3 10h18M8 14h1M14 14h1M8 17h1M14 17h1"/></svg>Date stamp</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M9 2h6M12 10v4l3 2M18 8l2-2"/></svg>Timer 10 s</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M3 7h8M5 19L19 5M13 17h8"/></svg>Exposure ±2 EV · ½ steps</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Ricoh GR1</summary><p>35mm B&amp;W · B&amp;W street</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
+<span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1m4 0h1"/></svg>Date stamp</span>
+<span><svg aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/>  </svg>Timer 10 s</span>
+<span><svg aria-hidden="true" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/> <path class="mark" d="M23 5v6 M20 8h6 M23 17L33 5 M29 15h6"/> </svg>Exposure ±2 EV · ½ steps</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h13v12H2ZM15 10l7-4v12l-7-4"/></svg>Sony CCD-TRV65</summary><p>VHS &amp; Hi8 · Hi8</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6"/></svg>Zoom 1× / 2× / 5× / 10× / 18×</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H15V18H2ZM15,10L22,6V18L15,14"/></svg>Sony CCD-TRV65</summary><p>VHS &amp; Hi8 · Hi8</p><div>
+<span><b class="face" aria-hidden="true">1×</b>Zoom 1× / 2× / 5× / 10× / 18×</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h13v12H2ZM15 10l7-4v12l-7-4"/></svg>Sony CCD-TRV87</summary><p>VHS &amp; Hi8 · NightShot green · simulated</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6"/></svg>Zoom 1× / 2× / 5× / 10× / 20×</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H15V18H2ZM15,10L22,6V18L15,14"/></svg>Sony CCD-TRV87</summary><p>VHS &amp; Hi8 · NightShot green · simulated</p><div>
+<span><b class="face" aria-hidden="true">1×</b>Zoom 1× / 2× / 5× / 10× / 20×</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Sony Cyber-shot DSC-F55</summary><p>Early digital · Electric blue · cool CCD</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Sony Cyber-shot DSC-F55</summary><p>Early digital · Electric blue · cool CCD</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h13v12H2ZM15 10l7-4v12l-7-4"/></svg>Sony DCR-VX1000</summary><p>MiniDV · Skate DV</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6"/></svg>Zoom 1× / 2× / 5× / 10×</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H15V18H2ZM15,10L22,6V18L15,14"/></svg>Sony DCR-VX1000</summary><p>MiniDV · Skate DV</p><div>
+<span><b class="face" aria-hidden="true">1×</b>Zoom 1× / 2× / 5× / 10×</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Sony Mavica FD7</summary><p>Early digital · Floppy disk</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6"/></svg>Zoom 40 mm / 80 mm / 200 mm / 400 mm</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Sony Mavica FD7</summary><p>Early digital · Floppy disk</p><div>
+<span><b class="face" aria-hidden="true">1×</b>Zoom 40 mm / 80 mm / 200 mm / 400 mm</span>
 </div></details>
-<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Yashica T4</summary><p>35mm Film · After dark · hot reds</p><div>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Fixed lens</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3ZM7 3v4M17 3v4M3 10h18M8 14h1M14 14h1M8 17h1M14 17h1"/></svg>Date stamp</span>
-<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M9 2h6M12 10v4l3 2M18 8l2-2"/></svg>Timer 10 s</span>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Yashica T4</summary><p>35mm Film · After dark · hot reds</p><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,6H7L9,3H15L17,6H22V20H2ZM8,13A4,4 0,1 1,16 13A4,4 0,1 1,8 13"/></svg>Fixed lens</span>
+<span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1m4 0h1"/></svg>Date stamp</span>
+<span><svg aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"> <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/>  </svg>Timer 10 s</span>
 </div></details>
 </section></main><script>
 const search=document.querySelector('input'),buttons=[...document.querySelectorAll('nav button')],groups=[...document.querySelectorAll('section')],statusLine=document.querySelector('output');

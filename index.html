@@ -28,13 +28,15 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=460"
+    href="style.css?v=462"
   />
   <body>
     <main>
       <section>
         <div id="toolbar" role="group" aria-label="Camera controls">
           <button id="flash" aria-label="Flash" aria-pressed="false" hidden>Flash</button>
+          <button id="special" aria-pressed="false" hidden>SPOT</button>
+          <label id="shade" hidden><span aria-hidden="true">−</span><input type="range" min="-10" max="10" value="0" aria-label="Darken or lighten"><span aria-hidden="true">+</span></label>
           <button id="set-date" aria-label="Date stamp" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1m4 0h1"/></svg></button>
           <button id="shooting-key" aria-haspopup="dialog" aria-controls="shooting" aria-label="Shooting options" hidden>
             <svg aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -121,14 +123,14 @@
     <output hidden></output>
     <script>
       if (!androidDevice) {
-        for (const src of ["looks.js?v=460","marks.js?v=460","bodies.js?v=460", "extras.js?v=460","profiles.js?v=460"]) {
+        for (const src of ["looks.js?v=462","marks.js?v=462","bodies.js?v=462", "extras.js?v=462","profiles.js?v=462"]) {
           const script = document.createElement("script");
           script.async = false;
           script.src = src;
           if(src.startsWith("profiles.js")){
             const launch=()=>{
               const app=document.createElement("script");
-              app.src="app.js?v=461";
+              app.src="app.js?v=462";
               document.body.append(app);
             };
             script.onload=()=>typeof profileReady==="undefined"?launch():profileReady.then(launch,launch);

@@ -1073,3 +1073,10 @@ section {touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tou
 @media(orientation:landscape){
  :root:not(.pocket) #deck:has(#shooting-key:not([hidden])) #toolbar button{width:40px}
 }
+
+#toolbar #special:not([hidden]){font:700 10px/1 monospace!important;letter-spacing:.03em;opacity:1}
+#toolbar #special[aria-pressed=true]{color:var(--lamp,#ffd570);box-shadow:inset 0 -3px currentColor}
+#toolbar #shade:not([hidden]){display:flex;align-items:center;gap:3px;font:bold 15px monospace;color:var(--ink);height:44px}
+#shade input{width:clamp(76px,22vw,112px);height:40px;margin:0;accent-color:var(--ink);touch-action:none}
+:root.pocket #shade:not([hidden]){color:white!important}
+:root.pocket #shade input{accent-color:#ffd570}

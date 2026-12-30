@@ -116,7 +116,15 @@ for(const [id,base] of Object.entries(tuning.base)){
   delays[id]=delays[base];stepsPerEV[id]=stepsPerEV[base];
 }
 let bodyID=-1,seconds=0,evTicks=0,countJob=null;
-function exposureGain(){return 2**(((tuning.ev[bodyID]||0)+(evTicks?evTicks/stepsPerEV[bodyID]:0))/2.2)}
+let specialOn=false;
+const special=$("#special"),shade=$("#shade input");
+special.onclick=()=>{
+  specialOn=!specialOn;
+  special.setAttribute("aria-pressed",String(specialOn));
+  layoutFinder();dirty=true;
+};
+shade.oninput=()=>{layoutFinder();dirty=true};
+function exposureGain(){return 2**(((bodyID===3?Number(shade.value)/10:0)+(tuning.ev[bodyID]||0)+(evTicks?evTicks/stepsPerEV[bodyID]:0))/2.2)}
 function evLabel(ticks){
   return (ticks>0?"+":"")+(ticks?(ticks/stepsPerEV[bodyID]).toFixed(1):"0")+" EV";
 }
@@ -128,6 +136,12 @@ function shootingOptions(){
   const id=current(),delay=$("#set-delay"),ev=$("#set-ev");
   if(bodyID!==id){
     cancelCount();bodyID=id;seconds=evTicks=0;
+    specialOn=false;shade.value=0;
+    $("#shade").hidden=id!==3;
+    special.hidden=![2,9,19,20].includes(id);
+    special.textContent=id===19?"PANO":"SPOT";
+    special.setAttribute("aria-label",id===19?"Panorama":"Spot metering");
+    special.setAttribute("aria-pressed","false");
   }
   const hasEV=!!stepsPerEV[id];
   shootingKey.hidden=delay.hidden=!delays[id];
@@ -255,7 +269,7 @@ function cameraRatio(id){
   }
 }
 function photoRatio() {
-  const ratio = cameraRatio(current());
+  const ratio = specialOn&&current()===19?36/13:cameraRatio(current());
   return matchMedia("(orientation: landscape)").matches ? ratio : 1 / ratio;
 }
 const shellNames=["Crystal Green","Glacier Blue","Atomic Violet"];
@@ -688,11 +702,12 @@ meter.canvas.width=40;
 meter.canvas.height=30;
 // Android Meter.Sampler and Meter.observe, using a single capture without ISO or face data.
 function readStillMeter(data){
-  let total=0,central=0,hot=0;
+  let total=0,central=0,hot=0,spot=0;
   for(let j=0;j<1200;j++){
     const k=4*j,col=j%40,row=Math.floor(j/40);
     const r=data[k],g=data[k+1],b=data[k+2],y=(r+2*g+b)>>2;
     total+=y;
+    if(col>=18&&col<22&&row>=13&&row<17)spot+=y;
     if(col>=10&&col<30&&row>=7&&row<23)central+=y;
     if(y>=239||Math.max(r,g,b)>=251)hot++;
   }
@@ -705,7 +720,7 @@ function readStillMeter(data){
   else if(subject<90&&clipped<.005&&mean<144)
     ev=Math.min(level<69?.33:.45,(90-subject)*.016);
   else if(level<69&&subject<103&&clipped<.007)ev=.23;
-  return {level,ev};
+  return {level,ev,spotEV:Math.max(-1.5,Math.min(1.5,2.2*Math.log2(118/Math.max(1,spot/16))))};
 }
 const stocks = {
   41:[.39,.052,1.88,.004],42:[.34,.037,2.01,-.001],43:[.38,.063,1.94,.003],
@@ -801,8 +816,11 @@ function draw(now = performance.now(), full = false) {
         40,
         30,
       );
-      const {level,ev}=readStillMeter(meter.getImageData(0,0,40,30).data);
-      if(stream&&full&&!$("#flash").classList.contains("on"))autoEV=ev;
+      const {level,ev,spotEV}=readStillMeter(meter.getImageData(0,0,40,30).data);
+      if(stream&&full){
+        if(specialOn&&i!==19)autoEV=spotEV;
+        else if(!$("#flash").classList.contains("on"))autoEV=ev;
+      }
       const target=Math.max(0,Math.min(1,(108-level)/90));
       // Filter in elapsed time so changing presets never resets the meter.
       const weight=!prev||Math.abs(noise-target)>.65?1:1-Math.exp(-Math.max(0,now-prev)/430);
