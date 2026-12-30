@@ -28,7 +28,7 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=450"
+    href="style.css?v=451"
   />
   <body>
     <main>
@@ -111,12 +111,17 @@
     <dialog id="shooting" aria-labelledby="shooting-title">
       <header><strong id="shooting-title">Shooting</strong><button id="shooting-done">Done</button></header>
       <button id="set-delay" hidden>Self-timer</button>
-      <label hidden>Exposure <select id="set-ev"></select></label>
+      <div id="exposure" role="group" aria-label="Exposure" hidden>
+        Exposure
+        <button id="ev-minus" aria-label="Decrease exposure">−</button>
+        <button id="set-ev" aria-live="polite" title="Reset exposure">0 EV</button>
+        <button id="ev-plus" aria-label="Increase exposure">+</button>
+      </div>
     </dialog>
     <output hidden></output>
     <script>
       if (!androidDevice) {
-        for (const src of ["looks.js?v=450","marks.js?v=450","bodies.js?v=450", "extras.js?v=450","app.js?v=450"]) {
+        for (const src of ["looks.js?v=451","marks.js?v=451","bodies.js?v=451", "extras.js?v=451","app.js?v=451"]) {
           const script = document.createElement("script");
           script.async = false;
           script.src = src;

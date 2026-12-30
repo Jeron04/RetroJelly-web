@@ -121,11 +121,6 @@ function shootingOptions(){
   const id=current(),delay=$("#set-delay"),ev=$("#set-ev");
   if(bodyID!==id){
     cancelCount();bodyID=id;seconds=evTicks=0;
-    ev.replaceChildren();
-    if(stepsPerEV[id]){
-      const max=(id===9?4:2)*stepsPerEV[id];
-      for(let i=max;i>=-max;i--)ev.add(new Option(evLabel(i),i));
-    }
   }
   const hasEV=!!stepsPerEV[id];
   shootingKey.hidden=delay.hidden=!delays[id];
@@ -139,7 +134,11 @@ function shootingOptions(){
   delay.dataset.value=seconds?seconds+"s":"Off";
   delay.setAttribute("aria-label","Self-timer, "+delay.dataset.value);
   delay.setAttribute("aria-pressed",!!seconds);
-  ev.parentElement.hidden=!stepsPerEV[id];ev.value=String(evTicks);
+  ev.parentElement.hidden=!hasEV;
+  ev.textContent=evLabel(evTicks);
+  ev.setAttribute("aria-label",ev.textContent+", reset exposure");
+  $("#ev-minus").disabled=evTicks<=-evLimit();
+  $("#ev-plus").disabled=evTicks>=evLimit();
   const status=$("#shot-info");
   status.textContent=[seconds?"TIMER "+seconds+"s":"",evTicks?evLabel(evTicks):""].filter(Boolean).join("  ");
   status.hidden=!status.textContent;
@@ -149,10 +148,15 @@ $("#set-delay").onclick=()=>{
   seconds=list[list.indexOf(seconds)+1]||0;
   shootingOptions();
 };
-$("#set-ev").onchange=e=>{
-  evTicks=Number(e.target.value);
+function evLimit(){return (bodyID===9?4:2)*(stepsPerEV[bodyID]||0)}
+function adjustEV(direction){
+  evTicks=direction?Math.max(-evLimit(),Math.min(evLimit(),evTicks+direction)):0;
   shootingOptions();layoutFinder();dirty=true;
-};
+  if(page==="Exposure")highlightLCD();
+}
+$("#ev-minus").onclick=()=>adjustEV(-1);
+$("#ev-plus").onclick=()=>adjustEV(1);
+$("#set-ev").onclick=()=>adjustEV(0);
 function startCount(){
   const end=performance.now()+seconds*1000;
   if(current()!==9)seconds=0;
@@ -260,7 +264,7 @@ function closeLCD(){
 }
 function highlightLCD(){
   const rows=lcdList.children;
-  $("#lcd-title").textContent=(page==="Camera"?$("#category span").textContent:page)+"   "+(cursor+1)+"/"+rows.length;
+  $("#lcd-title").textContent=page==="Exposure"?"EXPOSURE   "+evLabel(evTicks):(page==="Camera"?$("#category span").textContent:page)+"   "+(cursor+1)+"/"+rows.length;
   for(let i=0;i<rows.length;i++)rows[i].setAttribute("aria-current",String(i===cursor));
   const row=rows[cursor];
   lcdList.scrollTop=row.offsetTop+(row.offsetHeight-lcdList.clientHeight)/2;
@@ -294,9 +298,10 @@ function openLCD(next){
     add("Camera guide",openGuide);
     cursor=Math.min(rootCursor,lcdList.childElementCount-1);
   }else if(page==="Exposure"){
-    for(const opt of $("#set-ev").options)add(opt.text,()=>{
-      evTicks=Number(opt.value);closeLCD();shootingOptions();layoutFinder();dirty=true;
-    },opt.selected);
+    add("+  Brighter",()=>adjustEV(1));
+    add("0  Reset",()=>adjustEV(0));
+    add("−  Darker",()=>adjustEV(-1));
+    add("Done",closeLCD);
   }else if(page==="Category"){
     for(const k of document.querySelectorAll("#groups button:not(:disabled)"))
       add(k.textContent,()=>{k.click();openLCD("Camera")},k.classList.contains("on"));
