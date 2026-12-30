@@ -28,7 +28,7 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=448"
+    href="style.css?v=448a"
   />
   <body>
     <main>
@@ -79,7 +79,7 @@
           </div>
           <button id="zoom" aria-label="Cycle zoom">1×</button
           ><button id="shoot" aria-label="Take photo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button
-          ><button id="flip">Flip</button>
+          ><button id="flip"><span>Flip</span></button>
         </div>
       </footer>
     </main>
@@ -99,7 +99,7 @@
     <output hidden></output>
     <script>
       if (!androidDevice) {
-        for (const src of ["looks.js?v=448","marks.js?v=448","bodies.js?v=448", "extras.js?v=448","app.js?v=448"]) {
+        for (const src of ["looks.js?v=448a","marks.js?v=448a","bodies.js?v=448a", "extras.js?v=448a","app.js?v=448a"]) {
           const script = document.createElement("script");
           script.async = false;
           script.src = src;

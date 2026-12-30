@@ -1021,6 +1021,8 @@ section {touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tou
  background:linear-gradient(145deg,#dc306b,#960637);border-radius:50%;border:2px solid #821232;
  color:#fff3f5;font-size:0;box-shadow:inset 0 2px #fff4,0 4px #670829,0 5px 5px #0007,0 0 0 5px #26243344
 }
+/* Remove the caption row so the icon occupies the entire circular key. */
+:root.pocket .keys #flip span{display:none}
 :root.pocket .keys #flip{left:64%;top:62%}
 :root.pocket .keys :is(#shoot,#flip) svg{display:block;width:44%;height:auto;stroke:currentColor;stroke-width:2;fill:none;margin:0}
 :root.pocket .keys :is(#shoot,#flip):active{transform:translate(-50%,calc(-50% + 2px))}
