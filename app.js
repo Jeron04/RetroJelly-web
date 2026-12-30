@@ -119,49 +119,27 @@ function renderChoices() {
   const m = state.mode,
     stars = state.favoritesOnly[m],
     active = current();
-  function rail(selector, ids, selected, title, choose) {
-    const box = $(selector);
-    box.replaceChildren(
-      ...ids.map((id) => {
-        const button = document.createElement("button");
-        button.textContent = title(id);
-        if(selector==="#groups"){
-          const count=presets(id,id===-1).length;
-          button.dataset.count=String(count).padStart(2,"0");
-          button.disabled=!count;
-          button.setAttribute("aria-label",title(id)+", "+count+" cameras");
-        }
-        button.className = id === selected ? "on" : "";
-        button.setAttribute("aria-pressed", String(id === selected));
-        button.onclick = () => {
-          if (!rec && !opening) {
-            choose(id);
-            sync();
-          }
-        };
-        return button;
-      }),
-    );
-    const b = box.querySelector(".on");
-    if (b)
-      box.scrollLeft +=
-        b.getBoundingClientRect().left -
-        box.getBoundingClientRect().left -
-        (box.clientWidth - b.offsetWidth) / 2;
-  }
-  rail(
-    "#groups",
-    [...(m ? [5, 6] : [0, 1, 3, 7, 2, 4]), -1],
-    stars ? -1 : groupOf(active),
-    (id) => (id === -1 ? "Favorites" : STYLES[id]),
-    (id) => {
-      const options = presets(id, id === -1);
-      if (!options.length) return;
+  const groups=m?[5,6]:[0,1,3,7,2,4];
+  const selected=stars?-1:groupOf(active);
+  $("#groups").replaceChildren(...[...groups,-1].map(id=>{
+    const button=document.createElement("button");
+    const title=id===-1?"Favorites":STYLES[id];
+    const options=presets(id,id===-1);
+    button.textContent=title;
+    button.dataset.count=String(options.length).padStart(2,"0");
+    button.disabled=!options.length;
+    button.setAttribute("aria-label",title+", "+options.length+" cameras");
+    button.classList.toggle("on",id===selected);
+    button.setAttribute("aria-pressed",String(id===selected));
+    button.onclick=()=>{
+      if(rec||opening||!options.length)return;
       if(selector.open)selector.close();
-      state.favoritesOnly[m] = id === -1;
-      if (!options.includes(active)) state.ids[m] = options[0];
-    },
-  );
+      state.favoritesOnly[m]=id===-1;
+      if(!options.includes(active))state.ids[m]=options[0];
+      sync();
+    };
+    return button;
+  }));
   const groupName=stars?"Favorites":STYLES[groupOf(active)];
   $("#category span").textContent=groupName;
   $("#category span").dataset.short=stars?"Favorites":["Disposable","35mm Film","Instant","B&W","Digital","VHS / Hi8","MiniDV","Half"][groupOf(active)];
@@ -395,9 +373,12 @@ function layoutFinder() {
   const clearance=Math.min(Math.hypot(bx-Math.min(.36*bx,8),by),
                            Math.hypot(bx,by-Math.min(.44*by,8)))-3;
   overlay.style.setProperty("--level-span",2*Math.max(19,clearance)+"px");
-  // Let Safari composite the video directly. No frame copies until the shutter.
+  // Keep live video behind the print for startup and slow-device fallback.
   const live = !!stream && !state.mode;
   finder.classList.toggle("live",live);
+  if(!live)finder.classList.remove("developed");
+  canvas.style.setProperty("--finder-w",finder.style.width);
+  canvas.style.setProperty("--finder-h",finder.style.height);
   finder.classList.toggle("mono",live && category(current())===3);
   if(live){
     const look=looks[current()];
@@ -529,8 +510,12 @@ stocks[17] = stocks[3];
 const copy = document
   .createElement("canvas")
   .getContext("2d", { alpha: false });
+// Keep the capture buffer independent of the small live texture.
+const previewSource=document.createElement("canvas").getContext("2d",{alpha:false});
+let previewEdge=540,previewDue=0,previewSlow=0,previewMedia=-1;
 function draw(now = performance.now(), full = false) {
-  if (stream && !state.mode && !full) return false;
+  const preview=!!stream&&!state.mode&&!full;
+  const stage=preview?previewSource:copy;
   const src = stream ? cam : sample,
     W = stream ? cam.videoWidth : sample.naturalWidth,
     H = stream ? cam.videoHeight : sample.naturalHeight;
@@ -554,7 +539,7 @@ function draw(now = performance.now(), full = false) {
           Math.min(
             H,
             W / a,
-            (m ? 1280 : 2560) / Math.max(1, a),
+            (preview ? previewEdge : m ? 1280 : 2560) / Math.max(1, a),
           ) / unit,
         ),
       ),
@@ -564,14 +549,14 @@ function draw(now = performance.now(), full = false) {
     canvas.height = h;
   }
   if (stream) {
-    const scale = Math.min(1, (m ? 1280 : 2560) / Math.max(W, H));
+    const scale = Math.min(1, (preview ? previewEdge*1.25 : m ? 1280 : 2560) / Math.max(W, H));
     const cw = Math.round(W * scale),
       ch = Math.round(H * scale);
-    if (copy.canvas.width !== cw || copy.canvas.height !== ch) {
-      copy.canvas.width = cw;
-      copy.canvas.height = ch;
+    if (stage.canvas.width !== cw || stage.canvas.height !== ch) {
+      stage.canvas.width = cw;
+      stage.canvas.height = ch;
     }
-    copy.drawImage(cam, 0, 0, cw, ch);
+    stage.drawImage(cam, 0, 0, cw, ch);
   }
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.useProgram(p);
@@ -590,11 +575,11 @@ function draw(now = performance.now(), full = false) {
   } else {
     if (now - prev > 400 || !prev || full || dirty) {
       meter.drawImage(
-        stream ? copy.canvas : src,
-        ((stream ? copy.canvas.width : W) * (1 - x)) / 2,
-        ((stream ? copy.canvas.height : H) * (1 - y)) / 2,
-        (stream ? copy.canvas.width : W) * x,
-        (stream ? copy.canvas.height : H) * y,
+        stream ? stage.canvas : src,
+        ((stream ? stage.canvas.width : W) * (1 - x)) / 2,
+        ((stream ? stage.canvas.height : H) * (1 - y)) / 2,
+        (stream ? stage.canvas.width : W) * x,
+        (stream ? stage.canvas.height : H) * y,
         0,
         0,
         16,
@@ -655,7 +640,7 @@ function draw(now = performance.now(), full = false) {
     gl.RGBA,
     gl.RGBA,
     gl.UNSIGNED_BYTE,
-    stream ? copy.canvas : src,
+    stream ? stage.canvas : src,
   );
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   dirty = false;
@@ -701,8 +686,42 @@ setInterval(() => {
 function frame(t) {
   requestAnimationFrame(frame);
   if (document.hidden) return;
-  if (stream && !state.mode) return;
   if (modal.open || picker.open || selector.open || (stream && opening && !rec)) return;
+  if(stream&&!state.mode){
+    if(!previewEdge){
+      if(t<previewDue)return;
+      previewEdge=288;
+      previewSlow=0;
+    }
+    if(!dirty&&t<previewDue)return;
+    const media=cam.getVideoPlaybackQuality?.().totalVideoFrames||cam.currentTime;
+    if(!dirty&&previewMedia===media)return;
+    const start=performance.now();
+    const finder=$("#finder");
+    try{
+      if(!draw(t))return;
+      if(gl.isContextLost())throw Error("Preview unavailable");
+      finder.classList.add("developed");
+      previewMedia=media;
+      // Avoid duplicating decoded frames or chasing missed display deadlines.
+      const interval=1000/(previewEdge===540?24:previewEdge===384?20:15);
+      previewDue=previewDue<t-interval?t+interval:Math.min(t,previewDue)+interval;
+      const cost=performance.now()-start;
+      previewSlow=cost>(previewEdge===288?125:30)?previewSlow+1:Math.max(0,previewSlow-1);
+      if(previewSlow>=4){
+        previewEdge=previewEdge===540?384:previewEdge===384?288:0;
+        previewSlow=0;
+        if(!previewEdge){
+          previewDue=t+6000;
+          finder.classList.remove("developed");
+        }
+      }
+    }catch{
+      previewEdge=0;previewDue=t+6000;
+      finder.classList.remove("developed");
+    }
+    return;
+  }
   if (!dirty && (!state.mode || t-last<30)) return;
   last=t;
   try { draw(t); } catch { if (stream) recover(); }
@@ -746,6 +765,7 @@ async function start() {
       return;
     }
     prev=0;
+    previewEdge=540;previewDue=previewSlow=0;previewMedia=-1;
     stream = s;
     cam.muted = true;
     cam.playsInline = true;

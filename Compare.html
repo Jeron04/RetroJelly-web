@@ -851,8 +851,12 @@ stocks[17] = stocks[3];
 const copy = document
   .createElement("canvas")
   .getContext("2d", { alpha: false });
+// Keep the capture buffer independent of the small live texture.
+const previewSource=document.createElement("canvas").getContext("2d",{alpha:false});
+let previewEdge=540,previewDue=0,previewSlow=0,previewMedia=-1;
 function draw(now = performance.now(), full = false) {
-  if (stream && !state.mode && !full) return false;
+  const preview=!!stream&&!state.mode&&!full;
+  const stage=preview?previewSource:copy;
   const src = stream ? cam : sample,
     W = stream ? cam.videoWidth : sample.naturalWidth,
     H = stream ? cam.videoHeight : sample.naturalHeight;
@@ -876,7 +880,7 @@ function draw(now = performance.now(), full = false) {
           Math.min(
             H,
             W / a,
-            (m ? 1280 : 2560) / Math.max(1, a),
+            (preview ? previewEdge : m ? 1280 : 2560) / Math.max(1, a),
           ) / unit,
         ),
       ),
@@ -886,14 +890,14 @@ function draw(now = performance.now(), full = false) {
     canvas.height = h;
   }
   if (stream) {
-    const scale = Math.min(1, (m ? 1280 : 2560) / Math.max(W, H));
+    const scale = Math.min(1, (preview ? previewEdge*1.25 : m ? 1280 : 2560) / Math.max(W, H));
     const cw = Math.round(W * scale),
       ch = Math.round(H * scale);
-    if (copy.canvas.width !== cw || copy.canvas.height !== ch) {
-      copy.canvas.width = cw;
-      copy.canvas.height = ch;
+    if (stage.canvas.width !== cw || stage.canvas.height !== ch) {
+      stage.canvas.width = cw;
+      stage.canvas.height = ch;
     }
-    copy.drawImage(cam, 0, 0, cw, ch);
+    stage.drawImage(cam, 0, 0, cw, ch);
   }
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.useProgram(p);
@@ -912,11 +916,11 @@ function draw(now = performance.now(), full = false) {
   } else {
     if (now - prev > 400 || !prev || full || dirty) {
       meter.drawImage(
-        stream ? copy.canvas : src,
-        ((stream ? copy.canvas.width : W) * (1 - x)) / 2,
-        ((stream ? copy.canvas.height : H) * (1 - y)) / 2,
-        (stream ? copy.canvas.width : W) * x,
-        (stream ? copy.canvas.height : H) * y,
+        stream ? stage.canvas : src,
+        ((stream ? stage.canvas.width : W) * (1 - x)) / 2,
+        ((stream ? stage.canvas.height : H) * (1 - y)) / 2,
+        (stream ? stage.canvas.width : W) * x,
+        (stream ? stage.canvas.height : H) * y,
         0,
         0,
         16,
@@ -977,7 +981,7 @@ function draw(now = performance.now(), full = false) {
     gl.RGBA,
     gl.RGBA,
     gl.UNSIGNED_BYTE,
-    stream ? copy.canvas : src,
+    stream ? stage.canvas : src,
   );
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   dirty = false;

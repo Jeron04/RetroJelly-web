@@ -24,7 +24,7 @@ On launch, RetroJelly moves its finished photos and videos from `DCIM/RetroJelly
 - **Choose a category** to narrow the selection. Tap the camera name to see the labels in that category, or swipe the name or viewfinder to cycle. Favorites lists only the cameras you starred in the current mode.
 - **Tap the star** to save a favorite. The grid, level and crosshair stay on in Photo and Video, including while recording. Motion access is needed for the level. Guides stay out of saved media.
 - **Frame your shot.** The viewfinder follows the [selected camera’s aspect ratio](Camera-library.md#framing). Turn your phone sideways for wide shots.
-- **Try the same scene twice.** Each camera has its own color, contrast and texture. The iPhone preview uses a light tint for smoother framing. The full film effects are applied when you shoot.
+- **Try the same scene twice.** Each camera has its own color, contrast and texture. The iPhone viewfinder uses the same color and tone processing as the saved photo at a lower resolution. Grain and fine detail can differ.
 
 ## Shoot a half-frame pair
 

@@ -467,24 +467,6 @@ main {
 footer {
   padding: 16px 4% 12px;
 }
-.rail {
-  display: flex;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  gap: 5px;
-  align-items: center;
-  touch-action: pan-x;
-}
-.rail::-webkit-scrollbar {
-  display: none;
-}
-.rail button {
-  flex: none;
-  white-space: nowrap;
-  font-size: 13px;
-  padding: 0 9px;
-}
 #groups button {
   color: #d4ebcf;
   position: relative;
@@ -502,21 +484,6 @@ footer {
   background: currentColor;
   border-radius: 4px;
 }
-#cameras {
-  background: var(--rail,#003c29);
-  border-radius: 9px;
-  padding: 0 4px;
-  margin-bottom: 9px;
-}
-#cameras button {
-  font-size: 14px;
-}
-#cameras .on {
-  background: #ffedbf;
-  color: #083e28;
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 3px var(--rail,#003c29);
-}
 #star {
   font-size: 30px;
   width: 48px;
@@ -532,9 +499,6 @@ nav {
   nav {
     margin: 0 auto;
   }
-  #cameras {
-    margin-bottom: 5px;
-  }
 }
 @media (orientation: landscape) and (min-aspect-ratio: 6/5) {
   main {
@@ -542,10 +506,6 @@ nav {
   }
   footer {
     padding: 14px 8px 8px;
-  }
-  .rail {
-    flex-shrink: 0;
-    width: 100%;
   }
   nav button {
     padding: 0 6px;
@@ -573,12 +533,6 @@ nav {
 dialog:has(.install) {max-width:390px;padding:18px}
 dialog:has(.install) h2 {font-size:20px}
 
-#settings {
-  position:absolute; right:16px; top:16px; z-index:1;
-  background:#091811cf; border:1px solid #fff5;
-  border-radius:50%; width:46px; height:46px;
-}
-#settings svg { margin:auto }
 #guides {
   position:absolute; inset:0; margin:auto; pointer-events:none;
   display:grid; place-items:center;
@@ -593,22 +547,17 @@ dialog:has(.install) h2 {font-size:20px}
   background:radial-gradient(ellipse at center,transparent 48%,rgba(0,0,0,var(--falloff))),var(--tint);
 }
 #finder.live + canvas {visibility:hidden}
+#finder.live.developed::after{display:none}
+#finder.live.developed + canvas{
+  visibility:visible;position:absolute;inset:0;margin:auto;
+  width:var(--finder-w);height:var(--finder-h);object-fit:fill;pointer-events:none;
+}
 #finder.live.mono #cam {filter:grayscale(1)}
 #finder.live.mono::after {--tint:transparent}
 #horizon {width:min(38%,140px);height:2px;position:absolute;inset:0;margin:auto;color:white;filter:drop-shadow(0 1px 1px black)}
 #horizon:before,#horizon:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,currentColor 11%,transparent 11% 89%,currentColor 89%)}
 #horizon:after {inset:0 14%;background:currentColor;transform:rotate(var(--tilt))}
 #horizon.flat {color:#70ffd0}
-.options {display:grid;gap:6px}
-.options button,.options label {display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#fff1;border-radius:9px;font:bold 15px Arial;min-height:46px}
-.options select {padding:0 6px;font-size:16px;color:#ffdc74}
-.options option {background:#10291f}
-.options b {color:#ffdc74}
-.options h3 {margin:12px 0 3px;font-size:14px}
-.options i {width:30px;height:24px;border-radius:5px;border:1px solid #fff6;margin-right:12px}
-.options .swatch {justify-content:flex-start}
-.swatch[aria-pressed=true]:after {content:"✓";margin-left:auto;color:#ffdc74}
-dialog:has(.options) {max-width:380px}
 #toolbar {
   position:absolute; z-index:1; left:12px; top:14px;
   display:flex; gap:4px;
@@ -627,8 +576,6 @@ dialog:has(.options) {max-width:380px}
 .pocket footer:before {height:6px}
 .pocket .render-note,.pocket #groups button {color:#414355;text-shadow:none}
 .pocket #groups .on,.pocket nav .on,.pocket #star.on {color:#97083f}
-.pocket #cameras {background:#555663;color:#faf9f2;box-shadow:inset 0 2px 4px #0005}
-.pocket #cameras .on {background:#ced999;color:#253023}
 .pocket :is(#label,.plate) {background:linear-gradient(155deg,#a8b680,#d1db9f);color:#29352a;border:4px solid #50515d;border-radius:7px 7px 17px 7px;box-shadow:inset 1px 2px 4px #0005,0 1px white;padding:3px 54px 4px 10px}
 .pocket :is(#label,.plate) b {font:bold clamp(15px,5vw,21px)/1.1 monospace;letter-spacing:-1px;overflow:hidden;text-overflow:ellipsis}
 .pocket :is(#label,.plate) small {font: bold 10px monospace}
@@ -664,9 +611,9 @@ dialog:has(.options) {max-width:380px}
 .pocket .keys button:active {transform:translateY(3px)}
 @media(max-height:375px) and (orientation:landscape){
   .pocket footer {padding:8px 6px 4px}
-  .pocket #cameras,.pocket nav {margin:0}
+  .pocket nav {margin:0}
   .pocket .keys {height:clamp(78px,27dvh,100px);flex-shrink:0}
-  .pocket #groups button,.pocket #cameras button,.pocket nav button {min-height:35px}
+  .pocket #groups button,.pocket nav button {min-height:35px}
 }
 .pocket #pad button {font-size:0;display:grid;place-items:center}
 .pocket #pad button:after {content:"";width:11px;height:8px;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%)}
@@ -689,15 +636,13 @@ dialog:has(.options) {max-width:380px}
 .pocket canvas {background:#25242a;box-shadow:0 0 0 3px #272630,0 2px 4px #fff8}
 .pocket #guides {top:51px;bottom:35px}
 .pocket #toolbar {top:2px;left:18px;right:64px;justify-content:space-between}
-.pocket #toolbar button,.pocket #toolbar #flash,.pocket #settings {background:none;border:0;height:46px;width:50px;color:#ebe8df}
+.pocket #toolbar button,.pocket #toolbar #flash {background:none;border:0;height:46px;width:50px;color:#ebe8df}
 .pocket #toolbar svg {height:18px}
 .pocket #toolbar [aria-pressed=true],.pocket #toolbar .on {color:#ebf8af}
-.pocket #settings {top:3px;right:15px}
-.pocket #settings svg {width:20px}
 .pocket section:after {content:attr(data-camera);white-space:pre;position:absolute;bottom:11px;left:0;width:100%;text-align:center;font:bold 10px monospace;color:#dfdce4;background:linear-gradient(transparent 20%,#97205b 20% 38%,transparent 38% 62%,#2a3064 62% 80%,transparent 80%) 11% center/23% 100% no-repeat,linear-gradient(transparent 20%,#97205b 20% 38%,transparent 38% 62%,#2a3064 62% 80%,transparent 80%) 83% center/20% 100% no-repeat}
 .pocket footer {background:none;padding:0;position:relative;color:var(--blue)}
 .pocket footer:before {width:7px;height:7px;top:23px;left:9px;border-radius:50%;background:#fa2936;box-shadow:0 0 0 2px #6d3643,0 0 6px #e12423}
-.pocket #groups,.pocket #cameras {display:none}
+.pocket #groups {display:none}
 .pocket .strip {height:54px;margin-left:24px;gap:0}
 .pocket :is(#label,.plate) {background:none;box-shadow:none;border:0;color:var(--blue);padding:0;display:flex;align-items:baseline;gap:6px}
 .pocket :is(#label,.plate) small {font:bold 13px Arial;letter-spacing:0}
@@ -752,7 +697,7 @@ dialog:has(.options) {max-width:380px}
 .pocket .render-note {color:#083c2d}
 }
 section {touch-action:none}
-#toolbar, #settings, #gate button {touch-action:manipulation}
+#toolbar, #gate button {touch-action:manipulation}
 .pocket .keys button svg {pointer-events:none}
 .pocket main {background-color:#49db8e}
 @media (orientation:landscape){
@@ -765,7 +710,6 @@ section {touch-action:none}
  .pocket #pad {max-width:40%;height:auto;max-height:94%}
  .pocket #finder {top:51px;bottom:35px}
  .pocket #toolbar {left:4px;right:49px}
- .pocket #settings {right:1px}
  .pocket nav {z-index:1}
  .pocket :is(#label,.plate):before {max-width:62%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
  .pocket .keys #zoom {top:-50px;min-height:42px}
@@ -814,8 +758,6 @@ section {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 :root:not(.pocket) .render-note {color:var(--ink);opacity:.86}
 :root:not(.pocket) #groups button {color:var(--ink);font-size:13px}
 :root:not(.pocket) #groups .on:after {height:2px}
-:root:not(.pocket) #cameras {background:var(--rail);color:#eee;border-radius:7px;box-shadow:inset 0 2px 4px #000b,0 1px #fff6}
-:root:not(.pocket) #cameras .on {background:var(--shell);color:var(--ink);box-shadow:inset 0 0 0 4px var(--rail);border-radius:7px}
 :root:not(.pocket) .strip {gap:6px}
 :root:not(.pocket) #star {color:var(--ink)}
 :root:not(.pocket) :is(#label,.plate) {
@@ -878,7 +820,7 @@ section {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
  :root:not(.pocket) nav {margin:0 auto}
  :root:not(.pocket) :is(#label,.plate) {min-height:49px;padding-block:1px}
  :root:not(.pocket) :is(#label,.plate) b {font-size:17px}
- :root:not(.pocket) #groups button,:root:not(.pocket) #cameras button,:root:not(.pocket) nav button {min-height:35px}
+ :root:not(.pocket) #groups button,:root:not(.pocket) nav button {min-height:35px}
  :root:not(.pocket) #shoot {width:58px!important;height:58px!important}
 }
 
