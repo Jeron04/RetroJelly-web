@@ -95,14 +95,7 @@ function photoOptions(){
   $("#photo-options").hidden=!!state.mode;
   for(const name of ["date","sound","touch"]){
     const key=$("#set-"+name);
-    key.hidden=name==="touch" && !navigator.vibrate;
-    key.disabled=name==="date" && !dateBacks[current()];
-    if(key.disabled){
-      key.removeAttribute("aria-pressed");
-      key.setAttribute("aria-label","Date stamp unavailable");
-      continue;
-    }
-    key.removeAttribute("aria-label");
+    key.hidden=name==="date" ? !dateBacks[current()]||!!state.mode : name==="touch"&&!navigator.vibrate;
     key.setAttribute("aria-pressed",!!state[name]);
   }
   const id=current(), marks=$("#finder-marks");
@@ -152,6 +145,7 @@ function initPhotoOptions(){
   state.touch??=true;
   for(const name of ["date","sound","touch"]){
     $("#set-"+name).onclick=()=>{
+      if(name==="date"&&(!dateBacks[current()]||state.mode||opening))return;
       state[name]=!state[name];
       saveOptions();photoOptions();positionSelector();
       if(name==="sound" && state.sound)feedback(current());

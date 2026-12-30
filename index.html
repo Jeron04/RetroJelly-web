@@ -28,13 +28,14 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=446"
+    href="style.css?v=447"
   />
   <body>
     <main>
       <section>
         <div id="toolbar" role="group" aria-label="Camera controls">
           <button id="flash" aria-label="Flash" aria-pressed="false" hidden>Flash</button>
+          <button id="set-date" aria-label="Date stamp" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1m4 0h1"/></svg></button>
         </div>
         <div id="finder">
           <video id="cam" autoplay muted playsinline aria-hidden="true"></video>
@@ -85,7 +86,6 @@
       <div id="groups" role="group" aria-label="Categories"></div>
       <div id="photo-options">
         <button id="held-frame" hidden>Review frame 1</button>
-        <button id="set-date">Date stamp</button>
         <button id="set-sound">Shutter sound</button>
         <button id="set-touch">Haptics</button>
       </div>
@@ -93,7 +93,7 @@
     <output hidden></output>
     <script>
       if (!androidDevice) {
-        for (const src of ["looks.js?v=446","marks.js?v=446","bodies.js?v=446", "extras.js?v=446","app.js?v=446"]) {
+        for (const src of ["looks.js?v=447","marks.js?v=447","bodies.js?v=447", "extras.js?v=447","app.js?v=447"]) {
           const script = document.createElement("script");
           script.async = false;
           script.src = src;

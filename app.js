@@ -24,7 +24,7 @@ function notice(t) {
 let state = JSON.parse(
     localStorage.retro || '{"ids":[0,24],"stars":[],"mode":0}',
   ),
-  z = 0,
+  z = 0, zoomModel = -1, requestedScale=1, trackJob=null,
   zoom = 1,
   front = false,
   stream,
@@ -51,7 +51,7 @@ function advanceFrame(id){
   state.framePhase[id]=(state.framePhase[id]+40503)&65535;
   state.frameStock[id]=pool[(index+1+Math.floor(Math.random()*(pool.length-1)))%pool.length];
   try{localStorage.retro=JSON.stringify(state)}catch{}
-  dirty=true;
+  layoutFinder();dirty=true;
 }
 const isHalf=i=>i>=40&&i<=43;
 const heldFrames=new Map();
@@ -357,6 +357,42 @@ function saveOptions() {
   localStorage.retro = JSON.stringify(state);
   dirty=true;
 }
+// Safari does not report physical focal length. Model its main camera as
+// 26 mm equivalent. Only crop the part not covered by reported track zoom.
+function syncLens(){
+  const id=current(),values=focalProfiles[id],button=$("#zoom");
+  if(zoomModel!==id){zoomModel=id;z=0;}
+  const focal=values[z];
+  requestedScale=Math.max(1,focal/26);
+  button.disabled=values.length===1;
+  button.style.visibility=button.disabled?"hidden":"visible";
+  button.textContent=isVideo(id)?Math.round(focal/values[0])+"×":focal+"mm";
+  button.setAttribute("aria-label","Zoom "+button.textContent+". Tap to cycle");
+  updateTrackZoom();
+}
+function updateTrackZoom(){
+  const track=stream?.getVideoTracks()[0];
+  const actual=track?.getSettings?.().zoom;
+  zoom=requestedScale;
+  if(!track||!(actual>0))return;
+  zoom=Math.max(1,requestedScale/actual);
+  const limits=track.getCapabilities?.().zoom;
+  if(!limits||trackJob===track||typeof track.applyConstraints!=="function")return;
+  const step=limits.step||.01;
+  const target=Math.min(limits.max,Math.max(limits.min,limits.min+Math.floor((requestedScale-limits.min)/step+1e-6)*step));
+  if(Math.abs(actual-target)<.001)return;
+  const request=requestedScale;
+  const setting={zoom:target};
+  if($("#flash").classList.contains("on"))setting.torch=true;
+  trackJob=track;
+  track.applyConstraints({advanced:[setting]}).catch(()=>{}).finally(()=>{
+    if(trackJob===track)trackJob=null;
+    if(stream?.getVideoTracks()[0]!==track)return;
+    if(request!==requestedScale)updateTrackZoom();
+    else zoom=Math.max(1,requestedScale/(track.getSettings().zoom||1));
+    layoutFinder();dirty=true;
+  });
+}
 function layoutFinder() {
   const finder = $("#finder"),
     w = $("section").clientWidth - (document.documentElement.classList.contains("pocket") && matchMedia("(orientation:portrait)").matches ? 48 : 0),
@@ -373,19 +409,21 @@ function layoutFinder() {
   const clearance=Math.min(Math.hypot(bx-Math.min(.36*bx,8),by),
                            Math.hypot(bx,by-Math.min(.44*by,8)))-3;
   overlay.style.setProperty("--level-span",2*Math.max(19,clearance)+"px");
-  // Keep live video behind the print for startup and slow-device fallback.
-  const live = !!stream && !state.mode;
+  // Native streaming: no per-frame photo canvas, WebGL upload or readback.
+  const live=!!stream&&!state.mode;
   finder.classList.toggle("live",live);
-  if(!live)finder.classList.remove("developed");
-  canvas.style.setProperty("--finder-w",finder.style.width);
-  canvas.style.setProperty("--finder-h",finder.style.height);
-  finder.classList.toggle("mono",live && category(current())===3);
   if(live){
-    const look=looks[current()];
-    const rgb=look.slice(4,7).map((gain,k)=>Math.round(Math.min(255,Math.max(0,110+(gain-1)*950+look[k+7]*3))));
-    finder.style.setProperty("--tint","rgba("+rgb.join(",")+",0.085)");
-    finder.style.setProperty("--falloff",Math.min(.35,look[12]*3));
-  }
+    const id=current(),look=looks[id],em=emulsions[state.frameStock[id]??0];
+    const avg=(a,b,c)=>(a+2*b+c)/4;
+    const gain=avg(...look.slice(4,7)),bias=avg(...look.slice(7,10));
+    const contrast=Math.max(.78,Math.min(1.24,gain-bias/255+em[3]));
+    const brightness=Math.max(.82,Math.min(1.22,(gain+bias/128)));
+    const sat=look[10]*em[4];
+    const rgb=look.slice(4,7).map((v,k)=>Math.round(Math.min(255,Math.max(0,125+((v-gain)*128+look[k+7]-bias+em[k])*9))));
+    finder.style.setProperty("--tint",sat===0?"transparent":"rgba("+rgb.join(",")+",.11)");
+    finder.style.setProperty("--falloff",Math.min(.45,look[12]*3));
+    cam.style.filter="contrast("+contrast+") brightness("+brightness+") saturate("+sat+")";
+  }else cam.style.filter="";
   cam.style.transform = "scale(" + (front ? -zoom : zoom) + "," + zoom + ")";
 }
 function fillPlate(button,i,list){
@@ -413,6 +451,7 @@ function sync() {
   photoOptions();
   watchLevel();
   bodyFinish();
+  syncLens();
   layoutFinder();
   renderChoices();
   let i = current(),
@@ -510,12 +549,8 @@ stocks[17] = stocks[3];
 const copy = document
   .createElement("canvas")
   .getContext("2d", { alpha: false });
-// Keep the capture buffer independent of the small live texture.
-const previewSource=document.createElement("canvas").getContext("2d",{alpha:false});
-let previewEdge=540,previewDue=0,previewSlow=0,previewMedia=-1;
 function draw(now = performance.now(), full = false) {
-  const preview=!!stream&&!state.mode&&!full;
-  const stage=preview?previewSource:copy;
+  if (stream && !state.mode && !full) return false;
   const src = stream ? cam : sample,
     W = stream ? cam.videoWidth : sample.naturalWidth,
     H = stream ? cam.videoHeight : sample.naturalHeight;
@@ -539,7 +574,7 @@ function draw(now = performance.now(), full = false) {
           Math.min(
             H,
             W / a,
-            (preview ? previewEdge : m ? 1280 : 2560) / Math.max(1, a),
+            (m ? 1280 : 2560) / Math.max(1, a),
           ) / unit,
         ),
       ),
@@ -549,14 +584,14 @@ function draw(now = performance.now(), full = false) {
     canvas.height = h;
   }
   if (stream) {
-    const scale = Math.min(1, (preview ? previewEdge*1.25 : m ? 1280 : 2560) / Math.max(W, H));
+    const scale = Math.min(1, (m ? 1280 : 2560) / Math.max(W, H));
     const cw = Math.round(W * scale),
       ch = Math.round(H * scale);
-    if (stage.canvas.width !== cw || stage.canvas.height !== ch) {
-      stage.canvas.width = cw;
-      stage.canvas.height = ch;
+    if (copy.canvas.width !== cw || copy.canvas.height !== ch) {
+      copy.canvas.width = cw;
+      copy.canvas.height = ch;
     }
-    stage.drawImage(cam, 0, 0, cw, ch);
+    copy.drawImage(cam, 0, 0, cw, ch);
   }
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.useProgram(p);
@@ -575,11 +610,11 @@ function draw(now = performance.now(), full = false) {
   } else {
     if (now - prev > 400 || !prev || full || dirty) {
       meter.drawImage(
-        stream ? stage.canvas : src,
-        ((stream ? stage.canvas.width : W) * (1 - x)) / 2,
-        ((stream ? stage.canvas.height : H) * (1 - y)) / 2,
-        (stream ? stage.canvas.width : W) * x,
-        (stream ? stage.canvas.height : H) * y,
+        stream ? copy.canvas : src,
+        ((stream ? copy.canvas.width : W) * (1 - x)) / 2,
+        ((stream ? copy.canvas.height : H) * (1 - y)) / 2,
+        (stream ? copy.canvas.width : W) * x,
+        (stream ? copy.canvas.height : H) * y,
         0,
         0,
         16,
@@ -640,7 +675,7 @@ function draw(now = performance.now(), full = false) {
     gl.RGBA,
     gl.RGBA,
     gl.UNSIGNED_BYTE,
-    stream ? stage.canvas : src,
+    stream ? copy.canvas : src,
   );
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   dirty = false;
@@ -686,42 +721,8 @@ setInterval(() => {
 function frame(t) {
   requestAnimationFrame(frame);
   if (document.hidden) return;
+  if (stream && !state.mode) return;
   if (modal.open || picker.open || selector.open || (stream && opening && !rec)) return;
-  if(stream&&!state.mode){
-    if(!previewEdge){
-      if(t<previewDue)return;
-      previewEdge=288;
-      previewSlow=0;
-    }
-    if(!dirty&&t<previewDue)return;
-    const media=cam.getVideoPlaybackQuality?.().totalVideoFrames||cam.currentTime;
-    if(!dirty&&previewMedia===media)return;
-    const start=performance.now();
-    const finder=$("#finder");
-    try{
-      if(!draw(t))return;
-      if(gl.isContextLost())throw Error("Preview unavailable");
-      finder.classList.add("developed");
-      previewMedia=media;
-      // Avoid duplicating decoded frames or chasing missed display deadlines.
-      const interval=1000/(previewEdge===540?24:previewEdge===384?20:15);
-      previewDue=previewDue<t-interval?t+interval:Math.min(t,previewDue)+interval;
-      const cost=performance.now()-start;
-      previewSlow=cost>(previewEdge===288?125:30)?previewSlow+1:Math.max(0,previewSlow-1);
-      if(previewSlow>=4){
-        previewEdge=previewEdge===540?384:previewEdge===384?288:0;
-        previewSlow=0;
-        if(!previewEdge){
-          previewDue=t+6000;
-          finder.classList.remove("developed");
-        }
-      }
-    }catch{
-      previewEdge=0;previewDue=t+6000;
-      finder.classList.remove("developed");
-    }
-    return;
-  }
   if (!dirty && (!state.mode || t-last<30)) return;
   last=t;
   try { draw(t); } catch { if (stream) recover(); }
@@ -737,6 +738,7 @@ function pause(msg) {
   if (rec?.state === "recording") rec.stop();
   stopTracks(stream);
   stream = null;
+  zoom=requestedScale;
   layoutFinder();
   cam.srcObject = null;
   $("#gate").hidden = false;
@@ -765,7 +767,6 @@ async function start() {
       return;
     }
     prev=0;
-    previewEdge=540;previewDue=previewSlow=0;previewMedia=-1;
     stream = s;
     cam.muted = true;
     cam.playsInline = true;
@@ -798,6 +799,7 @@ async function start() {
     $("#flash").hidden = !track.getCapabilities?.().torch;
     $("#flash").className = "";
     $("#flash").setAttribute("aria-pressed","false");
+    syncLens();
     layoutFinder();
     $("#gate").hidden = true;
     dirty = true;
@@ -881,11 +883,11 @@ $("#flip").onclick = () => {
   front = !front;
   start();
 };
-$("#zoom").onclick = (e) => {
-  zoom = [1, 1.2, 1.5][(z = (z + 1) % 3)];
-  layoutFinder();
-  e.target.textContent = zoom + "×";
-  dirty = true;
+$("#zoom").onclick=()=>{
+  const count=focalProfiles[current()].length;
+  if(count<2||opening)return;
+  z=(z+1)%count;
+  syncLens();layoutFinder();dirty=true;
 };
 $("#mic").onclick = () => {
   if (!rec && !opening) {

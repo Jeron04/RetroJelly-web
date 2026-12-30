@@ -547,13 +547,6 @@ dialog:has(.install) h2 {font-size:20px}
   background:radial-gradient(ellipse at center,transparent 48%,rgba(0,0,0,var(--falloff))),var(--tint);
 }
 #finder.live + canvas {visibility:hidden}
-#finder.live.developed::after{display:none}
-#finder.live.developed + canvas{
-  visibility:visible;position:absolute;inset:0;margin:auto;
-  width:var(--finder-w);height:var(--finder-h);object-fit:fill;pointer-events:none;
-}
-#finder.live.mono #cam {filter:grayscale(1)}
-#finder.live.mono::after {--tint:transparent}
 #horizon {width:min(38%,140px);height:2px;position:absolute;inset:0;margin:auto;color:white;filter:drop-shadow(0 1px 1px black)}
 #horizon:before,#horizon:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,currentColor 11%,transparent 11% 89%,currentColor 89%)}
 #horizon:after {inset:0 14%;background:currentColor;transform:rotate(var(--tilt))}
@@ -1105,9 +1098,7 @@ section {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #finder-marks i:nth-child(2){top:0;right:0;border-width:1.5px 1.5px 0 0}
 #finder-marks i:nth-child(3){bottom:0;left:0;border-width:0 0 1.5px 1.5px}
 #finder-marks i:nth-child(4){bottom:0;right:0;border-width:0 1.5px 1.5px 0}
-#selector #photo-options #set-date:disabled::after {
-  content:"Unavailable";width:auto;font-size:10px;letter-spacing:0;text-transform:none;opacity:.85
-}
+
 #stamp {mix-blend-mode:screen}
 #selector #photo-options #held-frame:after{content:"OPEN";width:auto}
 .housing[data-camera-id="37"] :is(#label,.plate){border-left:4px solid #c54337;border-radius:18px 5px 5px 18px}
@@ -1153,3 +1144,7 @@ section {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #first-frame,#half-note{position:absolute;z-index:3;pointer-events:none}
 #first-frame{top:8px;right:8px;width:auto;height:auto;max-width:min(27%,104px);max-height:28%;border:2px solid #fff5db;box-shadow:0 0 0 1px #0009,0 2px 6px #0006}
 #half-note{bottom:17%;max-width:94%;background:#151514cf;color:#fff5db;border-radius:5px;padding:5px 9px;font:600 12px/1.25 Arial,sans-serif;text-align:center}
+
+#toolbar #set-date[aria-pressed=true]{color:var(--lamp,#ffca66)}
+:root:not(.pocket) .keys #zoom{font-size:13px;padding:0 2px;text-transform:none}
+:root.pocket .keys #zoom{font-size:11px}

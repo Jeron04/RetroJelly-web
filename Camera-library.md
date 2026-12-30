@@ -65,3 +65,9 @@ Video uses the standard 4:3 display shape for VHS-C, VHS, Hi8 and DV, including 
 | Sony CCD-TRV87 | 4:3 | Hi8 with infrared mode | NightShot green · simulated | Unverified |
 | Panasonic AG-456 | 4:3 | S-VHS | S-VHS · broadcast blues | Unverified |
 | Canon Optura | 4:3 | MiniDV | Sunset DV · amber glow | Unverified |
+
+## Lens framing
+
+Fixed lenses use automatic framing. Zoom models use tap positions within the optical range. The phone may crop digitally to simulate the original field of view. Exact framing depends on the phone. Half-frame uses a 1.44× format factor. Wide angles cannot extend beyond the available camera feed.
+
+Reference examples include the [FD7 40–400 mm](https://www.manua.ls/sony/mvc-fd7/manual?p=44), [DC120 38–114 mm](https://www.manua.ls/kodak/dc120/manual?p=39), [TRV65 18×](https://www.manua.ls/sony/ccd-trv65/manual?p=77), [TRV87 20×](https://www.manua.ls/sony/ccd-trv87/manual?p=77), [VX1000 10×](https://www.manua.ls/sony/dcr-vx1000/manual?p=71), [XL1 kit lens 16×](https://global.canon/en/c-museum/product/dvc666.html) and [Optura 14×](https://global.canon/en/c-museum/product/dvc665.html). Models without confirmed specifications use estimates.

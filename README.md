@@ -23,8 +23,8 @@ On launch, RetroJelly moves its finished photos and videos from `DCIM/RetroJelly
 
 - **Choose a category** to narrow the selection. Tap the camera name to see the labels in that category, or swipe the name or viewfinder to cycle. Favorites lists only the cameras you starred in the current mode.
 - **Tap the star** to save a favorite. The grid, level and crosshair stay on in Photo and Video, including while recording. Motion access is needed for the level. Guides stay out of saved media.
-- **Frame your shot.** The viewfinder follows the [selected camera’s aspect ratio](Camera-library.md#framing). Turn your phone sideways for wide shots.
-- **Try the same scene twice.** Each camera has its own color, contrast and texture. The iPhone viewfinder uses the same color and tone processing as the saved photo at a lower resolution. Grain and fine detail can differ.
+- **Frame your shot.** The viewfinder follows the [selected camera’s aspect ratio](Camera-library.md#framing). Lens framing changes with the model. Tap the zoom control on zoom cameras to cycle through optical settings. Phone hardware limits may require a digital crop, which reduces detail.
+- **Try the same scene twice.** Each camera has its own color, contrast and texture. The iPhone viewfinder uses lightweight color and shading adjustments. Full film processing happens when you take the photo.
 
 ## Shoot a half-frame pair
 
@@ -32,7 +32,7 @@ Select **Half-frame** and choose the Kodak EKTAR H35, Olympus PEN EE-3, Olympus 
 
 ## Photo controls
 
-Open the category menu in Photo mode for [date stamp](Date-study.md), shutter sound and supported haptics. Date stamp reads **Unavailable** on unsupported cameras and keeps your preference for supported ones. Review the finished image and save or discard it.
+Tap the calendar beside flash to toggle the [date stamp](Date-study.md). It appears only on compatible cameras. Shutter sound and haptics remain in the category menu. Review the finished image and save or discard it.
 
 ## Behind the look
 
