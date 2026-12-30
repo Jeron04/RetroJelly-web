@@ -684,7 +684,29 @@ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
 const meter = document
   .createElement("canvas")
   .getContext("2d", { willReadFrequently: true });
-meter.canvas.width = meter.canvas.height = 16;
+meter.canvas.width=40;
+meter.canvas.height=30;
+// Android Meter.Sampler and Meter.observe, using a single capture without ISO or face data.
+function readStillMeter(data){
+  let total=0,central=0,hot=0;
+  for(let j=0;j<1200;j++){
+    const k=4*j,col=j%40,row=Math.floor(j/40);
+    const r=data[k],g=data[k+1],b=data[k+2],y=(r+2*g+b)>>2;
+    total+=y;
+    if(col>=10&&col<30&&row>=7&&row<23)central+=y;
+    if(y>=239||Math.max(r,g,b)>=251)hot++;
+  }
+  const mean=Math.floor(total/1200),center=central/320;
+  const level=.70*mean+.30*center,subject=.65*center+.35*mean;
+  const clipped=hot/1200;
+  let ev=0;
+  if(clipped>.012)ev=-Math.min(1,(clipped-.012)*9)*.67*(subject<76?.65:1);
+  else if(subject>174)ev=-.33;
+  else if(subject<90&&clipped<.005&&mean<144)
+    ev=Math.min(level<69?.33:.45,(90-subject)*.016);
+  else if(level<69&&subject<103&&clipped<.007)ev=.23;
+  return {level,ev};
+}
 const stocks = {
   41:[.39,.052,1.88,.004],42:[.34,.037,2.01,-.001],43:[.38,.063,1.94,.003],
   37:[.32,.038,2.31,.002],38:[.41,.034,2.47,-.002],
@@ -766,6 +788,7 @@ function draw(now = performance.now(), full = false) {
     set("wear", pitch);
     set("t", Math.floor(now / 33) % 4096);
   } else {
+    let autoEV=0;
     if (now - prev > 400 || !prev || full || dirty) {
       meter.drawImage(
         stream ? copy.canvas : src,
@@ -775,18 +798,11 @@ function draw(now = performance.now(), full = false) {
         (stream ? copy.canvas.height : H) * y,
         0,
         0,
-        16,
-        16,
+        40,
+        30,
       );
-      const data=meter.getImageData(0,0,16,16).data;
-      let total=0, central=0;
-      for(let j=0;j<256;j++){
-        const k=4*j, col=j%16, row=j>>4;
-        const y=(data[k]+2*data[k+1]+data[k+2])*.25;
-        total+=y;
-        if(col>=4&&col<12&&row>=4&&row<12)central+=y;
-      }
-      const level=.70*total/256+.30*central/64;
+      const {level,ev}=readStillMeter(meter.getImageData(0,0,40,30).data);
+      if(stream&&full&&!$("#flash").classList.contains("on"))autoEV=ev;
       const target=Math.max(0,Math.min(1,(108-level)/90));
       // Filter in elapsed time so changing presets never resets the meter.
       const weight=!prev||Math.abs(noise-target)>.65?1:1-Math.exp(-Math.max(0,now-prev)/430);
@@ -814,7 +830,8 @@ function draw(now = performance.now(), full = false) {
     set("lens",...optics[i]);
     set("flashFalloff",stream && category(i)!==4 && $("#flash").classList.contains("on") ? 1 : 0);
     set("viewPixels",...(full||!stream?[0,0]:[w,h]));
-    set("gain", ...r.slice(0, 3).map(x=>x*exposureGain()));
+    const printGain=exposureGain()*2**(autoEV/2.2);
+    set("gain", ...r.slice(0, 3).map(x=>x*printGain));
     set("bias", ...r.slice(3, 6));
     set("style", ...r.slice(6));
     set(
