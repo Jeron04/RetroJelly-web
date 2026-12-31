@@ -2,6 +2,8 @@
 
 ### [📷 Open Camera](https://jeron04.github.io/RetroJelly-web/)  ·  [Download for Android](https://jeron04.github.io/RetroJelly-web/android.html)  ·  [Search the guide](https://jeron04.github.io/RetroJelly-web/guide.html)
 
+**Preview 15 new cameras** · [Open Lab on iPhone](https://jeron04.github.io/RetroJelly-web/lab/) · [Get Lab for Android](https://jeron04.github.io/RetroJelly-web/lab/android.html)
+
 Shoot photos and video with the look of classic film cameras, early digital compacts and tape camcorders. Swipe through the camera library to see each style in the live viewfinder.
 
 <p align="center">

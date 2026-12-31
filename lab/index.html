@@ -90,7 +90,7 @@
     </main>
     <dialog></dialog>
     <dialog id="camera-picker" aria-labelledby="picker-title">
-      <header><strong id="picker-title">Cameras</strong><button id="guide-link">Guide</button><button id="picker-close">Done</button></header>
+      <header><strong id="picker-title">Lab cameras</strong><button id="guide-link">Guide</button><button id="picker-close">Done</button></header>
       <div id="groups" role="group" aria-label="Categories"></div>
       <div id="camera-list" aria-label="Camera models"></div>
       <div id="photo-options">
@@ -123,7 +123,7 @@
           if(src.startsWith("profiles.js")){
             const launch=()=>{
               const app=document.createElement("script");
-              app.src="app.js?v=466dev";
+              app.src="app.js?v=466lab1";
               document.body.append(app);
             };
             script.onload=()=>typeof profileReady==="undefined"?launch():profileReady.then(launch,launch);

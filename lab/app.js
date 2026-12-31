@@ -22,7 +22,7 @@ function notice(t) {
   timer = setTimeout(() => (o.hidden = true), 3800);
 }
 let state = JSON.parse(
-    localStorage.retroLab || '{"ids":[0,24],"mode":0}',
+    localStorage.retroLab || '{"ids":[49,62],"mode":0}',
   ),
   z = 0, zoomModel = -1, requestedScale=1, trackJob=null,
   zoom = 1,

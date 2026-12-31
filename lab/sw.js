@@ -1,5 +1,5 @@
 const prefix = "RetroJelly-" + self.registration.scope;
-const version = prefix + "466dev-catalog2";
+const version = prefix + "466dev-lab1";
 const assets = [
   "./",
   "index.html",
@@ -7,7 +7,7 @@ const assets = [
   "extras.js?v=466dev",
   ...Array.from({length:36},(_,i)=>"sounds/snap"+i+".wav"),
   "profiles.js?v=466dev",
-  "app.js?v=466dev",
+  "app.js?v=466lab1",
   "style.css?v=466dev",
   "looks.js?v=466dev",
   "bodies.js?v=466dev",
