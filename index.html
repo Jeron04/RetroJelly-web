@@ -28,7 +28,7 @@
     href="icon.png"
   /><link rel="manifest" href="manifest.webmanifest" /><link
     rel="stylesheet"
-    href="style.css?v=465"
+    href="style.css?v=466"
   />
   <body>
     <main>
@@ -98,7 +98,6 @@
         <button id="set-touch">Haptics</button>
         <button id="held-frame" hidden>Review frame 1</button>
       </div>
-      <a href="./lab/" style="display:block;flex:none;padding:10px;text-align:center;background:#242425;color:#ffca69;font:700 13px Arial;text-decoration:none">Try 15 new cameras · Lab →</a>
     </dialog>
     <dialog id="guide-panel" aria-label="Camera guide">
       <button id="guide-done">Done</button>
@@ -117,14 +116,14 @@
     <output hidden></output>
     <script>
       if (!androidDevice) {
-        for (const src of ["looks.js?v=465","marks.js?v=465","bodies.js?v=465", "extras.js?v=465","profiles.js?v=465"]) {
+        for (const src of ["looks.js?v=466","marks.js?v=466","bodies.js?v=466", "extras.js?v=466","profiles.js?v=466"]) {
           const script = document.createElement("script");
           script.async = false;
           script.src = src;
           if(src.startsWith("profiles.js")){
             const launch=()=>{
               const app=document.createElement("script");
-              app.src="app.js?v=465";
+              app.src="app.js?v=466";
               document.body.append(app);
             };
             script.onload=()=>typeof profileReady==="undefined"?launch():profileReady.then(launch,launch);

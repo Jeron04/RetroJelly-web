@@ -2,7 +2,7 @@
 
 Open the hosted HTTPS link directly in Safari. Sign in if prompted. Tap Open camera and allow access. The beach is a sample photo until the camera starts. To install, use Safari’s Share → Add to Home Screen. A temporary preview can expire. For long-term use, host this entire directory at a stable HTTPS origin. No build or server-side media service is required. For desktop development run `python3 -m http.server 3000` in this directory and open http://localhost:3000.
 
-Tap the current category to open its menu. Tap the model label to open that category’s camera list. Swipe the label or viewfinder to cycle through cameras. The camera finish changes automatically. A line under a control means it is active. Tap the star beside the label to toggle a favorite. Zoom appears only on adjustable models. The calendar appears on models with a date back. Enable Mic before recording if desired. The square stops recording. Turning the phone while recording keeps the original output frame dimensions. Backgrounding disables the video track and stops recording. RetroJelly reuses the session for up to a minute and checks for existing permission before automatic startup.
+Tap the camera label to choose a category and model. Use the star beside a camera to pin or unpin it in its category.
 
 On iPhone, tap Save to Photos and choose Save Image or Save Video. For half-frame models, the first exposure stays in memory until the second shot or a reload. Android keeps its native gallery. For local transfers, use LocalSend on both phones and select files in DCIM/RetroJelly on Android.
 

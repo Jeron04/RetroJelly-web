@@ -36,8 +36,9 @@ let state = JSON.parse(
   prev = 0;
 const tuning=typeof profileData==="undefined"?{base:{},ev:{},stock:{}}:profileData;
 const originalID=id=>tuning.base[id]??id;
+if(!looks[state.ids[1]])state.ids[1]=24;
 if(!looks[state.ids[0]])state.ids[0]=0;
-const isVideo = (i) => i >= 24 && i < 32;
+const isVideo = (i) => (i >= 24 && i < 32)||i===62||i===63;
 // Keep each camera loaded until its JPEG has been encoded.
 state.frameStock ??= {};
 state.framePhase ??= {};
@@ -57,7 +58,7 @@ function advanceFrame(id){
   try{localStorage.retro=JSON.stringify(state)}catch{}
   layoutFinder();dirty=true;
 }
-const isHalf=i=>i>=40&&i<=43;
+const isHalf=i=>(i>=40&&i<=43)||i===52||i===53;
 const heldFrames=new Map();
 let shownFrame=null,frameURL=null,noteModel=-1,noteTimer;
 function updateHalfPreview(){
@@ -81,9 +82,18 @@ function updateHalfPreview(){
   if(next>=0)noteTimer=setTimeout(()=>note.hidden=true,4200);
 }
 const current = () => state.ids[state.mode],
-  groupOf = i => isHalf(i) ? 7 : category(i),
-  category = (i) => (isVideo(i) ? TAPE_STYLE[i - 24] : (FILM_STYLE[i] ?? 0));
+  groupOf = i => rangeByID[i]?.group ?? (isHalf(i) ? 7 : category(i)),
+  category = (i) => (isVideo(i) ? TAPE_STYLE[originalID(i) - 24] : (FILM_STYLE[i] ?? 0));
 delete state.favoritesOnly;delete state.stars;
+const favorites=new Set(Array.isArray(state.starredModels)?state.starredModels:[]);
+const starred=id=>favorites.has(looks[id][1]);
+function toggleStar(id){
+  const name=looks[id][1];
+  if(starred(id))favorites.delete(name);else favorites.add(name);
+  state.starredModels=[...favorites];
+  try{localStorage.retro=JSON.stringify(state)}catch{notice("Favorites saved for this session")}
+}
+const favoriteFirst=(a,b)=>Number(starred(b))-Number(starred(a));
 function presets(
   group = groupOf(current()),
 ) {
@@ -116,8 +126,72 @@ const modelTimers={"Olympus AF-1":[12],"Nikon L35AW AF":[10],"Canon Sure Shot Su
 for(const [id,base] of Object.entries(tuning.base)){
   delays[id]=Object.hasOwn(modelTimers,looks[id][1])?modelTimers[looks[id][1]]:delays[base];stepsPerEV[id]=stepsPerEV[base];
 }
+for(const r of rangeRows){
+  delays[r.id]=r.delay.length?r.delay:null;
+  stepsPerEV[r.id]=r.steps;
+}
 let bodyID=-1,seconds=0,evTicks=0,countJob=null;
-let specialOn=false,panoOn=false;
+let specialOn=false,panoOn=false,tapeDateOn=false;
+const tapeGlyphs={"0":[14,17,19,21,25,17,14],"1":[4,12,4,4,4,4,14],"2":[14,17,1,2,4,8,31],"3":[30,1,1,14,1,1,30],"4":[2,6,10,18,31,2,2],"5":[31,16,16,30,1,1,30],"6":[14,16,16,30,17,17,14],"7":[31,1,2,4,8,8,8],"8":[14,17,17,14,17,17,14],"9":[14,17,17,15,1,1,14],"A":[14,17,17,31,17,17,17],"B":[30,17,17,30,17,17,30],"C":[15,16,16,16,16,16,15],"D":[30,17,17,17,17,17,30],"E":[31,16,16,30,16,16,31],"F":[31,16,16,30,16,16,16],"G":[14,17,16,23,17,17,15],"J":[7,2,2,2,2,18,12],"L":[16,16,16,16,16,16,31],"M":[17,27,21,21,17,17,17],"N":[17,25,25,21,19,19,17],"O":[14,17,17,17,17,17,14],"P":[30,17,17,30,16,16,16],"R":[30,17,17,30,20,18,17],"S":[15,16,16,14,1,1,30],"T":[31,4,4,4,4,4,4],"U":[17,17,17,17,17,17,14],"V":[17,17,17,17,17,10,4],"Y":[17,17,10,4,4,4,4]};
+let tapeLabel="",tapeWords=new Float32Array(21);
+function stampWords(now){
+  const label="JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC".slice(3*now.getMonth(),3*now.getMonth()+3)+" "+String(now.getDate()).padStart(2," ")+" "+now.getFullYear();
+  if(label!==tapeLabel){
+    tapeWords.fill(0);
+    for(let i=0;i<label.length;i++){
+      const glyph=tapeGlyphs[label[i]];
+      if(glyph)for(let r=0;r<7;r++)tapeWords[3*r+(i>>2)]+=glyph[r]<<((i%4)*5);
+    }
+    tapeLabel=label;
+  }
+  return tapeWords;
+}
+let flashBody=-1,bodyFlash="off",pulse=false;
+function lampModes(i){
+  if(i===51)return ["auto","fill"];
+  if(i===59||i===60)return ["auto","on","off"];
+  if(i>=49&&i<=58)return ["off","on"];
+  return null;
+}
+function syncFlash(){
+  const button=$("#flash"),i=current(),modes=lampModes(i);
+  const track=stream?.getVideoTracks()[0];
+  if(flashBody!==i){
+    flashBody=i;
+    bodyFlash=modes?.[0]||"off";
+    if(button.classList.contains("on")&&track)track.applyConstraints({advanced:[{torch:false}]}).catch(()=>{});
+    button.classList.remove("on");
+  }
+  button.hidden=!!state.mode||!track?.getCapabilities?.().torch;
+  button.dataset.lamp=modes?bodyFlash.toUpperCase():"";
+  button.setAttribute("aria-label",modes?"Flash, "+bodyFlash:"Flash");
+  button.setAttribute("aria-pressed",modes?bodyFlash!=="off":button.classList.contains("on"));
+}
+async function expose(){
+  const track=stream?.getVideoTracks()[0],id=current();
+  const render=()=>draw(performance.now(),true);
+  if(!lampModes(id)||bodyFlash==="off"||!track?.getCapabilities?.().torch)return render();
+  if(bodyFlash==="auto"){
+    meter.drawImage(cam,0,0,40,30);
+    if(readStillMeter(meter.getImageData(0,0,40,30).data).level>=82)return render();
+  }
+  opening=true;
+  try{
+    await track.applyConstraints({advanced:[{torch:true}]});
+    pulse=true;
+    await new Promise(done=>setTimeout(done,145));
+    if(track!==stream?.getVideoTracks()[0]||id!==current()||document.hidden)return false;
+    return render();
+  }catch{
+    notice("Flash unavailable");
+    return false;
+  }finally{
+    pulse=false;
+    if(track.readyState!=="ended")try{await track.applyConstraints({advanced:[{torch:false}]});}
+    catch{track.stop();notice("Camera light reset. Tap to restart.");}
+    opening=false;
+  }
+}
 const pano=$("#pano");
 function updatePano(on){
   panoOn=on;
@@ -125,11 +199,12 @@ function updatePano(on){
   pano.querySelector("small").textContent=on?"ON":"OFF";
 }
 pano.onclick=()=>{
-  if(current()!==19||rec||opening)return;
-  updatePano(!panoOn);layoutFinder();dirty=true;
+  if(![19,57].includes(current())||rec||opening)return;
+  updatePano(!panoOn);syncLens();layoutFinder();dirty=true;
 };
 const special=$("#special");
 special.onclick=()=>{
+  if(rec||opening)return;
   specialOn=!specialOn;
   special.setAttribute("aria-pressed",String(specialOn));
   layoutFinder();dirty=true;
@@ -137,6 +212,8 @@ special.onclick=()=>{
 
 function exposureGain(){return 2**(((tuning.ev[bodyID]||0)+(evTicks?evTicks/stepsPerEV[bodyID]:0))/2.2)}
 function evLabel(ticks){
+  if(bodyID===49||bodyID===50)return !ticks?"Normal":(ticks<0?"Dark":"Light")+(bodyID===49?" "+Math.abs(ticks):"");
+  if(bodyID===51)return !ticks?"Normal":ticks>0?"+⅔ EV":"−⅔ EV";
   return (ticks>0?"+":"")+(ticks?(ticks/stepsPerEV[bodyID]).toFixed(1):"0")+" EV";
 }
 function cancelCount(){
@@ -152,11 +229,11 @@ function shootingOptions(){
   const id=current(),delay=$("#set-delay"),ev=$("#set-ev");
   if(bodyID!==id){
     cancelCount();bodyID=id;seconds=evTicks=0;
-    specialOn=false;
-    special.hidden=![2,9,20].includes(id);
-    pano.hidden=id!==19;updatePano(false);
-    special.textContent="SPOT";
-    special.setAttribute("aria-label","Spot metering");
+    specialOn=false;tapeDateOn=false;
+    special.hidden=![2,9,20,59,60,62].includes(id);
+    pano.hidden=![19,57].includes(id);updatePano(false);
+    special.textContent=id===62?"NIGHT":"SPOT";
+    special.setAttribute("aria-label",id===62?"Simulated NightShot":"Spot metering");
     special.setAttribute("aria-pressed","false");
   }
   const hasEV=!!stepsPerEV[id];
@@ -185,7 +262,7 @@ $("#set-delay").onclick=()=>{
   seconds=list[list.indexOf(seconds)+1]||0;
   shootingOptions();
 };
-function evLimit(){return (bodyID===3?1:originalID(bodyID)===9?4:2)*(stepsPerEV[bodyID]||0)}
+function evLimit(){if(rangeByID[bodyID])return rangeByID[bodyID].limit;return (bodyID===3?1:originalID(bodyID)===9?4:2)*(stepsPerEV[bodyID]||0)}
 function adjustEV(direction){
   evTicks=direction?Math.max(-evLimit(),Math.min(evLimit(),evTicks+direction)):0;
   shootingOptions();layoutFinder();dirty=true;
@@ -223,7 +300,7 @@ $("#guide-done").onclick=()=>$("#guide-panel").close();
 function renderChoices() {
   const m = state.mode,
     active = current();
-  const groups=m?[5,6]:[0,1,3,7,2,4];
+  const groups=m?[5,6]:[0,1,3,7,8,9,2,4];
   const selected=groupOf(active);
   $("#groups").replaceChildren(...groups.map(id=>{
     const button=document.createElement("button");
@@ -248,6 +325,7 @@ function renderChoices() {
 // Keep the original IDs so saved photo and video presets remain valid.
 // Image area only. Web photo IDs 32–43 correspond to Android 24–35.
 function cameraRatio(id){
+  if(rangeByID[id])return rangeByID[id].ratio;
   if(isVideo(id))return 4/3;
   switch(id){
     case 3:return 37/36; // 600 integral film
@@ -259,7 +337,7 @@ function cameraRatio(id){
   }
 }
 function photoRatio() {
-  const ratio = panoOn&&current()===19?36/13:cameraRatio(current());
+  const ratio = panoOn?(current()===57?65/24:36/13):cameraRatio(current());
   return matchMedia("(orientation: landscape)").matches ? ratio : 1 / ratio;
 }
 const shellNames=["Crystal Green","Glacier Blue","Atomic Violet"];
@@ -315,10 +393,12 @@ function openLCD(next){
     add("Done",closeLCD);
   }else if(page==="Camera"){
     for(const tab of document.querySelectorAll("#groups button:not(:disabled)")){
-      for(const id of presets(Number(tab.dataset.group))){
-        const hint=id===19?"  PANO":id===3?"  ± EV":delays[id]?(stepsPerEV[id]?"  Timer ±":"  Timer"):"";
-        add(looks[id][1]+hint,()=>{closeLCD();state.ids[state.mode]=id;sync()},id===current());
+      for(const id of presets(Number(tab.dataset.group)).sort(favoriteFirst)){
+        const hint=[19,57].includes(id)?"  PANO":stepsPerEV[id]&&!delays[id]?"  ± EV":delays[id]?(stepsPerEV[id]?"  Timer ±":"  Timer"):"";
+        add((starred(id)?"★ ":"")+looks[id][1]+hint,()=>{closeLCD();state.ids[state.mode]=id;sync()},id===current());
         lcdList.lastElementChild.dataset.group=tab.textContent;
+        const row=lcdList.lastElementChild;
+        row.oncontextmenu=e=>{e.preventDefault();toggleStar(id);openLCD("Camera")};
       }
     }
   }else{
@@ -527,7 +607,7 @@ function syncLens(){
   const id=current(),values=focalProfiles[id],button=$("#zoom");
   if(zoomModel!==id){zoomModel=id;z=0;}
   const focal=values[z];
-  requestedScale=Math.max(1,focal/26);
+  requestedScale=Math.max(1,focal/26*(id===57&&panoOn?69.5/65:1));
   button.disabled=values.length===1;
   button.style.visibility=button.disabled?"hidden":"visible";
   button.textContent=isVideo(id)?Math.round(focal/values[0])+"×":focal+"mm";
@@ -605,7 +685,7 @@ function featureStrip(button,i){
     strip.append(tag);names.push(name);
   }
   const clock=shootingKey.querySelector("svg");
-  if(dateBacks[i])icon("Date stamp",$("#set-date svg"));
+  if(dateBacks[i]||i===62||i===63)icon("Date stamp",$("#set-date svg"));
   if(delays[i]){
     const timer=clock.cloneNode(true);
     timer.lastElementChild.remove();
@@ -626,8 +706,9 @@ function featureStrip(button,i){
     zoom.innerHTML='<path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l7 7M7 10h6M10 7v6"/>';
     icon("Zoom",zoom);
   }
-  if([2,9,20].includes(i))text("Spot metering","SPOT");
-  if(i===19||i===32)text(i===19?"Panorama":"Fixed panorama","PANO");
+  if(i===62)text("Simulated NightShot","IR");
+  if([2,9,20,59,60].includes(i))text("Spot metering","SPOT");
+  if(i===19||i===57||i===32)text(i!==32?"Panorama":"Fixed panorama","PANO");
   if(isHalf(i)&&button.id!=="label")text("Half frame","½");
   if(names.length){
     strip.title=names.join(" · ");
@@ -658,6 +739,7 @@ function fillPlate(button,i,list){
   button.setAttribute("aria-label",[model,counter.textContent,features,button.id==="label"?"Choose camera or swipe to cycle":""].filter(Boolean).join(", "));
 }
 function sync() {
+  syncFlash();
   shootingOptions();
   updateHalfPreview();
   photoOptions();
@@ -839,8 +921,13 @@ function draw(now = performance.now(), full = false) {
   set("fit", front && stream ? -x : x, y);
   if (m) {
     set("size", 640 * Math.min(1, a), 640 * Math.min(1, 1 / a));
-    set("format", i - 24);
+    set("format", i===62?(specialOn?10:8):i===63?9:i-24);
     set("wear", pitch);
+    set("imprint",tapeDateOn?1:0);
+    if(tapeDateOn){
+      uniforms.letters??=gl.getUniformLocation(p,"letters[0]");
+      gl.uniform3fv(uniforms.letters,stampWords(new Date()));
+    }
     set("t", Math.floor(now / 33) % 4096);
   } else {
     let autoEV=0;
@@ -859,7 +946,7 @@ function draw(now = performance.now(), full = false) {
       const {level,ev,spotEV}=readStillMeter(meter.getImageData(0,0,40,30).data);
       if(stream&&full){
         if(specialOn&&i!==19)autoEV=spotEV;
-        else if(!$("#flash").classList.contains("on"))autoEV=ev;
+        else if(!pulse&&!$("#flash").classList.contains("on"))autoEV=ev;
       }
       const target=Math.max(0,Math.min(1,(108-level)/90));
       // Filter in elapsed time so changing presets never resets the meter.
@@ -886,7 +973,7 @@ function draw(now = performance.now(), full = false) {
     set("grainFrame",phase&255,phase>>8,em[5]);
     set("printTrim",...colorTrim[i].map((value,k)=>f(value)+f(em[k])));
     set("lens",...optics[i]);
-    set("flashFalloff",stream && category(i)!==4 && $("#flash").classList.contains("on") ? 1 : 0);
+    set("flashFalloff",stream && category(i)!==4 && (pulse||$("#flash").classList.contains("on")) ? 1 : 0);
     set("viewPixels",...(full||!stream?[0,0]:[w,h]));
     const printGain=exposureGain()*2**(autoEV/2.2);
     set("gain", ...r.slice(0, 3).map(x=>x*printGain));
@@ -1030,9 +1117,8 @@ async function start() {
     track.onunmute = () => {
       if (stream === s) cam.play().catch(() => {});
     };
-    $("#flash").hidden = !track.getCapabilities?.().torch;
     $("#flash").className = "";
-    $("#flash").setAttribute("aria-pressed","false");
+    syncFlash();
     syncLens();
     layoutFinder();
     $("#gate").hidden = true;
@@ -1102,6 +1188,12 @@ window.onpagehide = () => {
 window.onpageshow = resumeGranted;
 $("#flash").onclick = async (e) => {
   let b = e.currentTarget;
+  if(opening||rec)return;
+  const modes=lampModes(current());
+  if(modes){
+    bodyFlash=modes[(modes.indexOf(bodyFlash)+1)%modes.length];
+    syncFlash();return;
+  }
   try {
     await stream
       .getVideoTracks()[0]
@@ -1152,7 +1244,7 @@ function openCameras(){
   picker.showModal();
   showModels(groupOf(current()));
 }
-function showModels(group){
+function showModels(group,changed=null){
   const ids=presets(group),list=$("#camera-list");
   for(const tab of $("#groups").children){
     const selected=Number(tab.dataset.group)===group;
@@ -1161,7 +1253,7 @@ function showModels(group){
   }
   list.setAttribute("aria-label",STYLES[group]);
   list.replaceChildren();
-  for(const id of ids){
+  for(const id of [...ids].sort(favoriteFirst)){
     const holder=document.createElement("div"),button=document.createElement("button");
     holder.className="housing"+(id===current()?" active":"");
     decorateHousing(holder,id);
@@ -1173,9 +1265,22 @@ function showModels(group){
       if(rec||opening||!ids.includes(id))return;
       picker.close();state.ids[state.mode]=id;sync();
     };
-    holder.append(button);list.append(holder);
+    const star=document.createElement("button");
+    star.className="favorite";
+    star.dataset.id=id;
+    star.setAttribute("aria-label","Favorite "+looks[id][1]);
+    star.setAttribute("aria-pressed",String(starred(id)));
+    star.textContent=starred(id)?"★":"☆";
+    star.onclick=()=>{toggleStar(id);showModels(group,id)};
+    holder.append(button,star);list.append(holder);
   }
   list.scrollTop=0;
+  if(changed!==null){
+    const star=list.querySelector('.favorite[data-id="'+changed+'"]');
+    star.focus({preventScroll:true});
+    star.scrollIntoView({block:"nearest"});
+    return;
+  }
   const active=list.querySelector(".active");
   if(active){
     if(!$("#groups").contains(document.activeElement))active.firstChild.focus({preventScroll:true});
@@ -1341,7 +1446,7 @@ async function takeShot(timed) {
     return notice("Reconnecting camera…");
   }
   if(!state.mode&&seconds&&!timed)return startCount();
-  if (!draw(performance.now(), true)) return notice("Camera starting…");
+  if (!(await expose())) return notice("Camera starting…");
   const preset = current(),
     id = Date.now();
   if (!state.mode) {

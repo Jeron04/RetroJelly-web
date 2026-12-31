@@ -1042,7 +1042,7 @@ section {touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tou
 }
 #camera-picker header{flex:none;min-height:48px;gap:6px;padding:0 6px 0 14px}
 #picker-title{margin-right:auto}
-#camera-picker #groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:5px;flex:none}
+#camera-picker #groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:5px;flex:none}
 #camera-picker #groups:has(>button:nth-child(2):last-child){grid-template-columns:1fr 1fr}
 #camera-picker :is(#groups button,#photo-options button,#guide-link,#picker-close){
  border-radius:5px;color:#f4efde;background:linear-gradient(#565655,#303031);border:1px solid #101010;
@@ -1061,10 +1061,22 @@ section {touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tou
 #photo-options [aria-pressed=true]:after{content:" ON"}
 @media(max-height:450px){
  #camera-picker[open]{height:96dvh;width:min(660px,94vw)}
- #camera-picker #groups{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #camera-picker #groups{grid-template-columns:repeat(4,minmax(0,1fr))}
  #camera-picker #camera-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
  #camera-list .plate b{font-size:15px}
 }
 
 :root:not(.pocket) #deck{justify-content:center}
 :root:not(.pocket) #deck:not(:has(button:not([hidden]))){display:none}
+#camera-picker #groups button{white-space:normal;line-height:1.1;overflow-wrap:normal}
+@media(max-width:365px){#camera-picker #groups button{font-size:11px;padding:0 1px}}
+#toolbar #flash[data-lamp]:not([data-lamp=""]){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#toolbar #flash[data-lamp]:not([data-lamp=""]) svg{height:17px;width:17px}
+#toolbar #flash[data-lamp]:not([data-lamp=""]):after{content:attr(data-lamp);font:bold 9px/10px monospace;letter-spacing:0}
+#toolbar #flash[hidden]{display:none!important}
+
+#camera-list .housing{display:flex;align-items:stretch}
+#camera-list .plate{flex:1;min-width:0;width:auto}
+#camera-list .favorite{flex:0 0 44px;min-height:44px;padding:0;border:0;border-radius:4px;background:#1d1e1c;color:#eee9db;font:24px/1 system-ui;touch-action:pan-y}
+#camera-list .favorite[aria-pressed=true]{color:#ffd173}
+#camera-list .favorite:focus-visible{outline:2px solid #ffd173}

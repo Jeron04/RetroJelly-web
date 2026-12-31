@@ -6,7 +6,7 @@ const STYLES = [
   "Early digital",
   "VHS & Hi8",
   "MiniDV",
-  "Half-frame",
+  "Half-frame", "110 Film", "Medium format",
 ];
 const FILM_STYLE = [
   0, 0, 1, 2, 4, 1, 1, 1, 3, 1, 4, 3, 4, 1, 1, 1, 1, 2, 3, 1, 1, 4, 4, 4,
@@ -594,6 +594,24 @@ const tape = `precision highp float;varying highp vec2 uv;uniform sampler2D src;
 float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 vec3 readCam(vec2 p){return texture2D(src,(clamp(p,0.,1.)-.5)*fit+.5).rgb;}
 float y(vec3 c){return dot(c,vec3(.299,.587,.114));}
+uniform float imprint;
+uniform vec3 letters[7];
+float pixel(vec2 q){
+ if(q.x<0.||q.x>=65.||q.y<0.||q.y>=7.||mod(q.x,6.)>=5.)return 0.;
+ float k=floor(q.x/6.);
+ vec3 row=letters[0];
+ for(int r=1;r<7;r++){if(q.y>=float(r))row=letters[r];}
+ float mask=k<4.?row.x:(k<8.?row.y:row.z);
+ return mod(floor(mask/exp2(mod(k,4.)*5.+4.-mod(q.x,6.))),2.);
+}
+vec3 dated(vec3 rgb){
+ if(imprint<.5)return rgb;
+ vec2 q=vec2((uv.x-.07)*size.x*.5,(.08-uv.y)*size.y*.4+7.);
+ if(format<8.5||format>9.5)q.x=(uv.x-.93)*size.x*.5+65.;
+ if(q.y<0.||q.y>=8.||q.x<0.||q.x>=66.)return rgb;
+ float shade=pixel(floor(q-.55));
+ return mix(mix(rgb,vec3(.045),shade*.94),vec3(.96),pixel(floor(q)));
+}
 void main(){vec2 p=uv;float line=floor(p.y*size.y);float jitter=hash(vec2(line,t))-.5;
 float edge=1.-smoothstep(0.,.014,p.y);float band=smoothstep(.985,1.,hash(vec2(floor(line*.33),t)));
 vec2 dx=vec2(1./size.x,0.);p+=dx*wear*(jitter*.85+.45*sin(t*.17+p.y*13.)+edge*10.*jitter+band*2.);
@@ -605,8 +623,8 @@ vec3 v=vec3(lum)+(colour-y(colour))*(.98-.19*wear)+vec3(.013,.005,-.012)*l*wear;
 if(format>2.5&&format<4.5){v=mix(v,a,.65);if(format<3.5)v=v*vec3(1.,1.035,1.08)-.018;else v=v*vec3(1.06,1.,.92)+.012;}
 if(format>4.5&&format<5.5){float ir=sqrt(max(lum,0.))*1.08+n*.12;v=vec3(.19,.98,.39)*ir+vec3(.012,.05,.021);}
 else if(format>5.5&&format<6.5){v=(v-.5)*1.09+.5+vec3(-.025,.003,.048);v*=.967+.033*mod(line,2.);}
-else if(format>6.5){v=mix(a,v,.32)*vec3(1.12,1.01,.85)+vec3(.018,.012,.024)+.07*smoothstep(.67,1.,l);}
-gl_FragColor=vec4(v,1.);}`;
+else if(format>7.5){  bool hi=format<8.5;  vec2 d=vec2(1./size.x,0.);  vec3 nearPair=(readCam(p-d)+readCam(p+d))*.5;  vec3 farPair=(readCam(p-2.*d)+readCam(p+2.*d))*.5;  float detail=hi?y(a*.68+nearPair*.32):y(a*.38+nearPair*.46+farPair*.16);  vec3 chroma=(readCam(p-4.*d)+readCam(p+2.*d)+nearPair+farPair)*.25;  float tone=lum+(detail-l)*.92;  v=vec3(tone)+(chroma-y(chroma))*(hi?.92:.79);  if(!hi)v+=vec3(.016,.004,-.014)*tone;  if(format>9.5)v=vec3(.19,.98,.39)*(sqrt(max(tone,0.))*1.08+n*.12)+vec3(.012,.05,.021); }else if(format>6.5){v=mix(a,v,.32)*vec3(1.12,1.01,.85)+vec3(.018,.012,.024)+.07*smoothstep(.67,1.,l);}
+gl_FragColor=vec4(dated(v),1.);}`;
 // Lens calibration
 const colorTrim=[[-0.6854, -0.1671, 3.6871], [-1.1241, 0.2647, 0.6972], [3.3218, -0.5305, -4.5588], [-5.4051, 1.3636, 2.4484], [0.0, 0.0, 0.0], [-2.9403, 1.1571, -2.7927], [-2.9022, 0.914, -0.4905], [0.8083, -1.0968, 8.5009], [0.0, 0.0, 0.0], [4.7172, -2.1324, 7.2207], [6.1332, -0.436, -13.8137], [0.0, 0.0, 0.0], [-11.5981, 1.9334, 15.111], [-2.0307, 0.9192, -3.121], [-1.7614, 0.7089, -1.8288], [6.1252, -0.1551, -16.58], [7.3295, -2.0811, -1.017], [5.0904, -1.2825, -2.3235], [0.0, 0.0, 0.0], [-15.9314, 3.1279, 16.0686], [-1.1814, 0.8791, -5.2351], [0.0, 0.0, 0.0], [6.5539, -0.0616, -18.7767], [0.0, 0.0, 0.0], null, null, null, null, null, null, null, null, [2.6401, -0.8348, 0.4799], [10.819, -2.0862, -11.2891], [-3.6601, 1.6179, -5.2383], [-2.3871, 1.0301, -3.1671], [1.7592, -0.7972, 2.7123], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
 const optics=[[0.72, 1.05, 0.02, 3.2], [0.77, 1.15, 0.04, 2.7], [0.53, 0.54, 0.1, 2.3], [0.98, 0.76, 0.0, 3.7], [0.62, 0.18, 0.04, 0.0], [0.44, 0.42, 0.13, 2.1], [0.41, 0.36, 0.14, 1.9], [0.62, 0.68, 0.06, 2.6], [0.4, 0.52, 0.16, 2.0], [0.43, 0.45, 0.13, 1.9], [0.49, 0.27, 0.03, 0.0], [0.56, 0.39, 0.07, 2.5], [0.48, 0.26, 0.08, 0.0], [0.78, 0.82, 0.04, 3.1], [0.48, 0.55, 0.11, 2.6], [0.39, 0.43, 0.15, 1.9], [0.51, 0.55, 0.09, 2.3], [1.1, 0.92, 0.0, 4.1], [0.38, 0.34, 0.16, 1.8], [0.59, 0.65, 0.08, 2.4], [0.74, 0.91, 0.03, 3.2], [0.42, 0.23, 0.12, 0.0], [0.44, 0.21, 0.12, 0.0], [0.79, 0.48, 0.0, 0.0], null, null, null, null, null, null, null, null, [0.66, 1.25, 0.04, 3.4], [0.95, 1.28, 0.0, 4.2], [0.72, 1.08, 0.03, 3.1], [0.69, 1.02, 0.04, 2.8], [0.99, 0.89, 0.0, 3.3], [0.51, 0.91, 0.08, 2.6], [0.41, 0.46, 0.145, 2.1], [0.61, 0.71, 0.073, 2.9], [0.89, 1.18, 0.025, 3.6], [0.65, 0.89, 0.068, 2.8], [0.43, 0.64, 0.122, 2.2], [0.59, 0.86, 0.089, 3.1]];

@@ -95,6 +95,9 @@ function photoOptions(){
   $("#photo-options").hidden=!!state.mode;
   for(const name of ["date","sound","touch"]){
     const key=$("#set-"+name);
+    if(name==="date"&&[62,63].includes(current())){
+      key.hidden=false;key.setAttribute("aria-pressed",tapeDateOn);continue;
+    }
     key.hidden=name==="date" ? !dateBacks[current()]||!!state.mode : name==="touch"&&!navigator.vibrate;
     key.setAttribute("aria-pressed",!!state[name]);
   }
@@ -145,6 +148,9 @@ function initPhotoOptions(){
   state.touch??=true;
   for(const name of ["date","sound","touch"]){
     $("#set-"+name).onclick=()=>{
+      if(name==="date"&&[62,63].includes(current())){
+        tapeDateOn=!tapeDateOn;dirty=true;photoOptions();return;
+      }
       if(name==="date"&&(!dateBacks[current()]||state.mode||opening))return;
       state[name]=!state[name];
       saveOptions();photoOptions();
