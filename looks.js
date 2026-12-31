@@ -420,7 +420,7 @@ FILM_STYLE[41]=FILM_STYLE[42]=FILM_STYLE[43]=1;
 looks.push(["PEN EE-3", "Olympus PEN EE-3", "Daylight color · soft edges", 660, 1.023, 1.033, 0.98, 6, 7, 5, 1.055, 18, 0.071, 0.61], ["PEN D", "Olympus PEN D", "Fine detail · cool shadows", 660, 1.013, 1.009, 1.024, 2, 3, 5, 1.015, 15, 0.054, 0.38], ["Demi EE17", "Canon Demi EE17", "Warm skin · gentle glow", 660, 1.052, 1.014, 0.971, 7, 4, 6, 1.036, 17, 0.064, 0.57]);
 const focalProfiles=[[32], [32], [35], [39], [60], [38], [35], [38], [28], [28], [40, 80, 200, 400], [40], [38, 76, 114], [35], [35], [28], [28], [42], [35], [32], [38, 50, 70, 90, 115], [35], [37], [39], [40, 80, 160, 320], [40, 80, 200, 400, 1040], [47.2, 94.4, 236.0, 472.0, 849.6], [42, 84, 210, 420], [39, 78, 195, 390, 624], [41, 82, 205, 410, 820], [40, 80, 200, 400, 480], [40, 80, 200, 400, 560], [25], [32], [32], [31], [100], [35], [35], [38], [31.7], [40.4], [46.2], [43.3]];
 const film = `precision highp float; varying highp vec2 uv; uniform sampler2D src;
-uniform vec3 gain,bias; uniform vec4 style,stock,lens; uniform vec2 grainSize,fit,viewPixels; uniform float grainNoise,digital,rawDetail,sensorNoise,nightLift; uniform mat4 st;
+uniform vec3 gain,bias; uniform vec4 style,stock,lens; uniform vec2 grainSize,fit,viewPixels; uniform float grainNoise,digital,rawDetail,sensorNoise; uniform mat4 st;
 float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 vec3 sampleAt(vec2 p){return texture2D(src,(p-.5)*fit+.5).rgb;}
 uniform float flashFalloff;
@@ -441,7 +441,8 @@ vec3 finishPrint(vec3 c){
     float toe=max(1.,paper.x)/255.;
     vec3 deficit=max(toe-c,0.);
     c+=deficit*(deficit/(toe+deficit));
-    float white=paper.y/255.;
+    // Start compressing earlier on lower-latitude prints. Keep a smooth join.
+    float white=(paper.y-4.)/255.;
     vec3 hi=max(c-white,0.);
     vec3 scaled=hi/(1.-white);
     return min(c,white)+hi*inversesqrt(1.+scaled*scaled);
@@ -460,7 +461,9 @@ float fleck(vec2 site,float coarse){
 // Keep variance close to the two-layer viewfinder without adding camera reads.
 float printFleck(vec2 site,float coarse){
     vec2 fine=mat2(.6,-.8,.8,.6)*site*2.67+grainFrame.xy;
-    return .948*fleck(site,coarse)+.38*(hash(floor(fine))-.5);
+    // Blend finer grains into bright, slow-stock regions.
+    float fineWeight=.46-.14*coarse;
+    return (.99-.14*fineWeight)*fleck(site,coarse)+fineWeight*(hash(floor(fine))-.5);
 }
 // Inverse radial mapping, anchored at the center and corners.
 // Broad, soft optics bow more than compact primes. No additional crop.
@@ -468,7 +471,8 @@ vec2 opticalSite(vec2 p){
     if(stock.x==0.)return p;
     vec2 q=p*2.-1.;
     float radius2=.5*dot(q,q);
-    float bend=clamp((lens.y-.30)*.036,0.,.038);
+    // Distortion rises toward the edge of simple lenses. The center stays fixed.
+    float bend=clamp((lens.y-.30)*.033,0.,.037)*(.74+.52*radius2);
     return p-(p-.5)*(bend*(1.-radius2));
 }
 float luminance(vec3 rgb){return dot(rgb,vec3(.213,.715,.072));}
@@ -487,7 +491,7 @@ vec3 develop(vec2 site,float d,vec3 center,out float smoothArea){
     smoothArea=1.-smoothstep(.02,.14,diff);
     float blur=min(.52,radius*.19+.09*field*lens.y);
     // Bloom and edge softness increase off axis. Leave digital sampling alone.
-    if(stock.x>0.)blur+=field*min(.115,.085*lens.y)*(1.-.55*smoothArea);
+    if(stock.x>0.)blur+=field*field*min(.16,.12*lens.y)*(1.-.45*smoothArea);
     vec3 c=mix(center,surround,blur*(1.-.70*rawDetail));
     // First-order radial channel displacement, using the existing lens taps.
     vec2 radial=site*2.-1.;
@@ -512,7 +516,7 @@ vec3 develop(vec2 site,float d,vec3 center,out float smoothArea){
     c-=vec3(clamp(dl,-.06,.06)*gate*(lens.z+.19*rawDetail)*(1.-.72*field));
     if(rawDetail==0.){
         float dark=1.-clamp(luminance(c),0.,1.);
-        float lift=nightLift;
+        float lift=.38+.08*sensorNoise;
         if(stock.x>0.)lift*=mix(1.,smoothstep(.005,.19,y),.72*sensorNoise);
         c*=1.+lift*dark*dark*dark;
     }
@@ -535,7 +539,7 @@ vec3 develop(vec2 site,float d,vec3 center,out float smoothArea){
         vec3 colorShift=c-center;
         c-=(colorShift-vec3(luminance(colorShift)))*protection;
         float mid=clamp(luminance(c),0.,1.);
-        c+=vec3(stock.x*mid*(1.-mid)*(mid-.44))+vec3(-.35,1.,-.5)*stock.w*(1.-smoothstep(.03,.50,mid));
+        c+=vec3(stock.x*mid*(1.-mid)*(mid-.44))+vec3(-.35,1.,-.5)*stock.w*smoothstep(.0,.14,mid)*(1.-smoothstep(.03,.50,mid));
         // Smooth print toe and shoulder. The stock colorShift fades at the endpoints.
         float toe=1.-smoothstep(.07,.45,mid);
         float shoulder=smoothstep(.55,.94,mid);
@@ -551,8 +555,10 @@ vec3 develop(vec2 site,float d,vec3 center,out float smoothArea){
         float local=4.*brightSource(center);
         nearLight=max(0.,nearLight-local);
         farLight=max(0.,farLight-local);
-        float spill=max(0.,.88-y)*stock.y;
-        vec3 glow=vec3(.35,.255,.19)*nearLight+vec3(.24,.074,.035)*farLight;
+        // Scatter follows the lens and emulsion. Reuse the existing eight taps.
+        float scatter=smoothstep(.33,1.2,lens.y);
+        float spill=max(0.,.88-y)*stock.y*(.78+.48*scatter);
+        vec3 glow=vec3(.35,.255,.19)*nearLight+vec3(.24,.074,.035)*farLight*(.82+.36*scatter);
         c+=glow*spill;
         // Diffused light at a high-contrast boundary, weighted by lens scatter.
         float veil=max(0.,luminance(surround)-y)*nearLight;

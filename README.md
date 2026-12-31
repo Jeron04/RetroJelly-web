@@ -2,7 +2,7 @@
 
 ### [📷 Open Camera](https://jeron04.github.io/RetroJelly-web/)  ·  [Download for Android](https://jeron04.github.io/RetroJelly-web/android.html)  ·  [Search the guide](https://jeron04.github.io/RetroJelly-web/guide.html)
 
-**New in 4.6.7** · Find the Sony Mavica FD5 in Early digital. Star a camera to pin it to the top of its category. Explore 110 Film and Medium format, plus additions to Instant, Half-frame and Early digital.
+**New in 4.7.0** · Smoother highlights, subtler grain in bright areas and more consistent shadows across iPhone and Android. The iPhone viewfinder follows the selected film more closely.
 
 Shoot photos and video with the look of classic film cameras, early digital compacts and tape camcorders. Swipe through the camera library to see each style in the live viewfinder.
 

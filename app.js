@@ -658,15 +658,28 @@ function layoutFinder() {
   finder.classList.toggle("live",live);
   if(live){
     const id=current(),look=looks[id],em=emulsions[state.frameStock[id]??0];
-    const avg=(a,b,c)=>(a+2*b+c)/4;
-    const gain=avg(...look.slice(4,7)),bias=avg(...look.slice(7,10));
-    const contrast=Math.max(.78,Math.min(1.24,gain-bias/255+em[3]));
-    const brightness=Math.max(.82,Math.min(1.22,(gain+bias/128)));
-    const sat=look[10]*em[4];
-    const rgb=look.slice(4,7).map((v,k)=>Math.round(Math.min(255,Math.max(0,125+((v-gain)*128+look[k+7]-bias+em[k])*9))));
-    finder.style.setProperty("--tint",sat===0?"transparent":"rgba("+rgb.join(",")+",.11)");
-    finder.style.setProperty("--falloff",Math.min(.45,look[12]*3));
-    cam.style.filter="contrast("+contrast+") brightness("+(brightness*exposureGain())+") saturate("+sat+")";
+    // Fit the native CSS preview to the same neutral levels as the print.
+    // Only runs on layout or setting changes. No per-frame video readback.
+    const lift=.4*Math.max(0,Math.min(...look.slice(7,10)));
+    const gain=look.slice(4,7).map(v=>(v+lift/155)*exposureGain());
+    const bias=look.slice(7,10).map(v=>v<0?v*.78:v-lift);
+    const avg=a=>.213*a[0]+.715*a[1]+.072*a[2];
+    const stock=tuning.stock[id]??(category(id)===4?[0]:stocks[originalID(id)]||[.33]);
+    const density=stock[0]+em[3],sat=look[10]*em[4];
+    function neutral(x){
+      const y=x*(1+.38*(1-x)**3)*avg(gain)+avg(bias)/255;
+      return y+density*y*(1-y)*(y-.44);
+    }
+    const mid=neutral(.5),alpha=sat===0?0:.09;
+    const rgb=gain.map((v,k)=>Math.round(Math.max(0,Math.min(255,mid*255+
+      ((v-avg(gain))*133+bias[k]-avg(bias)+colorTrim[id][k]+em[k])/.09))));
+    const tint=alpha*avg(rgb)/255;
+    const slope=Math.max(.12,Math.min(4,(neutral(.72)-neutral(.28))/.44));
+    const brightness=Math.max(.12,2*(mid-tint)/(1-alpha));
+    const contrast=slope/((1-alpha)*brightness);
+    finder.style.setProperty("--tint",alpha?"rgba("+rgb.join(",")+","+alpha+")":"transparent");
+    finder.style.setProperty("--falloff",Math.min(.95,look[12]*4));
+    cam.style.filter="contrast("+contrast+") brightness("+brightness+") saturate("+sat+")";
   }else cam.style.filter="";
   cam.style.transform = "scale(" + (front ? -zoom : zoom) + "," + zoom + ")";
 }
@@ -950,7 +963,7 @@ function draw(now = performance.now(), full = false) {
       }
       const target=Math.max(0,Math.min(1,(108-level)/90));
       // Filter in elapsed time so changing presets never resets the meter.
-      const weight=!prev||Math.abs(noise-target)>.65?1:1-Math.exp(-Math.max(0,now-prev)/430);
+      const weight=full||!prev||Math.abs(noise-target)>.65?1:1-Math.exp(-Math.max(0,now-prev)/430);
       noise+=(target-noise)*weight;
       prev = now;
     }
@@ -985,7 +998,7 @@ function draw(now = performance.now(), full = false) {
       Math.round(pitch * Math.max(1, 1 / a)),
     );
     set("digital", +(pitch < 540));
-    set("nightLift",.38 + .24*noise);
+
     set("sensorNoise", noise);
     set("grainNoise", noise);
   }
