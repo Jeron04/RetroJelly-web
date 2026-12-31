@@ -150,7 +150,7 @@ let flashBody=-1,bodyFlash="off",pulse=false;
 function lampModes(i){
   if(i===51)return ["auto","fill"];
   if(i===59||i===60)return ["auto","on","off"];
-  if(i>=49&&i<=58)return ["off","on"];
+  if((i>=49&&i<=58)||i===61)return ["off","on"];
   return null;
 }
 function syncFlash(){

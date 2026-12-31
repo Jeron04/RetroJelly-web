@@ -76,8 +76,20 @@ The focus and flash columns describe original equipment. Both apps rely on phone
 
 ### Excluded from this release
 
-The [FD5 manual](https://archive.org/details/w-0007206-m) confirms ±1.5 EV but the step remains unclear. [Dinosaur Cove](https://www.flickr.com/photos/63096025@N05/12188533043/) and [Lilly](https://www.flickr.com/photos/54130577@N05/22397744579/) credit that model. The second image has an added border. Sony CCD-TRV99 and Panasonic PV-L558 remain open for real footage and date placement. Lab identifiers are separate from the regular catalog.
+Sony CCD-TRV99 and Panasonic PV-L558 remain open for real footage and date placement. Lab identifiers are separate from the regular catalog.
 
 ### Platform results
 
 Chromium with a simulated camera captured all twelve models, including two complete paired outputs. The automated checks covered timing, exposure limits, native date exclusions, adapter aspect, flash pulse and WebGL errors. Picker checks included favorite persistence and removal at 320×568, 390×844, 430×932 and 844×390. Android 15 Robolectric checked label names, timer cycling, zoom defaults, both frame orientations, date exclusions, spot visibility and exposure limits. Picker interactions included pinning and unpinning at 480×854, 854×480 and 1344×2992. All twelve guide entries match the model names in the Android and web builds. These are simulation results. Physical phone optics, flash and device-specific performance were not measured.
+
+## 4.6.7 regular catalog
+
+| ID | Model | Base | Manual | Lens and frame | Timer | EV | Date | Flash | Focus and metering | Panorama | Samples | Platform findings | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 61 | Sony Mavica FD5 | 10 | [Sony MVC-FD5/FD7, pp. 19–21 and specifications](https://archive.org/details/w-0007206-m/page/n20/mode/1up) | 4.8 mm f/2, 47 mm equivalent, fixed 4:3 VGA | 10 s single | ±1.5 EV in [½ steps](https://www.digicammuseum.de/kameras/detailansicht/kamera/Kamera/techdata/mvc-fd5/) | Playback metadata only | Built-in on/off | Fixed focus, macro switch, AE, no spot | None | [Dinosaur Cove](https://www.flickr.com/photos/63096025@N05/12188533043/) · [Lilly](https://www.flickr.com/photos/54130577@N05/22397744579/) | Early digital, FD7 palette family with dedicated optics, framing, flash, timer and compensation | Reviewed |
+
+Sony distinguishes the FD5 from the zoom-equipped FD7. The screen indicators are excluded from the picture. The clock sets file dates. Both apps disable inherited zoom, spot, date and panorama and use one fixed framing. The physical macro switch (about 8–25 cm), AE lock, floppy storage, field/frame readout and flash timing are outside this simulation. Phone autofocus and flash depend on the device. The VGA sampling grid is simulated within the saved image.
+
+The photographers identify the FD5 in their descriptions. Mean RGB was 89/93/89 for the coastline and 102/101/82 for the flower excluding the added white border. Mean horizontal luminance differences were 4.7 and 8.6 at the available sizes. The profile keeps softer detail, slight cool bias and restrained noise. Neither image establishes a strong corner vignette or measurable barrel distortion. Both effects are kept low. Subject color and resizing limit the comparison.
+
+Simulated checks passed on both platforms. Chromium tested all seven exposure positions, model transitions from the FD7, label 09/09, flash options, timer, guide fields and hidden controls at 320×568, 390×844, 430×932 and 844×390. Portrait and landscape JPEG ratios matched the preview at 0.75 and 1.333. Android 15 simulation exercised both frame ratios, one 47 mm equivalent stop, timer cycling, all seven gain values and both limits, and category placement with a Jelly Star layout in both orientations and a large portrait layout. No physical phone testing was performed.
