@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="340" viewBox="0 0 390 340" preserveAspectRatio="none">
+<defs>
+<g id="post"><circle r="11" fill="#005b3e" stroke="#afffe4" stroke-width="2"/><circle r="7" fill="#33b781" stroke="#004931"/><circle r="4" fill="#20634e"/><path d="M-3 0H3M0-3V3" stroke="#90cfad" stroke-width="2"/></g>
+<pattern id="pins" width="5" height="7" patternUnits="userSpaceOnUse"><rect width="3" height="7" fill="#b3f0ab"/></pattern>
+<g id="ic"><rect x="-4" width="48" height="35" fill="url(#pins)"/><rect width="40" height="35" rx="2" fill="#03352e" stroke="#166447" stroke-width="2"/><circle cx="6" cy="6" r="2" fill="#18a36f"/></g>
+<g id="trace" fill="none" stroke="#b1ffbd" stroke-width="1.6"><path d="M0 0v42l26 26v58l-32 32v36"/><circle cy="194" cx="-6" r="2"/></g>
+<g id="tracks"><use href="#trace"/><use href="#trace" x="5"/><use href="#trace" x="10"/><use href="#trace" x="15"/><use href="#trace" x="20"/></g>
+</defs>
+<path fill="#006c49" stroke="#a9ffb8" stroke-width="2" d="M14 0h362v213l-54 52h-78l-26 27H45l-31-31Z"/>
+<g opacity=".8"><use href="#tracks" x="28" y="23"/><use href="#tracks" x="161" y="14"/><use href="#tracks" x="213" y="10"/><use href="#tracks" x="298" y="16"/><use href="#tracks" transform="translate(110 67) rotate(-36)"/></g>
+<g fill="#004933" stroke="#afffcc" stroke-width="2"><circle cx="94" cy="150" r="68"/><circle cx="94" cy="150" r="59"/><circle cx="269" cy="167" r="38"/><circle cx="341" cy="127" r="38"/><circle cx="318" cy="291" r="62"/><circle cx="318" cy="291" r="53"/></g>
+<use href="#ic" x="174" y="94"/><use href="#ic" x="184" y="161"/><use href="#ic" x="32" y="232"/>
+<use href="#post" x="24" y="90"/><use href="#post" x="362" y="227"/><use href="#post" x="32" y="296"/><use href="#post" x="239" y="64"/>
+</svg>

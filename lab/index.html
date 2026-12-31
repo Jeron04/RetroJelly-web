@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<meta name="description" content="Shoot photos and video with camera styles inspired by classic film cameras, digital compacts and tape camcorders. Available on iPhone and Android.">
+<meta property="og:title" content="RetroJelly Lab · Cameras for iPhone and Android">
+<meta property="og:description" content="Shoot photos and video with camera styles inspired by classic film cameras, digital compacts and tape camcorders. Available on iPhone and Android.">
+<meta property="og:image" content="https://jeron04.github.io/RetroJelly-web/images/retro.jpg">
+<meta property="og:image:alt" content="RetroJelly with FunSaver, Contax T2 and QuickSnap viewfinders">
+<meta name="twitter:card" content="summary_large_image">
+  <script>
+    const androidDevice =
+      navigator.userAgentData?.platform === "Android" ||
+      /Android/i.test(navigator.userAgent);
+    if (androidDevice) {
+      document.documentElement.hidden = true;
+      location.replace("./android.html");
+    }
+  </script>
+  <meta name="apple-mobile-web-app-capable" content="yes" /><meta
+    name="apple-mobile-web-app-title"
+    content="RetroJelly Lab"
+  /><meta name="mobile-web-app-capable" content="yes" />
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  /><link rel="icon" href="icon.png" /><title>RetroJelly Lab</title
+  ><meta name="theme-color" content="#00643b" /><link
+    rel="apple-touch-icon"
+    href="icon.png"
+  /><link rel="manifest" href="manifest.webmanifest" /><link
+    rel="stylesheet"
+    href="style.css?v=466dev"
+  />
+  <body>
+    <main>
+      <section>
+        <div id="toolbar" role="group" aria-label="Camera controls">
+          <button id="flash" aria-label="Flash" aria-pressed="false" hidden>Flash</button>
+          <button id="pano" aria-label="Panorama" aria-pressed="false" hidden>PANO<small>OFF</small></button>
+          <button id="special" aria-pressed="false" hidden>SPOT</button>
+          <button id="set-date" aria-label="Date stamp" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m4 0h1m-6 3h1m4 0h1"/></svg></button>
+          <button id="shooting-key" aria-haspopup="dialog" aria-controls="shooting" aria-label="Shooting options" hidden>
+            <svg aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="12" r="7"/><path d="M8 2h4 M10 9v3l3 2 M15 6l2-2"/>
+              <path id="ev-mark" d="M23 5v6 M20 8h6 M23 17L33 5 M29 15h6"/>
+            </svg>
+          </button>
+        </div>
+        <div id="finder">
+          <video id="cam" autoplay muted playsinline aria-hidden="true"></video>
+        </div>
+        <canvas></canvas>
+        <div id="guides" class="thirds" aria-hidden="true"><img id="first-frame" alt="" hidden><span id="half-note" hidden>Take two shots for one photo</span><span id="finder-marks"><i></i><i></i><i></i><i></i></span><img id="stamp" alt="" hidden><i id="horizon" hidden></i><i id="crosshair" aria-hidden="true"></i></div>
+        <div id="gate">
+          <button id="start">Open camera</button
+          ><small id="hint">Allow camera access to start</small>
+        </div>
+        <span id="shot-info" hidden></span>
+        <span id="shot-clock" role="status" hidden></span>
+        <div id="lcd" role="group" aria-labelledby="lcd-title" hidden>
+          <strong id="lcd-title" aria-live="polite"></strong>
+          <div id="lcd-list"></div>
+          <small>◀ BACK　 ▲ ▼ MOVE　 OK ▶</small>
+        </div>
+      </section>
+      <footer>
+        <small class="render-note"
+          >The final render may differ from the preview.</small
+        >
+        <div id="deck"></div>
+        <div class="strip housing">
+          <button id="label" aria-haspopup="dialog" aria-controls="camera-picker"><small></small><b></b><em></em></button>
+        </div>
+        <nav>
+          <button id="photo">Photo</button><button id="video">Video</button
+          ><button id="mic" hidden>Mic off</button>
+        </nav>
+        <div class="keys">
+          <div id="pad" role="group" aria-label="Camera controls">
+            <button aria-label="Previous category" data-group="-1">▲</button>
+            <button aria-label="Previous camera" data-look="-1">◀</button>
+            <button aria-label="Next camera" data-look="1">▶</button>
+            <button id="pad-menu" aria-label="Options" aria-controls="lcd" aria-expanded="false">≡</button>
+            <button aria-label="Next category" data-group="1">▼</button>
+          </div>
+          <button id="zoom" aria-label="Cycle zoom">1×</button
+          ><button id="shoot" aria-label="Take photo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button
+          ><button id="flip"><span>Flip</span></button>
+        </div>
+      </footer>
+    </main>
+    <dialog></dialog>
+    <dialog id="camera-picker" aria-labelledby="picker-title">
+      <header><strong id="picker-title">Cameras</strong><button id="guide-link">Guide</button><button id="picker-close">Done</button></header>
+      <div id="groups" role="group" aria-label="Categories"></div>
+      <div id="camera-list" aria-label="Camera models"></div>
+      <div id="photo-options">
+        <button id="set-sound">Sound</button>
+        <button id="set-touch">Haptics</button>
+        <button id="held-frame" hidden>Review frame 1</button>
+      </div>
+    </dialog>
+    <dialog id="guide-panel" aria-label="Camera guide">
+      <button id="guide-done">Done</button>
+      <iframe title="Search the camera guide" id="guide-frame"></iframe>
+    </dialog>
+    <dialog id="shooting" aria-labelledby="shooting-title">
+      <header><strong id="shooting-title">Shooting</strong><button id="shooting-done">Done</button></header>
+      <button id="set-delay" hidden>Self-timer</button>
+      <div id="exposure" role="group" aria-label="Exposure" hidden>
+        Exposure
+        <button id="ev-minus" aria-label="Decrease exposure">−</button>
+        <button id="set-ev" aria-live="polite" title="Reset exposure">0 EV</button>
+        <button id="ev-plus" aria-label="Increase exposure">+</button>
+      </div>
+    </dialog>
+    <output hidden></output>
+    <script>
+      if (!androidDevice) {
+        for (const src of ["looks.js?v=466dev","marks.js?v=466dev","bodies.js?v=466dev", "extras.js?v=466dev","profiles.js?v=466dev"]) {
+          const script = document.createElement("script");
+          script.async = false;
+          script.src = src;
+          if(src.startsWith("profiles.js")){
+            const launch=()=>{
+              const app=document.createElement("script");
+              app.src="app.js?v=466dev";
+              document.body.append(app);
+            };
+            script.onload=()=>typeof profileReady==="undefined"?launch():profileReady.then(launch,launch);
+            script.onerror=launch;
+          }
+          document.body.append(script);
+        }
+      }
+    </script>
+  </body>
+</html>
